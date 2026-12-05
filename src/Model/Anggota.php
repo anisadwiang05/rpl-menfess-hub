@@ -146,7 +146,7 @@ class Anggota extends Pengguna
             $penerima = array_unique(array_filter([$induk?->idPembuat(), $postingan->idPembuat()]));
             foreach ($penerima as $idPenerima) {
                 if ($idPenerima !== $this->idPengguna()) {
-                    Notifikasi::kirim($idPenerima, JenisNotifikasi::KomentarBaru, null,
+                    Notifikasi::buat(JenisNotifikasi::KomentarBaru, $idPenerima, null,
                         $postingan->idPostingan(), $komentar->idKomentar());
                 }
             }

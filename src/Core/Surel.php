@@ -41,7 +41,7 @@ final class Surel
         return getenv('MENFESS_SMTP') ?: AKAR . '/config/smtp.php';
     }
 
-    /** null berarti SMTP belum diisi. Pengaturan yang terisi sebagian dianggap galat, bukan diam-diam disimulasikan. */
+    /** null berarti SMTP belum diisi atau belum lengkap, sehingga email disimulasikan (FR-47). */
     public static function pengaturan(): ?array
     {
         $berkas = self::berkasPengaturan();
@@ -49,15 +49,14 @@ final class Surel
             return null;
         }
         $k = require $berkas;
-        if (!is_array($k) || ($k['host'] ?? '') === '') {
+        if (!is_array($k)) {
             return null;
         }
-        $k += ['port' => 587, 'enkripsi' => 'tls', 'pengguna' => '', 'sandi' => '', 'dari_email' => $k['pengguna'] ?? '', 'dari_nama' => 'MenfessHub'];
+        $k += ['host' => '', 'port' => 587, 'enkripsi' => 'tls', 'pengguna' => '', 'sandi' => '', 'dari_email' => '', 'dari_nama' => 'MenfessHub'];
         $k['dari_email'] = $k['dari_email'] ?: $k['pengguna'];
-        if (!filter_var($k['dari_email'], FILTER_VALIDATE_EMAIL)) {
-            throw new RuntimeException('Pengaturan SMTP: dari_email bukan alamat email yang sah.');
-        }
-        return $k;
+        $lengkap = $k['host'] !== '' && (int) $k['port'] > 0 && filter_var($k['dari_email'], FILTER_VALIDATE_EMAIL)
+            && ($k['pengguna'] === '') === ($k['sandi'] === '');
+        return $lengkap ? $k : null;
     }
 
     public static function alamatUji(string $email): bool

@@ -7,7 +7,8 @@ final class NotifikasiController
     {
         $aku = Auth::wajib();
         Tampilan::tampil('notifikasi/daftar', ['judul' => 'Notifikasi', 'menu' => 'notifikasi', 'aku' => $aku,
-            'daftar' => $aku->lihatNotifikasi(), 'belum' => Notifikasi::jumlahBelumDibaca($aku->idPengguna())]);
+            'daftar' => $aku->lihatNotifikasi(), 'belum' => Notifikasi::jumlahBelumDibaca($aku->idPengguna()),
+            'tidakTersedia' => isset($_GET['tidak_tersedia'])]);
     }
 
     /** Menandai dibaca lalu membuka postingan terkait bila masih tersedia. */
@@ -15,7 +16,7 @@ final class NotifikasiController
     {
         $n = Notifikasi::cari($id) ?? throw new GalatHttp(404, 'Notifikasi tidak ditemukan.');
         Auth::wajib()->bacaNotifikasi($n);
-        alihkan($n->tautan() ?? '/notifikasi');
+        alihkan($n->tautan() ?? ($n->terkaitPostingan() ? '/notifikasi?tidak_tersedia=1' : '/notifikasi'));
     }
 
     public static function bacaSemua(): void

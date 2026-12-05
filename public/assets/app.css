@@ -159,11 +159,12 @@ dialog::backdrop{background:#0f141970}
 .kepala form{margin:0}
 .angka-notif{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--oranye);color:#fff;font-size:11px;font-weight:700;margin-left:-6px}
 .notif-form{margin:0}
-.notif{display:flex;gap:14px;align-items:center;width:100%;padding:16px 20px;border:0;border-bottom:1px solid var(--garis);background:none;text-align:left;cursor:pointer}
+.notif{display:flex;flex-direction:column;gap:3px;width:100%;padding:14px 20px;border:0;border-bottom:1px solid var(--garis);background:none;text-align:left;cursor:pointer}
 .notif:hover{background:#fbfcfc}.notif.baru{background:#fff7f2}.notif.baru:hover{background:#fff1e8}
-.notif-pesan{overflow-wrap:anywhere}.notif.baru .notif-pesan{font-weight:600}
-.avatar.sistem{background:#f7f9f9;color:var(--abu)}
-.titik-baru{width:9px;height:9px;border-radius:50%;background:var(--oranye);flex:none}
+.notif-kepala{display:flex;align-items:center;gap:7px;color:var(--abu);font-size:13px}
+.notif-pesan{overflow-wrap:anywhere}.notif.baru .notif-pesan,.notif.baru .notif-kepala b{font-weight:700;color:var(--tinta)}
+.titik-baru{width:8px;height:8px;border-radius:50%;background:var(--oranye);flex:none}
+.spanduk{margin:0;padding:12px 20px;background:#ffe3e3;color:var(--merah-teks);font-weight:700;font-size:13px}
 
 /* Layar kecil: sidebar menjadi bilah bawah (NFR-12) */
 @media (max-width:1100px){.rangka{grid-template-columns:230px minmax(0,1fr)}.sisi{padding-left:14px}.kanan{display:none}}

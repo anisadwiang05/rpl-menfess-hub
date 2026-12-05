@@ -48,7 +48,7 @@ Akun Admin tambahan dibuat pengelola sistem (BR-12): `php bin/buat-admin.php <NI
 
 ## Email
 
-Selama SMTP belum diisi, tidak ada email yang dikirim ke internet. Setiap email (hasil verifikasi, kata sandi sementara, pemberitahuan sanksi) ditulis sebagai berkas di `storage/surel/` dan dapat dibaca dengan:
+Selama SMTP belum diisi atau belum lengkap, tidak ada email yang dikirim ke internet. Setiap email (hasil verifikasi, kata sandi sementara, pemberitahuan sanksi) ditulis sebagai berkas di `storage/surel/` dan dapat dibaca dengan:
 
 ```bash
 php bin/surel.php
@@ -99,7 +99,7 @@ Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahka
 
 ## Perbedaan dan tambahan terhadap dokumen
 
-Fitur Notifikasi ditambahkan atas permintaan pemilik proyek; SRS, diagram, dan Figma perlu memuatnya (kelas `Notifikasi`, enumerasi `JenisNotifikasi`).
+Notifikasi dan SMTP mengikuti SRS v1.2, dan balasan komentar mengikuti SRS v1.3 (FR-48 sampai FR-52). Class Diagram perlu memuat atribut `Komentar.idInduk` (relasi komentar induk 0..1 ke balasan 0..*) dan parameter opsional `induk` pada `Anggota.tambahKomentar()`.
 
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 

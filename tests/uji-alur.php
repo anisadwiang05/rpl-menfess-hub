@@ -385,7 +385,11 @@ $dimas->buka('/notifikasi');
 cek('Notifikasi pelapor tidak memuat identitas pembuat', str_contains($dimas->isi, 'diturunkan') && !str_contains($dimas->isi, 'Rina'));
 $nt = (int) Database::nilai("SELECT idNotifikasi FROM notifikasi WHERE jenis = 'Takedown' AND idPenerima = ?", [$idNim('202113002')]);
 $rina->kirim("/notifikasi/$nt/buka");
-cek('Notifikasi takedown tidak menuju postingan yang diturunkan', $rina->lokasi() === '/notifikasi');
+cek('Notifikasi takedown tidak menuju postingan yang diturunkan', $rina->lokasi() === '/notifikasi?tidak_tersedia=1');
+cek('Pesan postingan tidak tersedia ditampilkan (FR-45)', str_contains($rina->buka($rina->lokasi() ?: '/notifikasi?tidak_tersedia=1')->isi, 'Postingan ini sudah tidak tersedia.'));
+$nv = Notifikasi::buat(JenisNotifikasi::Sanksi, $idNim('202113002'), 'uji');
+$rina->kirim("/notifikasi/{$nv->idNotifikasi()}/buka");
+cek('Notifikasi tanpa postingan tidak menampilkan pesan tidak tersedia', $rina->lokasi() === '/notifikasi');
 
 // Balasan komentar (satu tingkat)
 Database::jalankan('DELETE FROM notifikasi');
@@ -440,6 +444,9 @@ cek('Hapus postingan beserta komentar berbalasan', Postingan::cari($bp) === null
 
 // SMTP
 cek('Tanpa config SMTP, email disimulasikan', Surel::pengaturan() === null && !is_file("$penyimpanan/smtp.php"));
+file_put_contents("$penyimpanan/smtp.php", "<?php return ['host' => 'smtp.gmail.com', 'pengguna' => 'a@gmail.com', 'sandi' => ''];");
+cek('Config SMTP belum lengkap: email disimulasikan (FR-47)', Surel::pengaturan() === null);
+unlink("$penyimpanan/smtp.php");
 $catatan = "$penyimpanan/smtp.log";
 $tiruan = proc_open(['php', "$akar/tests/smtp-tiruan.php", '8766', $catatan], [], $p2);
 for ($i = 0; $i < 50 && !is_file("$catatan.siap"); $i++) { usleep(100000); clearstatcache(); }

@@ -53,7 +53,7 @@ final class Sanksi
             JenisSanksi::Suspend => 'Akun Anda disuspend sampai ' . tanggalJam($akhir) . '.',
             JenisSanksi::NonaktifPermanen => 'Akun Anda dinonaktifkan permanen.',
         };
-        Notifikasi::kirim($akun->idPengguna(), JenisNotifikasi::Sanksi, "$apa Alasan: $alasan");
+        Notifikasi::buat(JenisNotifikasi::Sanksi, $akun->idPengguna(), "$apa Alasan: $alasan");
         return new self($akun, $jenis, $hari, $alasan, $akhir);
     }
 

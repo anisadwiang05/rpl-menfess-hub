@@ -13,10 +13,10 @@ enum JenisNotifikasi: string
     {
         return match ($this) {
             self::KomentarBaru => 'Komentar baru',
-            self::HasilVerifikasi => 'Verifikasi akun',
+            self::HasilVerifikasi => 'Hasil verifikasi',
             self::Sanksi => 'Sanksi',
             self::Takedown => 'Takedown',
-            self::KeputusanLaporan => 'Laporan Anda',
+            self::KeputusanLaporan => 'Keputusan laporan',
         };
     }
 }

@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli' || $argc !== 2 || !filter_var($argv[1], FILTER_VALIDATE_E
 try {
     $k = Surel::pengaturan();
     if ($k === null) {
-        exit('SMTP belum diisi (' . Surel::berkasPengaturan() . "). Lihat config/smtp.contoh.php.\n");
+        exit('SMTP belum diisi atau belum lengkap (' . Surel::berkasPengaturan() . "). Lihat config/smtp.contoh.php.\n");
     }
     if (Surel::alamatUji($argv[1])) {
         exit("Alamat berdomain uji selalu disimulasikan. Pakai alamat asli.\n");

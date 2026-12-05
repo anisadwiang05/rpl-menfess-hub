@@ -32,7 +32,7 @@ final class Admin extends Anggota
                     $disetujui ? sekarang() : $a->tanggalBergabung(),
                     $a->idPengguna(),
                 ]);
-            Notifikasi::kirim($a->idPengguna(), JenisNotifikasi::HasilVerifikasi, $disetujui
+            Notifikasi::buat(JenisNotifikasi::HasilVerifikasi, $a->idPengguna(), $disetujui
                 ? 'Akun Anda sudah diverifikasi. Selamat bergabung di MenfessHub.'
                 : "Pendaftaran Anda ditolak. Alasan: $alasan");
             return $a->fotoKtm();
@@ -86,7 +86,7 @@ final class Admin extends Anggota
             }
             LogAkses::catat($this, JenisAksi::Takedown, 'Postingan', $postingan->idPostingan(),
                 $laporan ? 'Dari laporan #' . $laporan->idLaporan() : 'Tanpa laporan');
-            Notifikasi::kirim($postingan->idPembuat(), JenisNotifikasi::Takedown,
+            Notifikasi::buat(JenisNotifikasi::Takedown, $postingan->idPembuat(),
                 "Postingan Anda diturunkan oleh Admin: \u{201C}" . Notifikasi::cuplikan($postingan->teks()) . "\u{201D}",
                 $postingan->idPostingan());
             $this->selesaikanLaporan($postingan, KeputusanLaporan::Takedown);
@@ -99,7 +99,7 @@ final class Admin extends Anggota
         foreach ($terbuka as $l) {
             $l->putuskan($this, $keputusan);
             // Isi notifikasi pelapor tidak memuat apa pun tentang pembuat postingan.
-            Notifikasi::kirim($l->idPelapor(), JenisNotifikasi::KeputusanLaporan, $keputusan === KeputusanLaporan::Takedown
+            Notifikasi::buat(JenisNotifikasi::KeputusanLaporan, $l->idPelapor(), $keputusan === KeputusanLaporan::Takedown
                 ? 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan diturunkan.'
                 : 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan tetap tayang.', $postingan->idPostingan());
             LogAkses::catat($this, JenisAksi::KeputusanLaporan, 'Laporan', $l->idLaporan(),

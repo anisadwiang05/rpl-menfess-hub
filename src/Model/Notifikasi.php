@@ -6,8 +6,8 @@ final class Notifikasi
 {
     public const BATAS_TAMPIL = 50;
 
-    private const PILIH = 'SELECT n.*, k.isi AS _isiKomentar, k.anonim AS _anonim, k.idPenulis AS _idPenulis,
-            u.namaLengkap AS _nama, u.fotoProfil AS _foto, ki.idPenulis AS _penulisInduk, p.teks AS _teks, p.ditakedown AS _ditakedown
+    private const PILIH = 'SELECT n.*, k.isi AS _isiKomentar, k.anonim AS _anonim,
+            u.namaLengkap AS _nama, ki.idPenulis AS _penulisInduk, p.teks AS _teks, p.ditakedown AS _ditakedown
         FROM notifikasi n
         LEFT JOIN komentar k ON k.idKomentar = n.idKomentar
         LEFT JOIN komentar ki ON ki.idKomentar = k.idInduk
@@ -18,11 +18,13 @@ final class Notifikasi
     {
     }
 
-    public static function kirim(int $idPenerima, JenisNotifikasi $jenis, ?string $pesan, ?int $idPostingan = null, ?int $idKomentar = null): void
+    /** Dipanggil sistem saat peristiwa terjadi. Untuk KomentarBaru, $pesan dibiarkan kosong dan disusun oleh pesan(). */
+    public static function buat(JenisNotifikasi $jenis, int $idPenerima, ?string $pesan, ?int $idPostingan = null, ?int $idKomentar = null): self
     {
         Database::jalankan('INSERT INTO notifikasi (idPenerima, jenis, pesan, idPostingan, idKomentar, waktuDibuat)
             VALUES (?, ?, ?, ?, ?, ?)',
             [$idPenerima, $jenis->value, $pesan === null ? null : mb_substr($pesan, 0, 800), $idPostingan, $idKomentar, sekarang()]);
+        return self::cari(Database::idTerakhir());
     }
 
     /** @return self[] */
@@ -71,13 +73,10 @@ final class Notifikasi
         return "$nama $aksi: \u{201C}" . self::cuplikan((string) $this->b['_isiKomentar']) . "\u{201D}";
     }
 
-    /** Data avatar pelaku; null berarti anonim atau notifikasi dari sistem. */
-    public function pelakuPublik(): ?array
+    /** True bila notifikasi ini merujuk ke sebuah postingan (juga bila postingannya kini tidak tersedia). */
+    public function terkaitPostingan(): bool
     {
-        if ($this->jenis() !== JenisNotifikasi::KomentarBaru || $this->b['_anonim']) {
-            return null;
-        }
-        return ['id' => (int) $this->b['_idPenulis'], 'nama' => $this->b['_nama'], 'foto' => $this->b['_foto']];
+        return !in_array($this->jenis(), [JenisNotifikasi::HasilVerifikasi, JenisNotifikasi::Sanksi], true);
     }
 
     /** Postingan yang dapat dibuka dari notifikasi, atau null bila tidak tersedia lagi. */
