@@ -6,7 +6,7 @@ final class Notifikasi
 {
     public const BATAS_TAMPIL = 50;
 
-    private const PILIH = 'SELECT n.*, k.isi AS _isiKomentar, k.anonim AS _anonim,
+    private const PILIH = 'SELECT n.*, k.isi AS _isiKomentar, k.anonim AS _anonim, k.ditakedown AS _komentarDitakedown,
             u.namaLengkap AS _nama, ki.idPenulis AS _penulisInduk, p.teks AS _teks, p.ditakedown AS _ditakedown
         FROM notifikasi n
         LEFT JOIN komentar k ON k.idKomentar = n.idKomentar
@@ -67,6 +67,9 @@ final class Notifikasi
     {
         if ($this->jenis() !== JenisNotifikasi::KomentarBaru) {
             return (string) $this->b['pesan'];
+        }
+        if ($this->b['_komentarDitakedown']) {
+            return Komentar::TANDA_DIHAPUS;
         }
         $nama = $this->b['_anonim'] ? 'Anonim' : $this->b['_nama'];
         // Untuk jenis ini kolom pesan hanya menyimpan jenis tindakannya; nama selalu mengikuti anonimitas komentar.

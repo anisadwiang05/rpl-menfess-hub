@@ -55,6 +55,7 @@ $rute = [
     ['POST', '/admin/laporan/(\d+)/keputusan', [AdminController::class, 'putuskanLaporan']],
     ['POST', '/admin/postingan/(\d+)/takedown', [AdminController::class, 'takedown']],
     ['GET', '/admin/identitas', [AdminController::class, 'tampilIdentitas']],
+    ['POST', '/admin/komentar/(\d+)/hapus', [AdminController::class, 'takedownKomentar']],
     ['POST', '/admin/identitas', [AdminController::class, 'identitas']],
     ['GET', '/admin/akun', [AdminController::class, 'akunBersanksi']],
     ['POST', '/admin/akun/(\d+)/poin', [AdminController::class, 'tambahPoin']],

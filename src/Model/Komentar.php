@@ -8,10 +8,12 @@ final class Komentar
     }
 
     private const PILIH = 'SELECT k.*, u.namaLengkap AS _nama, u.peran AS _peran, u.fotoProfil AS _foto,
-            d.anonim AS _anonDibalas, d.idPenulis AS _penulisDibalas, ud.namaLengkap AS _namaDibalas
+            d.anonim AS _anonDibalas, d.idPenulis AS _penulisDibalas, ud.namaLengkap AS _namaDibalas, d.ditakedown AS _takedownDibalas
         FROM komentar k JOIN pengguna u ON u.idPengguna = k.idPenulis
         LEFT JOIN komentar d ON d.idKomentar = k.idDibalas
         LEFT JOIN pengguna ud ON ud.idPengguna = d.idPenulis';
+
+    public const TANDA_DIHAPUS = 'Komentar ini telah dihapus oleh admin.';
 
     public static function cari(int $id): ?self
     {
@@ -72,6 +74,17 @@ final class Komentar
         Database::jalankan('UPDATE komentar SET isi = ?, diedit = 1 WHERE idKomentar = ?', [$isi, $this->idKomentar()]);
     }
 
+    /** Barisnya dipertahankan: balasan tetap tampil dan teks asli tersimpan untuk penindakan. */
+    public function takedown(): bool
+    {
+        $ok = Database::jalankan('UPDATE komentar SET ditakedown = 1 WHERE idKomentar = ? AND ditakedown = 0',
+            [$this->idKomentar()])->rowCount() === 1;
+        $this->b['ditakedown'] = 1;
+        return $ok;
+    }
+
+    public function ditakedown(): bool { return (bool) $this->b['ditakedown']; }
+
     public function milik(Pengguna $p): bool
     {
         return $this->idPembuat() === $p->idPengguna();
@@ -85,7 +98,7 @@ final class Komentar
     /** Penanda @nama untuk balasan atas balasan. Komentar anonim disebut "Anonim" tanpa id, juga bagi Admin. */
     public function sebutan(): ?array
     {
-        if ($this->idDibalas() === null || $this->b['_penulisDibalas'] === null) {
+        if ($this->idDibalas() === null || $this->b['_penulisDibalas'] === null || $this->b['_takedownDibalas']) {
             return null;
         }
         return $this->b['_anonDibalas'] ? ['nama' => 'Anonim', 'id' => null]
@@ -103,6 +116,6 @@ final class Komentar
 
     public function pembuatPublik(): ?array
     {
-        return $this->anonim() ? null : ['id' => $this->idPembuat(), 'nama' => $this->b['_nama'], 'foto' => $this->b['_foto']];
+        return $this->anonim() || $this->ditakedown() ? null : ['id' => $this->idPembuat(), 'nama' => $this->b['_nama'], 'foto' => $this->b['_foto']];
     }
 }

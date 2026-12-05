@@ -1,6 +1,7 @@
 <?php /** @var Komentar $k */
-$kp = $k->pembuatPublik(); $kid = $k->idKomentar(); $id = $p->idPostingan(); $admin = $aku->adalahAdmin(); $balasanIni = $k->idInduk() !== null; ?>
-<?php if ($k->milik($aku) && $editKomentar === $kid): ?>
+$kp = $k->pembuatPublik(); $kid = $k->idKomentar(); $id = $p->idPostingan(); $admin = $aku->adalahAdmin(); $balasanIni = $k->idInduk() !== null;
+$dihapus = $k->ditakedown(); $milik = $k->milik($aku); $menuAdmin = $admin && !$milik; ?>
+<?php if ($milik && !$dihapus && $editKomentar === $kid): ?>
   <form method="post" action="/komentar/<?= $kid ?>/edit" class="bantalan komentar-edit <?= $balasanIni ? 'balasan' : '' ?>" id="k<?= $kid ?>">
     <?= Csrf::bidang() ?>
     <label class="bidang <?= isset($editKomentarGalat) ? 'salah' : '' ?>">Edit komentar
@@ -10,28 +11,39 @@ $kp = $k->pembuatPublik(); $kid = $k->idKomentar(); $id = $p->idPostingan(); $ad
     <div class="aksi kanan-rata"><a class="tombol garis kecil" href="/postingan/<?= $id ?>">Batal</a><button class="tombol utama kecil">Simpan</button></div>
   </form>
 <?php else: ?>
-  <article class="pos komentar <?= $balasanIni ? 'balasan' : '' ?>" id="k<?= $kid ?>">
+  <article class="pos komentar <?= $balasanIni ? 'balasan' : '' ?> <?= $dihapus ? 'dihapus' : '' ?>" id="k<?= $kid ?>">
     <?= Tampilan::avatar($kp, 'kecil') ?>
     <div class="pos-isi">
       <div class="pos-kepala">
-        <?php if ($kp): ?><a class="nama" href="/profil/<?= $kp['id'] ?>"><?= e($k->namaTampil()) ?></a><?php else: ?><span class="nama"><?= e($k->namaTampil()) ?></span><?php endif ?>
-        <?php if ($k->punyaLencanaAdmin()): ?><span class="lencana admin">Admin</span><?php endif ?>
-        <span class="redup">· <?= e(waktuLalu($k->waktuDibuat())) ?><?= $k->diedit() ? ' · diedit' : '' ?></span>
-        <?php if ($k->milik($aku)): ?><span class="lencana milik">Komentar saya</span><?php endif ?>
-        <span class="pegas"></span>
-        <?php if ($admin && $k->anonim()): ?>
-          <form method="post" action="/admin/identitas"><?= Csrf::bidang() ?><input type="hidden" name="objekJenis" value="Komentar"><input type="hidden" name="objekId" value="<?= $kid ?>"><button class="tombol garis kecil"><?= Tampilan::ikon('mata') ?>Lihat Pembuat</button></form>
+        <?php if (!$dihapus): ?>
+          <?php if ($kp): ?><a class="nama" href="/profil/<?= $kp['id'] ?>"><?= e($k->namaTampil()) ?></a><?php else: ?><span class="nama"><?= e($k->namaTampil()) ?></span><?php endif ?>
+          <?php if ($k->punyaLencanaAdmin()): ?><span class="lencana admin">Admin</span><?php endif ?>
         <?php endif ?>
-        <?php if ($k->milik($aku) && !$p->ditakedown()): ?>
+        <span class="redup"><?= $dihapus ? '' : '· ' ?><?= e(waktuLalu($k->waktuDibuat())) ?><?= !$dihapus && $k->diedit() ? ' · diedit' : '' ?></span>
+        <?php if ($milik): ?><span class="lencana milik">Komentar saya</span><?php endif ?>
+        <span class="pegas"></span>
+        <?php if ($milik && !$dihapus && !$p->ditakedown()): ?>
           <details class="menu"><summary class="titik" aria-label="Aksi komentar">···</summary><div class="menu-isi">
             <a href="/postingan/<?= $id ?>?edit_komentar=<?= $kid ?>#k<?= $kid ?>"><?= Tampilan::ikon('pensil') ?>Edit Komentar</a>
             <button type="button" class="bahaya" data-buka="dlg-hk<?= $kid ?>"><?= Tampilan::ikon('hapus') ?>Hapus Komentar</button>
           </div></details>
+        <?php elseif ($menuAdmin): ?>
+          <details class="menu"><summary class="titik" aria-label="Tindakan admin pada komentar">···</summary><div class="menu-isi">
+            <?php if ($k->anonim()): ?>
+              <form method="post" action="/admin/identitas"><?= Csrf::bidang() ?><input type="hidden" name="objekJenis" value="Komentar"><input type="hidden" name="objekId" value="<?= $kid ?>"><button><?= Tampilan::ikon('mata') ?>Lihat Pembuat</button></form>
+            <?php else: ?>
+              <a href="/profil/<?= $k->idPembuat() ?>"><?= Tampilan::ikon('profil') ?>Lihat @<?= e($k->namaTampil()) ?></a>
+            <?php endif ?>
+            <?php if (!$dihapus): ?><button type="button" class="bahaya" data-buka="dlg-tk<?= $kid ?>"><?= Tampilan::ikon('hapus') ?>Hapus Komentar</button><?php endif ?>
+          </div></details>
         <?php endif ?>
       </div>
-      <?php $s = $k->sebutan(); ?>
-      <p class="teks"><?php if ($s && $s['id']): ?><a class="sebut" href="/profil/<?= $s['id'] ?>">@<?= e($s['nama']) ?></a> <?php elseif ($s): ?><span class="sebut">@<?= e($s['nama']) ?></span> <?php endif ?><?= e($k->isi()) ?></p>
-      <?php if (!$p->ditakedown()): $gagal = $balasKe === $kid; $tujuan = $k->namaTampil(); ?>
+      <?php if ($dihapus): ?>
+        <p class="teks tanda-hapus"><?= e(Komentar::TANDA_DIHAPUS) ?></p>
+      <?php else: $s = $k->sebutan(); ?>
+        <p class="teks"><?php if ($s && $s['id']): ?><a class="sebut" href="/profil/<?= $s['id'] ?>">@<?= e($s['nama']) ?></a> <?php elseif ($s): ?><span class="sebut">@<?= e($s['nama']) ?></span> <?php endif ?><?= e($k->isi()) ?></p>
+      <?php endif ?>
+      <?php if (!$dihapus && !$p->ditakedown()): $gagal = $balasKe === $kid; $tujuan = $k->namaTampil(); ?>
         <details class="balas" <?= $gagal ? 'open' : '' ?>>
           <summary><?= Tampilan::ikon('balas') ?>Balas</summary>
           <form method="post" action="/postingan/<?= $id ?>/komentar" class="tulis">
@@ -47,7 +59,10 @@ $kp = $k->pembuatPublik(); $kid = $k->idKomentar(); $id = $p->idPostingan(); $ad
       <?php endif ?>
     </div>
   </article>
-  <?php if ($k->milik($aku)) echo Tampilan::render('bagian/konfirmasi', ['id' => "dlg-hk$kid", 'judulDialog' => 'Hapus komentar?',
+  <?php if ($menuAdmin && !$dihapus) echo Tampilan::render('bagian/konfirmasi', ['id' => "dlg-tk$kid", 'judulDialog' => 'Hapus komentar ini?',
+      'teks' => 'Komentar akan diganti tanda "dihapus oleh admin". Balasan lain tetap tampil, dan tindakan ini dicatat pada log.',
+      'aksi' => "/admin/komentar/$kid/hapus", 'label' => 'Hapus', 'gaya' => 'bahaya']); ?>
+  <?php if ($milik && !$dihapus) echo Tampilan::render('bagian/konfirmasi', ['id' => "dlg-hk$kid", 'judulDialog' => 'Hapus komentar?',
       'teks' => $jumlahBalasan ? "Komentar beserta $jumlahBalasan balasannya akan dihapus dan tidak dapat dikembalikan." : 'Komentar akan dihapus dan tidak dapat dikembalikan.',
       'aksi' => "/komentar/$kid/hapus", 'label' => 'Hapus', 'gaya' => 'bahaya']); ?>
 <?php endif ?>

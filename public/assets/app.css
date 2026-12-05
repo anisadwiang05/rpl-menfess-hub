@@ -142,6 +142,8 @@ dialog::backdrop{background:#0f141970}
 .menu{position:relative}.menu summary{list-style:none;cursor:pointer}.menu summary::-webkit-details-marker{display:none}
 .titik{font-weight:800;letter-spacing:1px;padding:0 8px;border-radius:99px}.titik:hover{background:var(--garis)}
 .menu-isi{position:absolute;right:0;top:100%;background:#fff;border:1px solid var(--garis);border-radius:14px;box-shadow:0 8px 30px #0f141924;min-width:200px;padding:8px;z-index:20;display:flex;flex-direction:column}
+.menu-isi form{margin:0;display:flex;flex-direction:column}.menu-isi a,.menu-isi button{white-space:nowrap}
+.tanda-hapus{color:var(--abu);font-style:italic}
 .menu-isi.atas{top:auto;bottom:calc(100% + 6px);left:0}
 .menu-isi a,.menu-isi button{display:flex;gap:12px;align-items:center;padding:11px 12px;border:0;background:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;text-align:left}
 .menu-isi a:hover,.menu-isi button:hover{background:var(--garis)}.menu-isi .bahaya{color:var(--merah-teks)}

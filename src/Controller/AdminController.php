@@ -96,6 +96,15 @@ final class AdminController
         alihkan("/postingan/$id");
     }
 
+    public static function takedownKomentar(int $id): void
+    {
+        $admin = Auth::admin();
+        $k = Komentar::cari($id) ?? throw new GalatHttp(404, 'Komentar tidak ditemukan.');
+        $admin->takedownKomentar($k);
+        Sesi::kilas('sukses', 'Komentar dihapus. Lanjutkan penindakan terhadap pembuat bila perlu.');
+        alihkan("/postingan/{$k->idPostingan()}?lihat=$id#k$id");
+    }
+
     private static function objekAnonim(string $jenis, int $id): Postingan|Komentar|null
     {
         return match ($jenis) {

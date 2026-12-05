@@ -565,6 +565,57 @@ $rina->kirim("/postingan/$ph/hapus");
 cek('Hapus postingan ikut menghapus reaksi dan data dilihat', Postingan::cari($ph) === null
     && (int) Database::nilai('SELECT (SELECT COUNT(*) FROM reaksi WHERE idPostingan = ?) + (SELECT COUNT(*) FROM dilihat WHERE idPostingan = ?)', [$ph, $ph]) === 0);
 
+// Admin menghapus komentar dan balasan
+$rina->kirim('/postingan', ['teks' => 'POS-TINDAK', 'kategori' => '']);
+$pt = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$dimas->kirim("/postingan/$pt/komentar", ['isi' => 'TEKS-KASAR-UTAMA']);
+$u = $maks();
+$sari->kirim("/postingan/$pt/komentar", ['isi' => 'TEKS-KASAR-ANON', 'anonim' => 'on', 'idDibalas' => $u]);
+$a1 = $maks();
+$rina->kirim("/postingan/$pt/komentar", ['isi' => 'BALASAN-WAJAR', 'idDibalas' => $a1]);
+$a2 = $maks();
+cek('Persiapan: tiga komentar terbentuk', count(array_unique([$u, $a1, $a2])) === 3);
+$h = $admin->buka("/postingan/$pt")->isi;
+$sid4 = $idNim('202115004');
+cek('Admin: komentar bernama punya "Lihat @nama" ke profil', str_contains($h, 'Lihat @Dimas Aditya') && str_contains($h, "/admin/komentar/$u/hapus"));
+cek('Admin: komentar anonim punya "Lihat Pembuat" tanpa membocorkan nama', str_contains($h, "name=\"objekId\" value=\"$a1\"") && !str_contains($h, 'Sari Dewi') && !str_contains($h, "/profil/$sid4\""));
+$h = $rina->buka("/postingan/$pt")->isi;
+cek('Anggota tidak melihat menu tindakan admin', !str_contains($h, '/admin/') && !str_contains($h, 'Lihat @'));
+cek('Anggota tidak dapat menghapus lewat rute admin', $rina->kirim("/admin/komentar/$u/hapus")->status === 403 && !Komentar::cari($u)->ditakedown());
+cek('Hapus oleh admin wajib token CSRF', $admin->minta("/admin/komentar/$u/hapus", [])->status === 419 && !Komentar::cari($u)->ditakedown());
+cek('Hapus oleh admin tidak bisa lewat GET', $admin->buka("/admin/komentar/$u/hapus")->status === 404);
+$nHapus = static fn () => (int) Database::nilai("SELECT COUNT(*) FROM log_akses WHERE jenisAksi = 'HapusKomentar'");
+$admin->kirim("/admin/komentar/$a1/hapus");
+cek('Balasan dihapus admin: tersimpan sebagai tanda dan tercatat', Komentar::cari($a1)->ditakedown() && Komentar::cari($a1)->isi() === 'TEKS-KASAR-ANON' && $nHapus() === 1 && $admin->lokasi() === "/postingan/$pt?lihat=$a1#k$a1");
+$admin->kirim("/admin/komentar/$u/hapus");
+cek('Menghapus dua kali ditolak tanpa log ganda', $admin->kirim("/admin/komentar/$u/hapus")->status === 409 && $nHapus() === 2);
+foreach (['anggota' => $rina, 'penulis' => $dimas, 'admin' => $admin] as $siapa => $kl) {
+    $h = $kl->buka("/postingan/$pt")->isi;
+    cek("Teks asli tidak tampil bagi $siapa, balasan lain tetap tampil", !str_contains($h, 'TEKS-KASAR') && substr_count($h, 'Komentar ini telah dihapus oleh admin.') === 2 && str_contains($h, 'BALASAN-WAJAR'));
+}
+$h = $rina->buka("/postingan/$pt")->isi;
+cek('Tanda hapus tidak memuat nama penulis, juga pada penanda @', !str_contains($h, 'Dimas Aditya') && !str_contains($h, 'Sari Dewi') && !str_contains($h, '@Anonim'));
+cek('Jumlah komentar tidak menghitung yang dihapus', Postingan::cari($pt)->jumlahKomentar() === 1);
+cek('Komentar yang dihapus tidak dapat dibalas', $dimas->kirim("/postingan/$pt/komentar", ['isi' => 'x', 'idDibalas' => $a1])->status === 403);
+cek('Balasan lain di grup masih dapat dibalas', $rina->kirim("/postingan/$pt/komentar", ['isi' => 'LANJUT', 'idDibalas' => $a2])->status === 303);
+cek('Penulis tidak dapat mengedit atau menghapus komentar yang dihapus admin', $dimas->kirim("/komentar/$u/edit", ['isi' => 'ubah'])->status === 403 && $dimas->kirim("/komentar/$u/hapus")->status === 403 && Komentar::cari($u)->isi() === 'TEKS-KASAR-UTAMA');
+cek('Mode edit tidak membuka teks asli', !str_contains($dimas->buka("/postingan/$pt?edit_komentar=$u")->isi, 'TEKS-KASAR'));
+cek('Komentar Saya menampilkan tanda, bukan teks asli', str_contains($dimas->buka('/komentar-saya')->isi, 'Komentar ini telah dihapus oleh admin.') && !str_contains($dimas->isi, 'TEKS-KASAR'));
+cek('Notifikasi lama tidak lagi memuat teks yang dihapus', !str_contains($rina->buka('/notifikasi')->isi, 'TEKS-KASAR'));
+$h = $sari->buka('/notifikasi')->isi;
+cek('Penulis diberi tahu tanpa memuat teks asli', str_contains($h, 'dihapus oleh Admin') && !str_contains($h, 'TEKS-KASAR'));
+cek('Log di Ringkasan tidak menampilkan teks asli maupun identitas', str_contains($admin->buka('/admin')->isi, 'Hapus komentar') && !str_contains($admin->isi, 'TEKS-KASAR'));
+$admin->kirim('/admin/identitas', ['objekJenis' => 'Komentar', 'objekId' => $a1])->ikuti();
+cek('Halaman penindakan (tercatat) tetap memuat teks asli dan pembuat', str_contains($admin->isi, 'TEKS-KASAR-ANON') && str_contains($admin->isi, '202115004'));
+$dimas->kirim("/postingan/$pt/komentar", ['isi' => 'AKAR-LAIN']);
+$u2 = $maks();
+$sari->kirim("/postingan/$pt/komentar", ['isi' => 'BALASAN-KASAR-2', 'idDibalas' => $u2]);
+$a3 = $maks();
+$admin->kirim("/admin/komentar/$a3/hapus");
+$dimas->kirim("/komentar/$u2/hapus");
+cek('Bila pemilik menghapus grupnya, bukti teks tetap ada di log', Komentar::cari($a3) === null && Database::nilai("SELECT keterangan FROM log_akses WHERE jenisAksi = 'HapusKomentar' AND objekId = ?", [$a3]) === 'BALASAN-KASAR-2');
+cek('Hapus postingan berisi tanda hapus tetap berhasil', $rina->kirim("/postingan/$pt/hapus")->status === 303 && Postingan::cari($pt) === null);
+
 // SMTP
 cek('Tanpa config SMTP, email disimulasikan', Surel::pengaturan() === null && !is_file("$penyimpanan/smtp.php"));
 file_put_contents("$penyimpanan/smtp.php", "<?php return ['host' => 'smtp.gmail.com', 'pengguna' => 'a@gmail.com', 'sandi' => ''];");

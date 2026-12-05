@@ -70,6 +70,10 @@ Setiap komentar, termasuk balasan, dapat dibalas. Tampilannya tetap dua tingkat:
 
 Pada basis data, `komentar.idInduk` menunjuk komentar utama dan `komentar.idDibalas` menunjuk balasan yang dituju (kosong bila yang dibalas komentar utama). `idDibalas` tidak memakai *foreign key* karena MySQL menolak dua relasi berantai ke tabel yang sama, sehingga aplikasi yang mengosongkannya.
 
+## Penghapusan komentar oleh Admin
+
+Admin melihat menu titik tiga pada setiap komentar dan balasan milik orang lain, berisi "Lihat Pembuat" (komentar anonim, aksesnya dicatat) atau "Lihat @Nama" (ke profil), dan "Hapus Komentar". Komentar yang dihapus tidak hilang, melainkan menjadi tanda "Komentar ini telah dihapus oleh admin." tanpa nama; balasan lain tetap tampil. Teks aslinya disimpan (juga di log akses) dan hanya terlihat oleh Admin pada halaman penindakan komentar anonim. Komentar itu tidak dapat dibalas, diedit, atau dihapus penulisnya, tidak dihitung dalam jumlah komentar, dan penulisnya mendapat notifikasi. Bila pemilik komentar utama menghapus komentarnya, atau pemilik postingan menghapus postingan, seluruh grup tetap ikut terhapus; teks yang pernah dihapus Admin masih ada di log.
+
 ## Jumlah dilihat dan reaksi
 
 Ikon mata pada tiap postingan menunjukkan berapa pengguna yang sudah membuka halaman detailnya. Satu pengguna dihitung sekali, pembuatnya tidak dihitung, dan tampil di feed saja belum dihitung. Setiap pengguna dapat memberi satu reaksi per postingan, dipilih dari 12 emoji (👍 ❤️ 😂 😍 😮 😢 😡 🤔 🔥 👏 🙏 🎉), menggantinya, atau mencabutnya dengan memilih reaksi yang sama. Yang tampil hanya jumlah per jenis: tidak ada daftar siapa yang melihat atau bereaksi, juga bagi Admin, dan reaksi tidak mengirim notifikasi. Postingan yang di-*takedown* tidak menerima reaksi. Datanya disimpan di tabel `dilihat` dan `reaksi`.

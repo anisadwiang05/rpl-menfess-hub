@@ -134,6 +134,9 @@ class Anggota extends Pengguna
         if ($dibalas && $dibalas->idPostingan() !== $postingan->idPostingan()) {
             throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
         }
+        if ($dibalas?->ditakedown()) {
+            throw new GalatHttp(403, 'Komentar yang sudah dihapus admin tidak dapat dibalas.');
+        }
         Komentar::validasi($isi);
         return Database::transaksi(function () use ($postingan, $isi, $anonim, $dibalas): Komentar {
             // Balasan selalu masuk ke grup komentar utama. idDibalas hanya diisi bila yang dituju adalah balasan.
@@ -164,13 +167,13 @@ class Anggota extends Pengguna
     /** FR-22, BR-08 */
     public function editKomentar(Komentar $komentar, string $isi): void
     {
-        $this->wajibPemilik($komentar->milik($this));
+        $this->wajibPemilik($komentar->milik($this) && !$komentar->ditakedown());
         $komentar->edit($isi);
     }
 
     public function hapusKomentar(Komentar $komentar): void
     {
-        $this->wajibPemilik($komentar->milik($this));
+        $this->wajibPemilik($komentar->milik($this) && !$komentar->ditakedown());
         Database::transaksi(function () use ($komentar): void {
             // Balasan lain tetap ada, hanya penanda @nama ke komentar ini yang hilang.
             Database::jalankan('UPDATE komentar SET idDibalas = NULL WHERE idDibalas = ?', [$komentar->idKomentar()]);
@@ -181,7 +184,8 @@ class Anggota extends Pengguna
     /** FR-23 */
     public function lihatKomentarSaya(): array
     {
-        return Database::semua('SELECT k.idKomentar, k.idPostingan, k.idInduk, k.isi, k.anonim, k.waktuDibuat, k.diedit,
+        return Database::semua('SELECT k.idKomentar, k.idPostingan, k.idInduk, IF(k.ditakedown, NULL, k.isi) AS isi, k.anonim,
+                k.waktuDibuat, k.diedit, k.ditakedown AS komentarDitakedown,
                 p.teks AS teksPostingan, p.kategori, p.ditakedown
             FROM komentar k JOIN postingan p ON p.idPostingan = k.idPostingan
             WHERE k.idPenulis = ? ORDER BY k.waktuDibuat DESC, k.idKomentar DESC', [$this->idPengguna()]);

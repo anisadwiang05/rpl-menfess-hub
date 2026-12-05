@@ -9,6 +9,7 @@ enum JenisAksi: string
     case TambahPoin = 'TambahPoin';
     case SanksiLangsung = 'SanksiLangsung';
     case PulihkanAkun = 'PulihkanAkun';
+    case HapusKomentar = 'HapusKomentar';
 
     public function label(): string
     {
@@ -19,6 +20,7 @@ enum JenisAksi: string
             self::TambahPoin => 'Tambah poin',
             self::SanksiLangsung => 'Sanksi langsung',
             self::PulihkanAkun => 'Pulihkan akun',
+            self::HapusKomentar => 'Hapus komentar',
         };
     }
 }

@@ -8,7 +8,7 @@ final class Postingan
     }
 
     private const PILIH = 'SELECT p.*, u.namaLengkap AS _nama, u.peran AS _peran, u.fotoProfil AS _foto,
-            (SELECT COUNT(*) FROM komentar k WHERE k.idPostingan = p.idPostingan) AS _komentar,
+            (SELECT COUNT(*) FROM komentar k WHERE k.idPostingan = p.idPostingan AND k.ditakedown = 0) AS _komentar,
             (SELECT COUNT(*) FROM dilihat d WHERE d.idPostingan = p.idPostingan) AS _dilihat
         FROM postingan p JOIN pengguna u ON u.idPengguna = p.idPembuat';
 

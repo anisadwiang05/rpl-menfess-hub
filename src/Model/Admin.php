@@ -93,6 +93,24 @@ final class Admin extends Anggota
         });
     }
 
+    /** Komentar atau balasan diganti tanda "dihapus oleh admin"; balasan lain tidak ikut terhapus. */
+    public function takedownKomentar(Komentar $komentar): void
+    {
+        Database::transaksi(function () use ($komentar): void {
+            if (!$komentar->takedown()) {
+                throw new GalatHttp(409, 'Komentar ini sudah dihapus.');
+            }
+            // Teks asli ikut disimpan di log agar bukti tetap ada bila grup atau postingannya kelak dihapus pemiliknya.
+            LogAkses::catat($this, JenisAksi::HapusKomentar, 'Komentar', $komentar->idKomentar(), $komentar->isi());
+            if (!$komentar->milik($this)) {
+                $postingan = Postingan::cari($komentar->idPostingan());
+                Notifikasi::buat(JenisNotifikasi::Takedown, $komentar->idPembuat(),
+                    "Komentar Anda dihapus oleh Admin pada postingan: \u{201C}" . Notifikasi::cuplikan($postingan->teks()) . "\u{201D}",
+                    $postingan->idPostingan(), $komentar->idKomentar());
+            }
+        });
+    }
+
     private function selesaikanLaporan(Postingan $postingan, KeputusanLaporan $keputusan): int
     {
         $terbuka = Laporan::belumDitinjau($postingan->idPostingan());
