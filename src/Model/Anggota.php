@@ -228,4 +228,12 @@ class Anggota extends Pengguna
             throw new GalatHttp(403, 'Hanya pembuat yang dapat mengubah atau menghapus konten ini.');
         }
     }
+    public function beriReaksi(Postingan $postingan, string $jenis): void
+    {
+        if ($postingan->ditakedown()) {
+            throw new GalatHttp(404, 'tidak-tersedia');
+        }
+        Reaksi::pilih($postingan->idPostingan(), $this->idPengguna(),
+            JenisReaksi::tryFrom($jenis) ?? throw new GalatHttp(400, 'Reaksi tidak dikenal.'));
+    }
 }

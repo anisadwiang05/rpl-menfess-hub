@@ -11,7 +11,7 @@ document.addEventListener('click', (ev) => {
   if (intip) { ev.preventDefault(); const i = intip.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; }
   const kembali = ev.target.closest('[data-kembali]');
   if (kembali && document.referrer.startsWith(location.origin) && history.length > 1) { ev.preventDefault(); history.back(); }
-  document.querySelectorAll('details.menu[open]').forEach((m) => { if (!m.contains(ev.target)) m.open = false; });
+  document.querySelectorAll('details.menu[open], details.pilih-reaksi[open]').forEach((m) => { if (!m.contains(ev.target)) m.open = false; });
 });
 
 document.addEventListener('input', (ev) => {
@@ -29,10 +29,27 @@ document.addEventListener('change', (ev) => {
   }
 });
 
+// Reaksi diperbarui di tempat agar posisi gulir feed tidak hilang. Tanpa JavaScript, formulir dikirim biasa.
+async function kirimReaksi(form, tombol) {
+  const data = new URLSearchParams(new FormData(form));
+  data.set('jenis', tombol.value);
+  data.set('parsial', '1');
+  try {
+    const r = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin', redirect: 'error' });
+    if (!r.ok) throw new Error(String(r.status));
+    const baru = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('form[data-reaksi]');
+    form.replaceWith(baru);
+  } catch {
+    // Sesi berakhir atau postingan sudah tidak tersedia: muat ulang agar keadaan terbaru terlihat.
+    location.reload();
+  }
+}
+
 // Cegah kirim ganda
 document.addEventListener('submit', (ev) => {
   if (ev.target.dataset.terkirim) { ev.preventDefault(); return; }
   ev.target.dataset.terkirim = '1';
+  if (ev.target.matches('[data-reaksi]') && ev.submitter) { ev.preventDefault(); kirimReaksi(ev.target, ev.submitter); }
 });
 window.addEventListener('pageshow', () => document.querySelectorAll('form[data-terkirim]').forEach((f) => delete f.dataset.terkirim));
 

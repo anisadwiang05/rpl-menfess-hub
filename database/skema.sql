@@ -124,3 +124,24 @@ CREATE TABLE IF NOT EXISTS notifikasi (
   INDEX (idPenerima, sudahDibaca),
   INDEX (idPenerima, idNotifikasi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Pengguna yang sudah membuka detail postingan, satu baris per pengguna. Hanya jumlahnya yang ditampilkan.
+CREATE TABLE IF NOT EXISTS dilihat (
+  idPostingan  INT UNSIGNED NOT NULL,
+  idPengguna   INT UNSIGNED NOT NULL,
+  waktuDilihat DATETIME NOT NULL,
+  PRIMARY KEY (idPostingan, idPengguna),
+  FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE CASCADE,
+  FOREIGN KEY (idPengguna) REFERENCES pengguna(idPengguna)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Satu reaksi per pengguna per postingan.
+CREATE TABLE IF NOT EXISTS reaksi (
+  idPostingan  INT UNSIGNED NOT NULL,
+  idPengguna   INT UNSIGNED NOT NULL,
+  jenis        ENUM('Suka','Tawa','Sedih','Kaget','Marah') NOT NULL,
+  waktuDibuat  DATETIME NOT NULL,
+  PRIMARY KEY (idPostingan, idPengguna),
+  FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE CASCADE,
+  FOREIGN KEY (idPengguna) REFERENCES pengguna(idPengguna)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -32,6 +32,7 @@ $rute = [
     ['POST', '/postingan/(\d+)/edit', [PostinganController::class, 'edit']],
     ['POST', '/postingan/(\d+)/hapus', [PostinganController::class, 'hapus']],
     ['POST', '/postingan/(\d+)/komentar', [PostinganController::class, 'komentar']],
+    ['POST', '/postingan/(\d+)/reaksi', [PostinganController::class, 'reaksi']],
     ['POST', '/postingan/(\d+)/lapor', [PostinganController::class, 'lapor']],
     ['POST', '/komentar/(\d+)/edit', [PostinganController::class, 'editKomentar']],
     ['POST', '/komentar/(\d+)/hapus', [PostinganController::class, 'hapusKomentar']],

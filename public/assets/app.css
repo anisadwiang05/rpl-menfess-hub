@@ -64,6 +64,13 @@ button,input,textarea{font:inherit;color:inherit}
 .rinci .foto,.foto.ktm{object-fit:contain}
 .pos-kaki{display:flex;align-items:center;margin-top:12px;color:var(--abu);font-size:13px;min-height:24px}
 .pos-kaki a{display:flex;gap:7px;align-items:center}.pos-kaki .ikon{width:17px;height:17px}
+.pos-kaki{flex-wrap:wrap;gap:8px 18px}.dilihat{display:flex;gap:7px;align-items:center}
+.reaksi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}
+.keping{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--tepi);background:var(--putih);border-radius:99px;padding:2px 9px;font-size:13px;color:var(--abu);cursor:pointer}
+.keping[aria-pressed=true]{border-color:var(--oranye);background:#fff1e8;color:var(--oranye-teks)}.keping:disabled{cursor:default}
+.pilih-reaksi{position:relative}.pilih-reaksi summary{list-style:none;display:flex;padding:4px;cursor:pointer;border-radius:50%}.pilih-reaksi summary::-webkit-details-marker{display:none}.pilih-reaksi summary:hover{background:var(--garis);color:var(--tinta)}
+.pilihan{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 6px);display:flex;gap:2px;padding:5px;background:var(--putih);border:1px solid var(--garis);border-radius:99px;box-shadow:0 8px 30px #0f141924;z-index:20}
+.pilihan button{border:0;background:none;border-radius:50%;width:38px;height:38px;font-size:22px;line-height:1;cursor:pointer;padding:0}.pilihan button:hover,.pilihan button:focus-visible{background:var(--garis)}.pilihan button.dipilih{background:#fff1e8}
 .komentar{padding:14px 20px;gap:12px}.komentar .teks{margin-top:2px;font-size:14px}
 .utas{border-bottom:1px solid var(--garis)}.utas .komentar,.utas .komentar-edit{border-bottom:0}
 .utas .komentar.balasan,.utas .komentar-edit.balasan{margin-left:46px;border-left:2px solid var(--garis);padding-left:16px;padding-top:10px;padding-bottom:10px}

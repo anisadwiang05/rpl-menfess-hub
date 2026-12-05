@@ -62,6 +62,7 @@ final class PostinganController
     {
         $aku = Auth::wajib();
         $p = self::ambil($id, $aku);
+        $p->catatDilihat($aku);
         Tampilan::tampil('feed/detail', $extra + ['judul' => 'Postingan', 'menu' => 'beranda', 'p' => $p,
             'komentar' => Komentar::padaPostingan($id), 'aku' => $aku,
             'editKomentar' => (int) ($_GET['edit_komentar'] ?? 0), 'lihat' => (int) ($_GET['lihat'] ?? 0)]);
@@ -149,6 +150,19 @@ final class PostinganController
         $aku->hapusKomentar($k);
         Sesi::kilas('sukses', 'Komentar dihapus.');
         alihkan('/postingan/' . $k->idPostingan());
+    }
+
+    /** Beri, ganti, atau cabut reaksi */
+    public static function reaksi(int $id): void
+    {
+        $aku = Auth::wajib();
+        $p = self::ambil($id, $aku);
+        $aku->beriReaksi($p, masukan('jenis'));
+        if (isset($_POST['parsial'])) {
+            echo Tampilan::render('bagian/reaksi', ['p' => $p, 'aku' => $aku]);
+            return;
+        }
+        alihkan("/postingan/$id");
     }
 
     /** UC-17 */

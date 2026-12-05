@@ -29,6 +29,8 @@ $pembuat = $p->pembuatPublik(); $detail = $detail ?? false; $milik = $p->milik($
     <?php endif ?>
     <div class="pos-kaki">
       <a href="/postingan/<?= $p->idPostingan() ?>" aria-label="Komentar"><?= Tampilan::ikon('komentar') ?><?= $p->jumlahKomentar() ?></a>
+      <span class="dilihat" role="img" aria-label="Dilihat <?= $p->jumlahDilihat() ?> orang" title="Dilihat <?= $p->jumlahDilihat() ?> orang"><?= Tampilan::ikon('mata') ?><?= $p->jumlahDilihat() ?></span>
+      <?= Tampilan::render('bagian/reaksi', ['p' => $p, 'aku' => $aku]) ?>
       <span class="pegas"></span>
       <?php if ($milik): ?><span class="lencana milik">Postingan saya</span>
       <?php elseif ($detail && !$aku->adalahAdmin()): ?><button type="button" class="polos" data-buka="dlg-lapor"><?= Tampilan::ikon('bendera') ?>Laporkan</button><?php endif ?>

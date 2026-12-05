@@ -8,7 +8,8 @@ final class Postingan
     }
 
     private const PILIH = 'SELECT p.*, u.namaLengkap AS _nama, u.peran AS _peran, u.fotoProfil AS _foto,
-            (SELECT COUNT(*) FROM komentar k WHERE k.idPostingan = p.idPostingan) AS _komentar
+            (SELECT COUNT(*) FROM komentar k WHERE k.idPostingan = p.idPostingan) AS _komentar,
+            (SELECT COUNT(*) FROM dilihat d WHERE d.idPostingan = p.idPostingan) AS _dilihat
         FROM postingan p JOIN pengguna u ON u.idPengguna = p.idPembuat';
 
     /** $syarat dan $urut hanya berisi potongan SQL tetap dari kode; nilai selalu lewat $param. */
@@ -64,6 +65,22 @@ final class Postingan
     public function jumlahKomentar(): int
     {
         return (int) $this->b['_komentar'];
+    }
+
+    public function jumlahDilihat(): int
+    {
+        return (int) $this->b['_dilihat'];
+    }
+
+    /** Satu pengguna dihitung sekali; pembuatnya sendiri dan postingan yang di-takedown tidak dihitung. */
+    public function catatDilihat(Pengguna $pengamat): void
+    {
+        if ($this->milik($pengamat) || $this->ditakedown()) {
+            return;
+        }
+        $baru = Database::jalankan('INSERT IGNORE INTO dilihat (idPostingan, idPengguna, waktuDilihat) VALUES (?, ?, ?)',
+            [$this->idPostingan(), $pengamat->idPengguna(), sekarang()])->rowCount();
+        $this->b['_dilihat'] += $baru;
     }
 
     public function jumlahPelapor(): int

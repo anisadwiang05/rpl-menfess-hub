@@ -71,4 +71,10 @@ foreach (Database::semua('SELECT k.idKomentar, k.idPostingan, p.idPembuat FROM k
     WHERE k.idPenulis <> p.idPembuat ORDER BY k.waktuDibuat') as $k) {
     Notifikasi::buat(JenisNotifikasi::KomentarBaru, (int) $k['idPembuat'], null, (int) $k['idPostingan'], (int) $k['idKomentar']);
 }
+foreach ([[$dompet, ['dimas' => 'Sedih', 'sari' => 'Sedih', 'budi' => 'Suka']], [$wifi, ['rina' => 'Marah', 'dimas' => 'Suka']], [$kkn, ['sari' => 'Suka']]] as [$p, $reaksi]) {
+    foreach ($reaksi as $oleh => $jenis) {
+        Database::jalankan('INSERT INTO dilihat (idPostingan, idPengguna, waktuDilihat) VALUES (?, ?, ?)', [$p, $id[$oleh], sekarang()]);
+        Reaksi::pilih($p, $id[$oleh], JenisReaksi::from($jenis));
+    }
+}
 echo "Data contoh ditambahkan. Akun contoh ada di database/akun-contoh.php\n";

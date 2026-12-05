@@ -70,6 +70,10 @@ Setiap komentar, termasuk balasan, dapat dibalas. Tampilannya tetap dua tingkat:
 
 Pada basis data, `komentar.idInduk` menunjuk komentar utama dan `komentar.idDibalas` menunjuk balasan yang dituju (kosong bila yang dibalas komentar utama). `idDibalas` tidak memakai *foreign key* karena MySQL menolak dua relasi berantai ke tabel yang sama, sehingga aplikasi yang mengosongkannya.
 
+## Jumlah dilihat dan reaksi
+
+Ikon mata pada tiap postingan menunjukkan berapa pengguna yang sudah membuka halaman detailnya. Satu pengguna dihitung sekali, pembuatnya tidak dihitung, dan tampil di feed saja belum dihitung. Setiap pengguna dapat memberi satu reaksi per postingan (👍 Suka, 😂 Tawa, 😢 Sedih, 😮 Kaget, 😡 Marah), menggantinya, atau mencabutnya dengan memilih reaksi yang sama. Yang tampil hanya jumlah per jenis: tidak ada daftar siapa yang melihat atau bereaksi, juga bagi Admin, dan reaksi tidak mengirim notifikasi. Postingan yang di-*takedown* tidak menerima reaksi. Datanya disimpan di tabel `dilihat` dan `reaksi`.
+
 ## Notifikasi
 
 Menu Notifikasi memberi tahu pengguna tentang komentar orang lain pada postingannya, hasil verifikasi akun, sanksi, takedown postingannya, dan keputusan atas laporannya. Notifikasi komentar anonim menampilkan "Anonim" (juga bagi Admin), dan notifikasi untuk pelapor tidak memuat identitas pembuat postingan. Halaman menampilkan 50 notifikasi terbaru.
@@ -81,7 +85,7 @@ Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahka
 | Folder | Isi |
 |---|---|
 | `public/` | Satu-satunya folder yang dilayani web: *front controller*, CSS, JavaScript |
-| `src/Model/` | Kelas sesuai Class Diagram (Pengguna, Anggota, Admin, Postingan, Komentar, Laporan, Sanksi, LogAkses, Notifikasi, dan enumerasi) |
+| `src/Model/` | Kelas sesuai Class Diagram (Pengguna, Anggota, Admin, Postingan, Komentar, Laporan, Sanksi, LogAkses, Notifikasi, Reaksi, dan enumerasi) |
 | `src/Controller/`, `src/views/` | Pengendali halaman dan tampilan |
 | `src/Core/` | Keamanan, sesi, CSRF, unggahan, database, email simulasi |
 | `database/` | Skema dan data contoh |
@@ -102,6 +106,8 @@ Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahka
 ## Perbedaan dan tambahan terhadap dokumen
 
 Notifikasi dan SMTP mengikuti SRS v1.2. Balasan komentar berawal dari SRS v1.3 (FR-48 sampai FR-52), lalu diperluas atas permintaan pemilik proyek: balasan dapat dibalas lagi dan daftar balasan dapat diperluas, sehingga aturan satu tingkat di SRS v1.3 perlu direvisi. Class Diagram perlu memuat `Komentar.idInduk`, `Komentar.idDibalas`, dan parameter opsional `dibalas` pada `Anggota.tambahKomentar()`.
+
+Jumlah dilihat dan reaksi diminta pemilik proyek setelah SRS v1.3. Dokumen perlu memuat kelas `Reaksi`, enumerasi `JenisReaksi`, metode `Anggota.beriReaksi()`, `Postingan.jumlahDilihat()` dan `Postingan.catatDilihat()`.
 
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 

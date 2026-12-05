@@ -500,6 +500,51 @@ $rantai();
 $rina->kirim("/postingan/$rt/hapus");
 cek('Hapus postingan dengan rantai balasan', Postingan::cari($rt) === null && (int) Database::nilai('SELECT COUNT(*) FROM komentar WHERE idPostingan = ?', [$rt]) === 0);
 
+// Jumlah dilihat dan reaksi
+$rina->kirim('/postingan', ['teks' => 'POS-REAKSI', 'kategori' => '', 'anonim' => 'on']);
+$pr = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$dilihat = static fn () => Postingan::cari($pr)->jumlahDilihat();
+$rina->buka("/postingan/$pr");
+cek('Pembuat tidak dihitung sebagai yang melihat', $dilihat() === 0);
+$dimas->buka('/');
+cek('Tampil di feed saja belum dihitung dilihat', $dilihat() === 0);
+$h = $dimas->buka("/postingan/$pr")->isi;
+cek('Membuka detail dihitung dan langsung tampil', $dilihat() === 1 && str_contains($h, 'aria-label="Dilihat 1 orang"'));
+$dimas->buka("/postingan/$pr");
+cek('Dibuka berulang tidak menambah', $dilihat() === 1);
+$sari->buka("/postingan/$pr");
+cek('Pengguna lain menambah hitungan', $dilihat() === 2 && str_contains($rina->buka('/')->isi, 'aria-label="Dilihat 2 orang"'));
+
+$r = static fn () => Database::semua('SELECT idPengguna, jenis FROM reaksi WHERE idPostingan = ? ORDER BY idPengguna', [$pr]);
+$dimas->kirim("/postingan/$pr/reaksi", ['jenis' => 'Suka']);
+cek('Reaksi tersimpan, tanpa JavaScript kembali ke detail', count($r()) === 1 && $dimas->status === 303 && $dimas->lokasi() === "/postingan/$pr");
+$dimas->kirim("/postingan/$pr/reaksi", ['jenis' => 'Tawa']);
+cek('Satu reaksi per pengguna, bisa diganti', count($r()) === 1 && $r()[0]['jenis'] === 'Tawa');
+$dimas->kirim("/postingan/$pr/reaksi", ['jenis' => 'Tawa']);
+cek('Memilih reaksi yang sama mencabutnya', $r() === []);
+$dimas->kirim("/postingan/$pr/reaksi", ['jenis' => 'Sedih']);
+$sari->kirim("/postingan/$pr/reaksi", ['jenis' => 'Sedih', 'parsial' => '1']);
+cek('Permintaan parsial mengembalikan potongan reaksi', $sari->status === 200 && !str_contains($sari->isi, '<html') && preg_match('/value="Sedih"[^>]*aria-pressed="true"[^>]*>.*?<b>2<\/b>/s', $sari->isi) === 1);
+$h = $rina->buka("/postingan/$pr")->isi;
+cek('Hanya jumlah yang tampil, tanpa identitas pemberi reaksi', preg_match('/value="Sedih"[^>]*aria-pressed="false"/', $h) === 1 && !str_contains($h, 'Dimas Aditya') && !str_contains($h, 'Sari Dewi'));
+cek('Reaksi tidak membuat notifikasi', (int) Database::nilai('SELECT COUNT(*) FROM notifikasi WHERE idPostingan = ?', [$pr]) === 0);
+cek('Jenis reaksi tidak dikenal ditolak', $sari->kirim("/postingan/$pr/reaksi", ['jenis' => '<script>'])->status === 400 && count($r()) === 2);
+cek('Reaksi tanpa token CSRF ditolak', $sari->minta("/postingan/$pr/reaksi", ['jenis' => 'Marah'])->status === 419 && count($r()) === 2);
+cek('Tamu tidak dapat bereaksi', $baru()->kirim("/postingan/$pr/reaksi", ['jenis' => 'Marah'], '/masuk')->lokasi() === '/masuk' && count($r()) === 2);
+cek('Reaksi pada postingan tidak ada ditolak', $sari->kirim('/postingan/999999/reaksi', ['jenis' => 'Suka'])->status === 404);
+$admin->kirim("/admin/postingan/$pr/takedown");
+$sari->kirim("/postingan/$pr/reaksi", ['jenis' => 'Marah']);
+cek('Postingan di-takedown tidak menerima reaksi', $sari->status === 404 && $admin->kirim("/postingan/$pr/reaksi", ['jenis' => 'Marah'])->status === 404 && count($r()) === 2);
+$admin->buka("/postingan/$pr");
+cek('Melihat postingan takedown tidak dihitung', (int) Database::nilai('SELECT COUNT(*) FROM dilihat WHERE idPostingan = ?', [$pr]) === 2);
+$rina->kirim('/postingan', ['teks' => 'POS-REAKSI-HAPUS', 'kategori' => '']);
+$ph = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$dimas->buka("/postingan/$ph");
+$dimas->kirim("/postingan/$ph/reaksi", ['jenis' => 'Kaget']);
+$rina->kirim("/postingan/$ph/hapus");
+cek('Hapus postingan ikut menghapus reaksi dan data dilihat', Postingan::cari($ph) === null
+    && (int) Database::nilai('SELECT (SELECT COUNT(*) FROM reaksi WHERE idPostingan = ?) + (SELECT COUNT(*) FROM dilihat WHERE idPostingan = ?)', [$ph, $ph]) === 0);
+
 // SMTP
 cek('Tanpa config SMTP, email disimulasikan', Surel::pengaturan() === null && !is_file("$penyimpanan/smtp.php"));
 file_put_contents("$penyimpanan/smtp.php", "<?php return ['host' => 'smtp.gmail.com', 'pengguna' => 'a@gmail.com', 'sandi' => ''];");

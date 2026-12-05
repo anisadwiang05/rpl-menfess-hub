@@ -62,7 +62,7 @@ $pengguna = $akar->quote($konf['db_pengguna']);
 foreach (['localhost', '127.0.0.1'] as $h) {
     $akar->exec("CREATE USER IF NOT EXISTS $pengguna@'$h' IDENTIFIED BY " . $akar->quote($konf['db_sandi']));
     $akar->exec("ALTER USER $pengguna@'$h' IDENTIFIED BY " . $akar->quote($konf['db_sandi']));
-    foreach (['pengguna', 'postingan', 'komentar', 'laporan', 'sanksi', 'percobaan_login', 'notifikasi'] as $t) {
+    foreach (['pengguna', 'postingan', 'komentar', 'laporan', 'sanksi', 'percobaan_login', 'notifikasi', 'dilihat', 'reaksi'] as $t) {
         $akar->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON `$nama`.`$t` TO $pengguna@'$h'");
     }
     $akar->exec("GRANT SELECT, INSERT ON `$nama`.`log_akses` TO $pengguna@'$h'");
