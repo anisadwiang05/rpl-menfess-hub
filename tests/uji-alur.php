@@ -527,6 +527,12 @@ $sari->kirim("/postingan/$pr/reaksi", ['jenis' => 'Sedih', 'parsial' => '1']);
 cek('Permintaan parsial mengembalikan potongan reaksi', $sari->status === 200 && !str_contains($sari->isi, '<html') && preg_match('/value="Sedih"[^>]*aria-pressed="true"[^>]*>.*?<b>2<\/b>/s', $sari->isi) === 1);
 $h = $rina->buka("/postingan/$pr")->isi;
 cek('Hanya jumlah yang tampil, tanpa identitas pemberi reaksi', preg_match('/value="Sedih"[^>]*aria-pressed="false"/', $h) === 1 && !str_contains($h, 'Dimas Aditya') && !str_contains($h, 'Sari Dewi'));
+cek('Pemilih menawarkan 12 reaksi', count(JenisReaksi::cases()) === 12 && preg_match_all('/<button name="jenis"[^>]*class="opsi/', $rina->buka("/postingan/$pr")->isi) === 12);
+foreach (JenisReaksi::cases() as $j) {
+    $rina->kirim("/postingan/$pr/reaksi", ['jenis' => $j->value]);
+    cek("Reaksi {$j->value} dapat disimpan", Database::nilai('SELECT jenis FROM reaksi WHERE idPostingan = ? AND idPengguna = ?', [$pr, $idNim('202113002')]) === $j->value);
+}
+$rina->kirim("/postingan/$pr/reaksi", ['jenis' => $j->value]);
 cek('Reaksi tidak membuat notifikasi', (int) Database::nilai('SELECT COUNT(*) FROM notifikasi WHERE idPostingan = ?', [$pr]) === 0);
 cek('Jenis reaksi tidak dikenal ditolak', $sari->kirim("/postingan/$pr/reaksi", ['jenis' => '<script>'])->status === 400 && count($r()) === 2);
 cek('Reaksi tanpa token CSRF ditolak', $sari->minta("/postingan/$pr/reaksi", ['jenis' => 'Marah'])->status === 419 && count($r()) === 2);

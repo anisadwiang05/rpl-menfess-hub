@@ -72,7 +72,7 @@ Pada basis data, `komentar.idInduk` menunjuk komentar utama dan `komentar.idDiba
 
 ## Jumlah dilihat dan reaksi
 
-Ikon mata pada tiap postingan menunjukkan berapa pengguna yang sudah membuka halaman detailnya. Satu pengguna dihitung sekali, pembuatnya tidak dihitung, dan tampil di feed saja belum dihitung. Setiap pengguna dapat memberi satu reaksi per postingan (👍 Suka, 😂 Tawa, 😢 Sedih, 😮 Kaget, 😡 Marah), menggantinya, atau mencabutnya dengan memilih reaksi yang sama. Yang tampil hanya jumlah per jenis: tidak ada daftar siapa yang melihat atau bereaksi, juga bagi Admin, dan reaksi tidak mengirim notifikasi. Postingan yang di-*takedown* tidak menerima reaksi. Datanya disimpan di tabel `dilihat` dan `reaksi`.
+Ikon mata pada tiap postingan menunjukkan berapa pengguna yang sudah membuka halaman detailnya. Satu pengguna dihitung sekali, pembuatnya tidak dihitung, dan tampil di feed saja belum dihitung. Setiap pengguna dapat memberi satu reaksi per postingan, dipilih dari 12 emoji (👍 ❤️ 😂 😍 😮 😢 😡 🤔 🔥 👏 🙏 🎉), menggantinya, atau mencabutnya dengan memilih reaksi yang sama. Yang tampil hanya jumlah per jenis: tidak ada daftar siapa yang melihat atau bereaksi, juga bagi Admin, dan reaksi tidak mengirim notifikasi. Postingan yang di-*takedown* tidak menerima reaksi. Datanya disimpan di tabel `dilihat` dan `reaksi`.
 
 ## Notifikasi
 

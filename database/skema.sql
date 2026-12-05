@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS dilihat (
 CREATE TABLE IF NOT EXISTS reaksi (
   idPostingan  INT UNSIGNED NOT NULL,
   idPengguna   INT UNSIGNED NOT NULL,
-  jenis        ENUM('Suka','Tawa','Sedih','Kaget','Marah') NOT NULL,
+  jenis        ENUM('Suka','Tawa','Sedih','Kaget','Marah','Cinta','Terpesona','Api','TepukTangan','Doa','Mikir','Pesta') NOT NULL,
   waktuDibuat  DATETIME NOT NULL,
   PRIMARY KEY (idPostingan, idPengguna),
   FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE CASCADE,

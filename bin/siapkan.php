@@ -57,6 +57,16 @@ if ($cek('SELECT COUNT(*) ' . sprintf($dari, 'table_constraints') . "constraint_
     echo "Foreign key komentar.idDibalas dilepas.\n";
 }
 
+// Pembaruan database lama: pilihan reaksi tambahan. Nilai baru ditambahkan di belakang sehingga data lama tetap.
+$jenisKolom = (string) $akar->query('SELECT column_type FROM information_schema.columns WHERE table_schema = ' . $akar->quote($nama) . " AND table_name = 'reaksi' AND column_name = 'jenis'")->fetchColumn();
+$semuaJenis = array_map(static fn (JenisReaksi $j) => $akar->quote($j->value), JenisReaksi::cases());
+if (array_filter($semuaJenis, static fn (string $v) => !str_contains($jenisKolom, $v))) {
+    preg_match_all("/'([A-Za-z]+)'/", $jenisKolom, $m);
+    $urut = array_unique(array_merge(array_map($akar->quote(...), $m[1]), $semuaJenis));
+    $akar->exec('ALTER TABLE reaksi MODIFY jenis ENUM(' . implode(',', $urut) . ') NOT NULL');
+    echo "Pilihan reaksi baru ditambahkan.\n";
+}
+
 // Akun aplikasi dengan hak seperlunya. log_akses hanya boleh dibaca dan ditambah (NFR-11).
 $pengguna = $akar->quote($konf['db_pengguna']);
 foreach (['localhost', '127.0.0.1'] as $h) {
