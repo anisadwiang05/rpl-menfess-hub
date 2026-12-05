@@ -123,6 +123,8 @@ Notifikasi dan SMTP mengikuti SRS v1.2. Balasan komentar berawal dari SRS v1.3 (
 
 Jumlah dilihat dan reaksi mengikuti SRS v1.6 (12 pilihan reaksi pada `JenisReaksi`). Class Diagram dan Figma masih perlu menyusul untuk 7 pilihan tambahan.
 
+Takedown mengikuti SRS v1.7 (FR-62 sampai FR-68, BR-21 sampai BR-23). Diagram dan Figma masih perlu menyusul: `alasanTakedown` pada Postingan dan Komentar, `Komentar.ditakedown`, `LogAkses.bukti`, `JenisAksi.BatalTakedown`, serta operasi takedown dan pembatalannya pada Admin.
+
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 
 - Tabel `pengguna` memiliki kolom `sandiSementaraHash` dan `sandiSementaraBerlakuSampai` (NFR-20) yang belum ada di Class Diagram.
