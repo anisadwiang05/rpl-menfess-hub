@@ -1,0 +1,4 @@
+config/lokal.php
+storage/*
+!storage/.gitkeep
+.DS_Store

@@ -1,0 +1,153 @@
+<?php
+declare(strict_types=1);
+
+/** Setiap metode diawali Auth::admin() (NFR-06). */
+final class AdminController
+{
+    private static function tampil(string $nama, array $data): void
+    {
+        Tampilan::tampil("admin/$nama", $data + ['menu' => 'admin', 'galat' => []]);
+    }
+
+    public static function ringkasan(): void
+    {
+        $admin = Auth::admin();
+        self::tampil('ringkasan', ['judul' => 'Panel Admin', 'tab' => 'ringkasan',
+            'menunggu' => count($admin->lihatAkunMenunggu()), 'laporan' => count($admin->lihatDaftarLaporan()),
+            'bersanksi' => count($admin->lihatAkunBersanksi()), 'log' => LogAkses::terbaru()]);
+    }
+
+    /** UC-03 */
+    public static function verifikasi(): void
+    {
+        $admin = Auth::admin();
+        self::tampil('verifikasi', ['judul' => 'Panel Admin', 'tab' => 'verifikasi', 'daftar' => $admin->lihatAkunMenunggu()]);
+    }
+
+    private static function calon(int $id): Anggota
+    {
+        $p = Pengguna::cari($id);
+        if (!$p || $p->statusAkun() !== StatusAkun::MenungguVerifikasi) {
+            Sesi::kilas('info', 'Akun tersebut tidak sedang menunggu verifikasi.');
+            alihkan('/admin/verifikasi');
+        }
+        return $p;
+    }
+
+    public static function pendaftaran(int $id, array $extra = []): void
+    {
+        Auth::admin();
+        self::tampil('pendaftaran', $extra + ['judul' => 'Detail Pendaftaran', 'calon' => self::calon($id)]);
+    }
+
+    public static function putuskanAkun(int $id): void
+    {
+        $admin = Auth::admin();
+        $setuju = match (masukan('keputusan')) { 'setuju' => true, 'tolak' => false, default => throw new GalatHttp(400) };
+        try {
+            $admin->verifikasiAkun(self::calon($id), $setuju, masukan('alasan'));
+        } catch (GalatValidasi $ex) {
+            http_response_code(422);
+            self::pendaftaran($id, ['galat' => $ex->galat]);
+            return;
+        }
+        Sesi::kilas('sukses', ($setuju ? 'Akun disetujui.' : 'Pendaftaran ditolak.') . ' Email dikirim dan foto KTM dihapus.');
+        alihkan('/admin/verifikasi');
+    }
+
+    /** UC-18 */
+    public static function laporan(): void
+    {
+        $admin = Auth::admin();
+        self::tampil('laporan', ['judul' => 'Panel Admin', 'tab' => 'laporan', 'daftar' => $admin->lihatDaftarLaporan()]);
+    }
+
+    public static function detailLaporan(int $idPostingan): void
+    {
+        Auth::admin();
+        $p = Postingan::cari($idPostingan) ?? throw new GalatHttp(404, 'tidak-tersedia');
+        self::tampil('detail-laporan', ['judul' => 'Detail Laporan', 'p' => $p, 'terbuka' => Laporan::belumDitinjau($idPostingan)]);
+    }
+
+    public static function putuskanLaporan(int $idLaporan): void
+    {
+        $admin = Auth::admin();
+        $laporan = Laporan::cari($idLaporan) ?? throw new GalatHttp(404);
+        $keputusan = KeputusanLaporan::tryFrom(masukan('keputusan')) ?? throw new GalatHttp(400);
+        if ($laporan->status() !== StatusLaporan::BelumDitinjau) {
+            throw new GalatHttp(409, 'Laporan ini sudah diputuskan.');
+        }
+        $admin->putuskanLaporan($laporan, $keputusan);
+        Sesi::kilas('sukses', $keputusan === KeputusanLaporan::Takedown
+            ? 'Postingan diturunkan. Lanjutkan penindakan terhadap pembuat bila perlu.'
+            : 'Laporan ditolak. Postingan tetap tayang dan keputusan dicatat.');
+        alihkan('/admin/laporan/' . $laporan->idPostingan());
+    }
+
+    /** UC-19 tanpa laporan */
+    public static function takedown(int $id): void
+    {
+        $admin = Auth::admin();
+        $admin->takedownPostingan(Postingan::cari($id) ?? throw new GalatHttp(404, 'tidak-tersedia'));
+        Sesi::kilas('sukses', 'Postingan diturunkan. Lanjutkan penindakan terhadap pembuat bila perlu.');
+        alihkan("/postingan/$id");
+    }
+
+    /** UC-20. Memakai POST agar tidak ada akses (dan catatan log) yang bisa dipicu lewat tautan. */
+    public static function identitas(): void
+    {
+        $admin = Auth::admin();
+        $id = (int) masukan('objekId');
+        $objek = match (masukan('objekJenis')) {
+            'Postingan' => Postingan::cari($id),
+            'Komentar' => Komentar::cari($id),
+            default => throw new GalatHttp(400),
+        } ?? throw new GalatHttp(404, 'tidak-tersedia');
+        self::tampil('identitas', ['judul' => 'Identitas Pembuat', 'objek' => $objek,
+            'pembuat' => $admin->lihatPembuatAnonim($objek)]);
+    }
+
+    private static function sasaran(int $id): Anggota
+    {
+        return Pengguna::cari($id) ?? throw new GalatHttp(404);
+    }
+
+    /** UC-21 */
+    public static function tambahPoin(int $id): void
+    {
+        $admin = Auth::admin();
+        try {
+            $s = $admin->tambahPoinPelanggaran(self::sasaran($id), masukan('alasan'));
+            Sesi::kilas('sukses', 'Poin ditambahkan. ' . $s->ringkasan());
+        } catch (GalatValidasi $ex) {
+            Sesi::kilas('galat', $ex->getMessage());
+        }
+        alihkan("/profil/$id");
+    }
+
+    /** UC-22 */
+    public static function sanksi(int $id): void
+    {
+        $admin = Auth::admin();
+        try {
+            $s = $admin->tetapkanSanksiLangsung(self::sasaran($id), masukan('jenis'), (int) masukan('hari'), masukan('alasan'));
+            Sesi::kilas('sukses', $s->ringkasan());
+        } catch (GalatValidasi $ex) {
+            Sesi::kilas('galat', $ex->getMessage());
+        }
+        alihkan("/profil/$id");
+    }
+
+    public static function pulihkan(int $id): void
+    {
+        Auth::admin()->pulihkanAkun(self::sasaran($id));
+        Sesi::kilas('sukses', 'Akun dipulihkan dan keputusan dicatat.');
+        alihkan('/admin/akun');
+    }
+
+    public static function akunBersanksi(): void
+    {
+        $admin = Auth::admin();
+        self::tampil('akun', ['judul' => 'Panel Admin', 'tab' => 'akun', 'daftar' => $admin->lihatAkunBersanksi()]);
+    }
+}

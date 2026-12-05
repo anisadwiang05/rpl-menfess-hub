@@ -1,0 +1,350 @@
+<?php
+/**
+ * Uji asap alur utama lewat HTTP pada database terpisah (menfesshub_uji). Data aplikasi tidak disentuh.
+ * Jalankan: php tests/uji-alur.php
+ * Ini pemeriksaan pengembang; tabel test case black box dan white box dikerjakan pada tahap Pengujian.
+ */
+declare(strict_types=1);
+
+$akar = dirname(__DIR__);
+$penyimpanan = "$akar/storage/uji";
+$port = 8765;
+passthru('rm -rf ' . escapeshellarg($penyimpanan));
+mkdir($penyimpanan, 0700, true);
+passthru('php ' . escapeshellarg("$akar/bin/siapkan.php") . ' --demo --ulang --nama=menfesshub_uji --penyimpanan=' . escapeshellarg($penyimpanan) . ' >/dev/null', $kode);
+$kode === 0 || exit("Gagal menyiapkan database uji.\n");
+putenv('MENFESS_DB=menfesshub_uji');
+putenv("MENFESS_STORAGE=$penyimpanan");
+require "$akar/src/bootstrap.php";
+$SANDI = (require "$akar/database/akun-contoh.php")['kata_sandi'];
+
+$server = proc_open(['php', '-d', 'upload_max_filesize=8M', '-d', 'post_max_size=10M', '-S', "localhost:$port", '-t', "$akar/public", "$akar/public/index.php"],
+    [1 => ['file', "$penyimpanan/server.log", 'w'], 2 => ['file', "$penyimpanan/server.log", 'a']], $pipa, $akar,
+    getenv() + ['MENFESS_DB' => 'menfesshub_uji', 'MENFESS_STORAGE' => $penyimpanan]);
+register_shutdown_function(static function () use ($server) { proc_terminate($server); });
+for ($i = 0; $i < 50 && !@fsockopen('localhost', $port); $i++) {
+    usleep(100000);
+}
+
+final class Klien
+{
+    private string $toples;
+    public string $isi = '';
+    public string $kepala = '';
+    public int $status = 0;
+
+    public function __construct(private string $dasar, string $dir)
+    {
+        $this->toples = tempnam($dir, 'kue');
+    }
+
+    public function minta(string $jalur, ?array $data = null): self
+    {
+        $c = curl_init($this->dasar . $jalur);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_COOKIEJAR => $this->toples,
+            CURLOPT_COOKIEFILE => $this->toples, CURLOPT_USERAGENT => 'UjiMenfess Chrome/1']);
+        if ($data !== null) {
+            $berkas = array_filter($data, static fn ($v) => $v instanceof CURLFile);
+            curl_setopt($c, CURLOPT_POSTFIELDS, $berkas ? $data : http_build_query($data));
+        }
+        $r = curl_exec($c);
+        $n = curl_getinfo($c, CURLINFO_HEADER_SIZE);
+        $this->status = curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        $this->kepala = substr($r, 0, $n);
+        $this->isi = substr($r, $n);
+        unset($c);
+        return $this;
+    }
+
+    public function token(string $dari = '/'): string
+    {
+        $this->minta($dari);
+        if ($this->status === 303) {
+            $this->minta($this->lokasi());
+        }
+        preg_match('/name="_token" value="([a-f0-9]+)"/', $this->isi, $m);
+        return $m[1] ?? '';
+    }
+
+    public function kirim(string $jalur, array $data = [], string $dari = '/'): self
+    {
+        return $this->minta($jalur, ['_token' => $this->token($dari)] + $data);
+    }
+
+    public function lokasi(): string
+    {
+        return preg_match('/^Location:\s*(\S+)/mi', $this->kepala, $m) ? $m[1] : '';
+    }
+
+    public function buka(string $jalur): self
+    {
+        return $this->minta($jalur);
+    }
+
+    public function idSesi(): string
+    {
+        return preg_match('/\tmenfesshub\t(\S+)/', file_get_contents($this->toples), $m) ? $m[1] : '';
+    }
+}
+
+$lulus = 0;
+$gagal = [];
+function adaBerkas(string $p): bool
+{
+    clearstatcache();
+    return is_file($p);
+}
+function cek(string $nama, bool $benar): void
+{
+    global $lulus, $gagal;
+    if ($benar) {
+        $lulus++;
+    } else {
+        $gagal[] = $nama;
+        echo "GAGAL: $nama\n";
+    }
+}
+$dir = $penyimpanan;
+$baru = static fn () => new Klien("http://localhost:$port", $dir);
+$masuk = static function (string $nim, ?string $sandi = null) use ($baru, $SANDI): Klien {
+    $k = $baru();
+    $k->kirim('/masuk', ['nim' => $nim, 'kataSandi' => $sandi ?? $SANDI], '/masuk');
+    return $k;
+};
+$idNim = static fn (string $nim) => Pengguna::cariNim($nim)?->idPengguna();
+$jumlahSurel = static fn () => count(glob("$penyimpanan/surel/*.txt") ?: []);
+$surelUntuk = static function (string $email) use ($penyimpanan): string {
+    $f = glob("$penyimpanan/surel/*.txt") ?: [];
+    usort($f, static fn ($a, $b) => (filectime($a) <=> filectime($b)));
+    $hasil = '';
+    foreach ($f as $x) {
+        if (str_contains($t = file_get_contents($x), "Kepada : $email")) {
+            $hasil .= $t;
+        }
+    }
+    return $hasil;
+};
+
+// Berkas uji
+$png = "$dir/kecil.png";
+$g = imagecreatetruecolor(40, 30); imagepng($g, $png);
+$jpg = "$dir/kecil.jpg"; imagejpeg($g, $jpg);
+$palsu = "$dir/palsu.jpg"; file_put_contents($palsu, '<?php echo 1; ?>');
+$besar = "$dir/besar.png"; copy($png, $besar); file_put_contents($besar, str_repeat("\0", 2 * 1024 * 1024 + 10), FILE_APPEND);
+$f = static fn (string $p) => new CURLFile($p, 'image/jpeg', basename($p));
+
+// NFR-18, NFR-19, NFR-22
+$t = $baru()->buka('/');
+cek('Tamu dialihkan ke halaman Masuk', $t->status === 303 && $t->lokasi() === '/masuk');
+$t->buka('/masuk');
+foreach (['Content-Security-Policy', 'X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy'] as $h) {
+    cek("Header $h ada", stripos($t->kepala, "$h:") !== false);
+}
+cek('Cookie sesi HttpOnly, Secure, SameSite=Lax', preg_match('/Set-Cookie: menfesshub=.*secure.*httponly.*samesite=lax/i', $baru()->buka('/masuk')->kepala) === 1);
+cek('POST tanpa token CSRF ditolak', $baru()->minta('/masuk', ['nim' => '1', 'kataSandi' => 'x'])->status === 419);
+cek('Berkas di luar folder publik tidak dapat diunduh', $baru()->buka('/../database/akun-contoh.php')->status !== 200 && !str_contains($baru()->buka('/config/lokal.php')->isi, 'db_sandi'));
+
+// UC-04, NFR-20
+$k = $masuk('202112345', 'salah-sekali');
+cek('Sandi salah: pesan netral', str_contains($k->isi, 'NIM atau kata sandi salah'));
+cek('NIM tak terdaftar: pesan sama', str_contains($masuk('999999999', 'x')->isi, 'NIM atau kata sandi salah'));
+cek('Akun menunggu ditolak', str_contains($masuk('202112888')->isi, 'Menunggu verifikasi'));
+cek('Akun suspend ditolak dengan tanggal', str_contains($masuk('202011455')->isi, 'Akun ditangguhkan sampai'));
+cek('Akun nonaktif ditolak', str_contains($masuk('202010777')->isi, 'Akun dinonaktifkan'));
+cek('Status akun tidak bocor bila sandi salah', !str_contains($masuk('202010777', 'salah-sekali')->isi, 'dinonaktifkan'));
+for ($i = 0; $i < 5; $i++) { $masuk('888888888', 'x'); }
+cek('Batas percobaan login (429)', $masuk('888888888', 'x')->status === 429);
+Database::jalankan('DELETE FROM percobaan_login');
+
+$budi = $masuk('202112345');
+cek('Anggota berhasil masuk', $budi->status === 303 && $budi->lokasi() === '/');
+$sebelumId = $budi->idSesi();
+$admin = $masuk('201911001');
+cek('Admin berhasil masuk', $admin->status === 303);
+
+// UC-01, UC-02, UC-03
+$data = ['nim' => '202399001', 'namaLengkap' => 'Calon Uji', 'email' => 'calon@contoh.test', 'kataSandi' => 'rahasia-123'];
+$c = $baru();
+$c->kirim('/daftar', ['nim' => '', 'namaLengkap' => '', 'email' => 'x@', 'kataSandi' => '1234567'], '/daftar');
+cek('Daftar: isian kosong/salah ditolak', $c->status === 422 && str_contains($c->isi, 'NIM wajib diisi') && str_contains($c->isi, 'Format email tidak valid') && str_contains($c->isi, 'minimal 8 karakter') && str_contains($c->isi, 'Foto KTM wajib'));
+cek('Daftar: NIM ganda ditolak', str_contains($c->kirim('/daftar', ['nim' => '202112345', 'fotoKtm' => $f($png)] + $data, '/daftar')->isi, 'NIM sudah terdaftar'));
+cek('Daftar: berkas bukan gambar ditolak (finfo)', str_contains($c->kirim('/daftar', ['fotoKtm' => $f($palsu)] + $data, '/daftar')->isi, 'harus JPG atau PNG'));
+cek('Daftar: lebih dari 2 MB ditolak', str_contains($c->kirim('/daftar', ['fotoKtm' => $f($besar)] + $data, '/daftar')->isi, 'harus JPG atau PNG'));
+$c->kirim('/daftar', ['fotoKtm' => $f($jpg)] + $data, '/daftar');
+cek('Daftar berhasil', $c->status === 303 && $c->lokasi() === '/daftar/berhasil');
+$calon = Pengguna::cariNim('202399001');
+cek('Sandi disimpan sebagai hash Argon2id', str_starts_with((string) Database::nilai('SELECT kataSandiHash FROM pengguna WHERE nim = ?', ['202399001']), '$argon2id$'));
+$ktm = "$penyimpanan/ktm/" . $calon->fotoKtm();
+cek('Foto KTM tersimpan di luar folder publik dengan nama acak', is_file($ktm) && preg_match('/^[a-f0-9]{32}\.jpg$/', $calon->fotoKtm()) === 1);
+$cid = $calon->idPengguna();
+cek('Admin dapat melihat KTM', $admin->buka("/admin/ktm/$cid")->status === 200);
+cek('Anggota tidak dapat melihat KTM', $budi->buka("/admin/ktm/$cid")->status === 403);
+cek('Tolak tanpa alasan ditolak', $admin->kirim("/admin/verifikasi/$cid", ['keputusan' => 'tolak', 'alasan' => ''])->status === 422);
+$admin->kirim("/admin/verifikasi/$cid", ['keputusan' => 'tolak', 'alasan' => 'Foto buram']);
+cek('Tolak: status Ditolak, KTM terhapus, email berisi alasan', Pengguna::cari($cid)->statusAkun() === StatusAkun::Ditolak && !adaBerkas($ktm) && str_contains($surelUntuk('calon@contoh.test'), 'Foto buram'));
+$c = $masuk('202399001', 'rahasia-123');
+cek('Login ditolak menampilkan alasan dan Ajukan Ulang', str_contains($c->isi, 'Foto buram') && str_contains($c->isi, 'Ajukan Ulang'));
+$c->kirim('/ajukan-ulang', ['namaLengkap' => 'Calon Uji', 'email' => 'calon@contoh.test', 'kataSandi' => '', 'fotoKtm' => $f($png)], '/ajukan-ulang');
+cek('Ajukan ulang pada akun yang sama', $c->status === 303 && Pengguna::cari($cid)->statusAkun() === StatusAkun::MenungguVerifikasi);
+$ktm = "$penyimpanan/ktm/" . Pengguna::cari($cid)->fotoKtm();
+$admin->kirim("/admin/verifikasi/$cid", ['keputusan' => 'setuju']);
+cek('Setuju: Terverifikasi, KTM terhapus, fotoKtm kosong', Pengguna::cari($cid)->statusAkun() === StatusAkun::Terverifikasi && !adaBerkas($ktm) && Pengguna::cari($cid)->fotoKtm() === null);
+$uji = $masuk('202399001', 'rahasia-123');
+cek('Akun yang disetujui dapat masuk', $uji->status === 303);
+
+// NFR-06: peran diperiksa di server
+foreach (['/admin', '/admin/verifikasi', '/admin/laporan', '/admin/akun', '/admin/laporan/1'] as $u) {
+    cek("Anggota ditolak pada GET $u", $budi->buka($u)->status === 403);
+}
+foreach (["/admin/verifikasi/$cid", '/admin/laporan/1/keputusan', '/admin/postingan/1/takedown', '/admin/identitas', "/admin/akun/$cid/poin", "/admin/akun/$cid/sanksi", "/admin/akun/$cid/pulihkan"] as $u) {
+    cek("Anggota ditolak pada POST $u", $budi->kirim($u, ['objekJenis' => 'Postingan', 'objekId' => 1, 'alasan' => 'x'])->status === 403);
+}
+
+// UC-09 .. UC-12
+cek('Teks kosong ditolak', $uji->kirim('/postingan', ['teks' => '   ', 'kategori' => ''])->status === 422);
+cek('Teks 1001 karakter ditolak', $uji->kirim('/postingan', ['teks' => str_repeat('a', 1001), 'kategori' => ''])->status === 422);
+cek('Foto palsu pada postingan ditolak', $uji->kirim('/postingan', ['teks' => 'x', 'kategori' => '', 'foto' => $f($palsu)])->status === 422);
+$uji->kirim('/postingan', ['teks' => str_repeat('é', 1000), 'kategori' => '']);
+cek('Teks tepat 1000 karakter diterima', $uji->status === 303);
+Database::jalankan('DELETE FROM postingan WHERE idPembuat = ?', [$cid]); // postingan bernama disingkirkan agar uji kebocoran akurat
+$uji->kirim('/postingan', ['teks' => 'RAHASIA-ANON <script>alert(1)</script>', 'kategori' => 'Kehilangan', 'anonim' => '1', 'foto' => $f($jpg)]);
+$pid = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+cek('Postingan anonim langsung tayang', $uji->status === 303);
+$halaman = $budi->buka('/')->isi;
+cek('Keluaran di-escape', str_contains($halaman, '&lt;script&gt;alert(1)') && !str_contains($halaman, '<script>alert'));
+$bocor = static fn (string $html) => str_contains($html, 'Calon Uji') || str_contains($html, '202399001') || preg_match("#/profil/$cid\b|/media/profil/$cid\b#", $html) === 1;
+$uji->kirim('/profil/foto', ['foto' => $f($png)], '/profil');
+foreach (['/', '/?kategori=Kehilangan', '/?parsial=1', "/postingan/$pid"] as $u) {
+    cek("Identitas anonim tidak bocor ke anggota: $u", str_contains($budi->buka($u)->isi, 'RAHASIA-ANON') && !$bocor($budi->isi));
+    cek("Identitas anonim tidak tampil di tampilan umum Admin: $u", !$bocor($admin->buka($u)->isi));
+}
+cek('Postingan anonim tersembunyi di profil bagi orang lain', !str_contains($budi->buka("/profil/$cid")->isi, 'RAHASIA-ANON') && !str_contains($admin->buka("/profil/$cid")->isi, 'RAHASIA-ANON'));
+cek('Pemilik melihat postingan anonimnya', str_contains($uji->buka('/profil')->isi, 'RAHASIA-ANON'));
+cek('Poin pelanggaran tidak tampil ke anggota lain', !str_contains($budi->buka("/profil/$cid")->isi, 'Poin pelanggaran'));
+cek('Filter Info Kampus tidak memuat Kehilangan', !str_contains($budi->buka('/?kategori=InfoKampus')->isi, 'RAHASIA-ANON'));
+cek('Foto postingan dapat dibuka anggota', $budi->buka("/media/foto/$pid")->status === 200);
+cek('Foto tidak dapat dibuka tamu', $baru()->buka("/media/foto/$pid")->status === 303);
+cek('Bukan pembuat tidak dapat mengedit', $budi->kirim("/postingan/$pid/edit", ['teks' => 'diubah', 'kategori' => ''])->status === 403);
+cek('Bukan pembuat tidak dapat menghapus', $budi->kirim("/postingan/$pid/hapus")->status === 403);
+cek('Admin pun tidak dapat mengedit milik orang lain', $admin->kirim("/postingan/$pid/edit", ['teks' => 'diubah', 'kategori' => ''])->status === 403);
+$uji->kirim("/postingan/$pid/edit", ['teks' => 'RAHASIA-ANON diperbarui', 'kategori' => 'Kehilangan', 'anonim' => '0']);
+cek('Edit berpenanda diedit, pilihan anonim tetap', str_contains($uji->buka("/postingan/$pid")->isi, 'diedit') && Postingan::cari($pid)->anonim());
+
+// UC-13 .. UC-16
+cek('Komentar kosong ditolak', $uji->kirim("/postingan/$pid/komentar", ['isi' => ''])->status === 422);
+cek('Komentar 501 karakter ditolak', $uji->kirim("/postingan/$pid/komentar", ['isi' => str_repeat('b', 501)])->status === 422);
+$uji->kirim("/postingan/$pid/komentar", ['isi' => 'KOMENTAR-ANON', 'anonim' => '1']);
+$kid = (int) Database::nilai('SELECT MAX(idKomentar) FROM komentar');
+$budi->buka("/postingan/$pid");
+cek('Komentar anonim tidak bocor', str_contains($budi->isi, 'KOMENTAR-ANON') && !$bocor($budi->isi));
+cek('Komentar Saya memuat komentar anonim sendiri saja', str_contains($uji->buka('/komentar-saya')->isi, 'KOMENTAR-ANON') && !str_contains($budi->buka('/komentar-saya')->isi, 'KOMENTAR-ANON'));
+cek('Bukan pembuat tidak dapat mengedit komentar', $budi->kirim("/komentar/$kid/edit", ['isi' => 'x'])->status === 403);
+cek('Bukan pembuat tidak dapat menghapus komentar', $budi->kirim("/komentar/$kid/hapus")->status === 403);
+$uji->kirim("/komentar/$kid/edit", ['isi' => 'KOMENTAR-ANON dua']);
+cek('Edit komentar berpenanda diedit', Komentar::cari($kid)->diedit());
+
+// UC-17
+cek('Pembuat tidak dapat melaporkan sendiri', $uji->kirim("/postingan/$pid/lapor", ['alasan' => 'Spam'])->status === 403);
+cek('Admin tidak memakai fitur lapor', $admin->kirim("/postingan/$pid/lapor", ['alasan' => 'Spam'])->status === 403);
+cek('Alasan wajib dipilih', $budi->kirim("/postingan/$pid/lapor", ['alasan' => ''])->status === 422);
+$budi->kirim("/postingan/$pid/lapor", ['alasan' => 'Hoaks', 'keterangan' => 'tidak benar']);
+cek('Laporan diterima, postingan tetap tayang', $budi->status === 303 && !Postingan::cari($pid)->ditakedown());
+$budi->kirim("/postingan/$pid/lapor", ['alasan' => 'Spam']);
+cek('Laporan ganda ditolak', str_contains($budi->buka("/postingan/$pid")->isi, 'sudah pernah melaporkan') && Postingan::cari($pid)->jumlahPelapor() === 1);
+
+// UC-18 .. UC-20
+cek('Daftar laporan tidak membuka identitas anonim', str_contains($admin->buka('/admin/laporan')->isi, 'RAHASIA-ANON') && !$bocor($admin->isi) && !$bocor($admin->buka("/admin/laporan/$pid")->isi));
+$nLog = static fn () => (int) Database::nilai("SELECT COUNT(*) FROM log_akses WHERE jenisAksi = 'LihatIdentitasAnonim'");
+$sblm = $nLog();
+$admin->kirim('/admin/identitas', ['objekJenis' => 'Postingan', 'objekId' => $pid]);
+cek('Admin melihat identitas dan akses tercatat', str_contains($admin->isi, 'Calon Uji') && str_contains($admin->isi, '202399001') && $nLog() === $sblm + 1);
+$admin->kirim('/admin/identitas', ['objekJenis' => 'Komentar', 'objekId' => $kid]);
+cek('Identitas komentar anonim juga tercatat', str_contains($admin->isi, '202399001') && $nLog() === $sblm + 2);
+cek('Identitas tidak dapat diminta lewat GET', $admin->buka('/admin/identitas')->status === 404);
+foreach (['UPDATE log_akses SET keterangan = 1', 'DELETE FROM log_akses'] as $sql) {
+    try { Database::jalankan($sql); $ditolak = false; } catch (PDOException) { $ditolak = true; }
+    cek("Log tidak dapat diubah/dihapus oleh akun aplikasi ($sql)", $ditolak);
+}
+$lap = (int) Database::nilai('SELECT idLaporan FROM laporan WHERE idPostingan = ?', [$pid]);
+$admin->kirim("/admin/laporan/$lap/keputusan", ['keputusan' => 'Tolak']);
+cek('Tolak laporan: diputuskan, postingan tayang', Laporan::cari($lap)->status() === StatusLaporan::SudahDiputuskan && !Postingan::cari($pid)->ditakedown());
+$sari = $masuk('202115004');
+$sari->kirim("/postingan/$pid/lapor", ['alasan' => 'SARA']);
+$lap2 = (int) Database::nilai('SELECT MAX(idLaporan) FROM laporan');
+$admin->kirim("/admin/laporan/$lap2/keputusan", ['keputusan' => 'Takedown']);
+cek('Takedown dari laporan', Postingan::cari($pid)->ditakedown() && Database::nilai('SELECT keputusan FROM laporan WHERE idLaporan = ?', [$lap2]) === 'Takedown');
+cek('Postingan takedown hilang dari feed', !str_contains($budi->buka('/')->isi, 'RAHASIA-ANON'));
+cek('Detail takedown tidak dapat dibuka anggota dan pemilik', $budi->buka("/postingan/$pid")->status === 404 && $uji->buka("/postingan/$pid")->status === 404);
+cek('Foto takedown tidak dapat dibuka anggota', $budi->buka("/media/foto/$pid")->status === 404);
+cek('Takedown ganda ditolak', $admin->kirim("/admin/postingan/$pid/takedown")->status === 409);
+$admin->kirim('/admin/postingan/1/takedown');
+cek('Takedown tanpa laporan tercatat', Postingan::cari(1)->ditakedown() && (int) Database::nilai("SELECT COUNT(*) FROM log_akses WHERE jenisAksi = 'Takedown' AND objekId = 1") === 1);
+
+// UC-21, UC-22
+foreach ([1 => 'Peringatan', 2 => 'PeringatanAkhir'] as $n => $jenis) {
+    $s = $jumlahSurel();
+    $admin->kirim("/admin/akun/$cid/poin", ['alasan' => "langgar $n"]);
+    cek("Poin $n: $jenis tanpa email", Pengguna::cari($cid)->poinPelanggaran() === $n && Pengguna::cari($cid)->statusAkun() === StatusAkun::Terverifikasi && $jumlahSurel() === $s && Database::nilai('SELECT jenis FROM sanksi ORDER BY idSanksi DESC LIMIT 1') === $jenis);
+}
+foreach ([3 => 3, 4 => 7] as $n => $hari) {
+    $s = $jumlahSurel();
+    $admin->kirim("/admin/akun/$cid/poin", ['alasan' => "langgar $n"]);
+    $a = Pengguna::cari($cid);
+    cek("Poin $n: suspend $hari hari dengan email", $a->statusAkun() === StatusAkun::Suspend && abs(strtotime($a->suspendSampai()) - strtotime("+$hari days")) < 60 && $jumlahSurel() === $s + 1);
+}
+cek('Sesi akun yang disuspend langsung gugur', $uji->buka('/')->status === 303);
+$admin->kirim("/admin/akun/$cid/poin", ['alasan' => 'langgar 5']);
+cek('Poin 5: nonaktif permanen', Pengguna::cari($cid)->statusAkun() === StatusAkun::Nonaktif);
+$admin->kirim("/admin/akun/$cid/pulihkan");
+cek('Pulihkan akun', Pengguna::cari($cid)->statusAkun() === StatusAkun::Terverifikasi && $masuk('202399001', 'rahasia-123')->status === 303);
+$admin->kirim("/admin/akun/$cid/sanksi", ['jenis' => 'Suspend', 'hari' => 14, 'alasan' => 'langsung']);
+cek('Sanksi langsung suspend', Pengguna::cari($cid)->statusAkun() === StatusAkun::Suspend && str_contains($surelUntuk('calon@contoh.test'), 'langsung'));
+Database::jalankan('UPDATE pengguna SET suspendSampai = ? WHERE idPengguna = ?', [date('Y-m-d H:i:s', time() - 5), $cid]);
+cek('Suspend yang habis: dapat masuk lagi', $masuk('202399001', 'rahasia-123')->status === 303);
+$admin->kirim("/admin/akun/$cid/sanksi", ['jenis' => 'NonaktifPermanen', 'alasan' => 'berat']);
+cek('Sanksi langsung nonaktif', Pengguna::cari($cid)->statusAkun() === StatusAkun::Nonaktif);
+cek('Akun Admin tidak dapat disanksi', $admin->kirim('/admin/akun/' . $idNim('201911001') . '/sanksi', ['jenis' => 'NonaktifPermanen', 'alasan' => 'x'])->status === 403);
+
+// UC-06
+$r = $baru();
+$r->kirim('/lupa-sandi', ['nim' => '777777777'], '/lupa-sandi'); $netral1 = str_contains($r->isi, 'Jika NIM terdaftar');
+$r->kirim('/lupa-sandi', ['nim' => '202113002'], '/lupa-sandi');
+cek('Reset: pesan netral', $netral1 && str_contains($r->isi, 'Jika NIM terdaftar'));
+preg_match_all('/sementara Anda: (\S+)/', $surelUntuk('rina@contoh.test'), $m);
+$sementara = end($m[1]) ?: '';
+cek('Reset: sandi sementara terkirim dan tersimpan sebagai hash', strlen($sementara) === 12 && !str_contains((string) Database::nilai("SELECT sandiSementaraHash FROM pengguna WHERE nim = '202113002'"), $sementara));
+$rina = $masuk('202113002', $sementara);
+cek('Masuk dengan sandi sementara wajib ganti', $rina->lokasi() === '/ganti-sandi' && $rina->buka('/')->lokasi() === '/ganti-sandi' && $rina->buka('/komentar-saya')->lokasi() === '/ganti-sandi');
+$rina->kirim('/ganti-sandi', ['kataSementara' => $sementara, 'kataBaru' => 'sandi-baru-9', 'ulangi' => 'sandi-baru-9'], '/ganti-sandi');
+cek('Ganti sandi berhasil', $rina->status === 303 && $rina->buka('/')->status === 200);
+cek('Sandi lama dan sementara tidak berlaku lagi', $masuk('202113002')->status === 200 && $masuk('202113002', $sementara)->status === 200 && $masuk('202113002', 'sandi-baru-9')->status === 303);
+
+// UC-24, UC-23
+$budi->kirim('/profil/foto', ['foto' => $f($palsu)], '/profil');
+cek('Ganti foto palsu ditolak', str_contains($budi->buka('/profil')->isi, 'Foto lama tetap dipakai'));
+$budi->kirim('/profil/foto', ['foto' => $f($png)], '/profil');
+cek('Ganti foto profil', Pengguna::cariNim('202112345')->fotoProfil() !== null);
+
+// Hapus, feed bertahap, sesi, logout
+$budi->kirim('/postingan', ['teks' => 'AKAN-DIHAPUS', 'kategori' => '']);
+$hid = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$budi->kirim("/komentar/$kid/hapus");
+$budi->kirim("/postingan/$hid/hapus");
+cek('Hapus postingan sendiri', Postingan::cari($hid) === null && $budi->buka("/postingan/$hid")->status === 404);
+for ($i = 0; $i < 25; $i++) {
+    Database::jalankan('INSERT INTO postingan (idPembuat, teks, waktuDibuat) VALUES (?, ?, ?)', [$idNim('202112345'), "isi $i", sekarang()]);
+}
+cek('Feed memuat 20 pertama lalu bertahap', substr_count($budi->buka('/')->isi, '<article class="pos ') === 20 && str_contains($budi->isi, 'data-muat'));
+$file = "$penyimpanan/sesi/sess_" . $budi->idSesi();
+file_put_contents($file, preg_replace('/aktifTerakhir\|i:\d+/', 'aktifTerakhir|i:' . (time() - 1801), file_get_contents($file)));
+cek('Sesi berakhir setelah 30 menit diam', $budi->buka('/')->lokasi() === '/masuk');
+$lama = $admin->idSesi();
+$admin->kirim('/keluar');
+cek('Logout memperbarui ID sesi', $admin->idSesi() !== $lama && $admin->buka('/admin')->status === 303);
+
+echo "\n$lulus lulus, " . count($gagal) . " gagal.\n";
+$log = file_get_contents("$penyimpanan/server.log");
+if (preg_match_all('/.*(Warning|Fatal|Deprecated|Exception|Error:).*/', $log, $m)) {
+    echo "Peringatan pada log server:\n" . implode("\n", array_slice($m[0], 0, 10)) . "\n";
+}
+exit($gagal ? 1 : 0);

@@ -1,0 +1,103 @@
+# MenfessHub
+
+Aplikasi web *feed* kampus Universitas Indraprasta PGRI (UNINDRA). Dibangun dengan PHP native (tanpa *framework*) dan MySQL, mengacu pada SRS dan diagram UML versi 1.1 serta desain Figma final.
+
+## Kebutuhan
+
+- PHP 8.2 atau lebih baru dengan ekstensi `pdo_mysql`, `mbstring`, `gd`, `fileinfo`, dan `curl` (untuk skrip uji). Dikembangkan dengan PHP 8.5.
+- MySQL yang berjalan di `127.0.0.1:3306`.
+
+MySQL dipilih karena sudah terpasang dan berjalan sebagai layanan di komputer pengembangan, umum tersedia pada *hosting* PHP, dan hak akses per tabelnya dapat dipakai untuk membuat log akses hanya dapat ditambah.
+
+## Menjalankan
+
+```bash
+php bin/siapkan.php --demo
+```
+
+```bash
+sh bin/jalankan.sh
+```
+
+Buka <http://localhost:8000>. Perintah pertama cukup sekali. Skrip itu membuat database `menfesshub`, akun database khusus aplikasi, `config/lokal.php`, dan data contoh. Jika akun `root` MySQL memakai kata sandi, isi variabel lingkungan `MYSQL_ADMIN_PASSWORD`.
+
+Mengembalikan data contoh ke keadaan awal (menghapus database `menfesshub` saja):
+
+```bash
+php bin/siapkan.php --demo --ulang
+```
+
+## Akun contoh
+
+Kata sandi semua akun contoh tercantum di `database/akun-contoh.php`.
+
+| NIM | Nama | Peran | Keadaan |
+|---|---|---|---|
+| 201911001 | Nadia Pratama | Admin | Terverifikasi |
+| 202112345 | Budi Santoso | Anggota | Terverifikasi |
+| 202113002 | Rina Putri | Anggota | Terverifikasi |
+| 202114003 | Dimas Aditya | Anggota | Terverifikasi |
+| 202115004 | Sari Dewi | Anggota | Terverifikasi |
+| 202112888 | Ahmad Fauzi | Anggota | Menunggu verifikasi |
+| 202213001 | Siti Aisyah | Anggota | Menunggu verifikasi |
+| 202314220 | Maya Lestari | Anggota | Ditolak |
+| 202011455 | Rizky Pratama | Anggota | Suspend |
+| 202010777 | Fajar Nugroho | Anggota | Nonaktif |
+
+Akun Admin tambahan dibuat pengelola sistem (BR-12): `php bin/buat-admin.php <NIM> "<Nama>" <email>`.
+
+## Email simulasi
+
+Pada lingkungan lokal tidak ada email yang dikirim ke internet. Setiap email (hasil verifikasi, kata sandi sementara, pemberitahuan sanksi) ditulis sebagai berkas di `storage/surel/` dan dapat dibaca dengan:
+
+```bash
+php bin/surel.php
+```
+
+## Struktur
+
+| Folder | Isi |
+|---|---|
+| `public/` | Satu-satunya folder yang dilayani web: *front controller*, CSS, JavaScript |
+| `src/Model/` | Kelas sesuai Class Diagram (Pengguna, Anggota, Admin, Postingan, Komentar, Laporan, Sanksi, LogAkses, dan enumerasi) |
+| `src/Controller/`, `src/views/` | Pengendali halaman dan tampilan |
+| `src/Core/` | Keamanan, sesi, CSRF, unggahan, database, email simulasi |
+| `database/` | Skema dan data contoh |
+| `storage/` | Foto, foto KTM, sesi, email simulasi (di luar folder publik, tidak masuk Git) |
+
+## Keamanan
+
+- Kata sandi disimpan sebagai *hash* Argon2id.
+- Semua kueri memakai PDO *prepared statement*.
+- Keluaran di-*escape*; CSP melarang skrip dan gaya sebaris.
+- Semua permintaan POST memakai token CSRF.
+- Cookie sesi `HttpOnly`, `SameSite=Lax`, `Secure`; sesi berakhir setelah 30 menit diam. Satu pengecualian: pada `http://localhost` dengan Safari, atribut `Secure` dilepas karena Safari menolaknya.
+- Percobaan masuk dan permintaan reset kata sandi dibatasi.
+- Peran dan kepemilikan diperiksa di server.
+- Identitas pembuat konten anonim tidak dikirim ke halaman umum. Admin melihatnya lewat tindakan khusus yang lebih dulu dicatat di `log_akses`; akun database aplikasi tidak dapat mengubah atau menghapus log.
+- Unggahan diperiksa (ukuran, tipe lewat `finfo`), digambar ulang, diberi nama acak, dan disimpan di luar folder publik. Foto KTM dihapus setelah verifikasi.
+
+## Perbedaan dan tambahan terhadap dokumen
+
+Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
+
+- Tabel `pengguna` memiliki kolom `sandiSementaraHash` dan `sandiSementaraBerlakuSampai` (NFR-20) yang belum ada di Class Diagram.
+- Halaman Ringkasan Panel Admin menampilkan daftar log akses (hanya baca) yang tidak ada di desain Figma.
+- NIM divalidasi berupa 6 sampai 20 digit.
+- Formulir Ajukan Ulang menyediakan kata sandi baru secara opsional.
+- Admin tidak memakai tombol Laporkan, mengikuti FR-24.
+- Hapus postingan bersifat permanen beserta komentar dan laporannya, mengikuti relasi komposisi di Class Diagram.
+
+## Belum tersedia di lingkungan lokal
+
+- HTTPS (EI-05) dan pengiriman email sungguhan.
+- Penjadwalan cadangan harian (NFR-03). Skripnya tersedia: `sh bin/cadangkan.sh`.
+- Huruf Inter tidak disertakan; dipakai huruf sistem bila Inter tidak terpasang.
+
+## Uji alur otomatis
+
+```bash
+php tests/uji-alur.php
+```
+
+Memakai database terpisah `menfesshub_uji`. Tabel *test case* *black box* dan *white box* dikerjakan pada tahap Pengujian.

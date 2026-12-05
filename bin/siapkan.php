@@ -1,0 +1,66 @@
+<?php
+/**
+ * Menyiapkan basis data MySQL lokal:
+ *   php bin/siapkan.php --demo          buat database, akun aplikasi, tabel, dan data contoh
+ *   php bin/siapkan.php --demo --ulang  hapus database aplikasi lalu buat ulang dari nol
+ * Akun administrator MySQL diambil dari MYSQL_ADMIN_USER (bawaan: root) dan MYSQL_ADMIN_PASSWORD (bawaan: kosong).
+ */
+declare(strict_types=1);
+require dirname(__DIR__) . '/src/bootstrap.php';
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+$opsi = getopt('', ['demo', 'ulang', 'nama::', 'penyimpanan::']);
+$berkas = AKAR . '/config/lokal.php';
+$lama = is_file($berkas) ? require $berkas : null;
+$nama = $opsi['nama'] ?? 'menfesshub';
+if (!preg_match('/^menfesshub[a-z_]*$/D', $nama)) {
+    exit("Nama database harus diawali 'menfesshub'.\n");
+}
+$konf = $lama ?? [
+    'db_host' => '127.0.0.1', 'db_port' => 3306, 'db_nama' => 'menfesshub',
+    'db_pengguna' => 'menfesshub_app', 'db_sandi' => bin2hex(random_bytes(18)),
+    'penyimpanan' => AKAR . '/storage',
+];
+
+$akar = new PDO("mysql:host={$konf['db_host']};port={$konf['db_port']};charset=utf8mb4",
+    getenv('MYSQL_ADMIN_USER') ?: 'root', getenv('MYSQL_ADMIN_PASSWORD') ?: '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+
+if (isset($opsi['ulang'])) {
+    $akar->exec("DROP DATABASE IF EXISTS `$nama`");
+}
+$ada = $akar->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = " . $akar->quote($nama))->fetchColumn() > 0;
+$akar->exec("CREATE DATABASE IF NOT EXISTS `$nama` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+$akar->exec("USE `$nama`");
+if (!$ada) {
+    $skema = preg_replace('/--[^\n]*/', '', file_get_contents(AKAR . '/database/skema.sql'));
+    foreach (array_filter(array_map('trim', explode(';', $skema))) as $sql) {
+        $akar->exec($sql);
+    }
+}
+
+// Akun aplikasi dengan hak seperlunya. log_akses hanya boleh dibaca dan ditambah (NFR-11).
+$pengguna = $akar->quote($konf['db_pengguna']);
+foreach (['localhost', '127.0.0.1'] as $h) {
+    $akar->exec("CREATE USER IF NOT EXISTS $pengguna@'$h' IDENTIFIED BY " . $akar->quote($konf['db_sandi']));
+    $akar->exec("ALTER USER $pengguna@'$h' IDENTIFIED BY " . $akar->quote($konf['db_sandi']));
+    foreach (['pengguna', 'postingan', 'komentar', 'laporan', 'sanksi', 'percobaan_login'] as $t) {
+        $akar->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON `$nama`.`$t` TO $pengguna@'$h'");
+    }
+    $akar->exec("GRANT SELECT, INSERT ON `$nama`.`log_akses` TO $pengguna@'$h'");
+}
+
+if (!$lama) {
+    file_put_contents($berkas, "<?php\n// Dibuat oleh bin/siapkan.php. Jangan di-commit.\nreturn " . var_export($konf, true) . ";\n");
+    chmod($berkas, 0600);
+}
+echo "Database '$nama' siap.\n";
+
+if (isset($opsi['demo'])) {
+    putenv("MENFESS_DB=$nama");
+    if (isset($opsi['penyimpanan'])) {
+        putenv("MENFESS_STORAGE={$opsi['penyimpanan']}");
+    }
+    require AKAR . '/database/contoh.php';
+}
