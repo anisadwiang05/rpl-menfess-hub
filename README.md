@@ -107,7 +107,7 @@ Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahka
 
 Notifikasi dan SMTP mengikuti SRS v1.2. Balasan komentar berawal dari SRS v1.3 (FR-48 sampai FR-52), lalu diperluas atas permintaan pemilik proyek: balasan dapat dibalas lagi dan daftar balasan dapat diperluas, sehingga aturan satu tingkat di SRS v1.3 perlu direvisi. Class Diagram perlu memuat `Komentar.idInduk`, `Komentar.idDibalas`, dan parameter opsional `dibalas` pada `Anggota.tambahKomentar()`.
 
-Jumlah dilihat dan reaksi diminta pemilik proyek setelah SRS v1.3. Dokumen perlu memuat kelas `Reaksi`, enumerasi `JenisReaksi`, metode `Anggota.beriReaksi()`, `Postingan.jumlahDilihat()` dan `Postingan.catatDilihat()`.
+Jumlah dilihat dan reaksi mengikuti SRS v1.6 (12 pilihan reaksi pada `JenisReaksi`). Class Diagram dan Figma masih perlu menyusul untuk 7 pilihan tambahan.
 
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 
