@@ -1,4 +1,4 @@
-<div class="kepala lengket"><a href="/postingan/<?= $objek->idPostingan() ?>" aria-label="Kembali"><?= Tampilan::ikon('kembali') ?></a><h1>Identitas Pembuat</h1></div>
+<div class="kepala lengket"><a href="/postingan/<?= $objek->idPostingan() ?>" aria-label="Kembali" data-kembali><?= Tampilan::ikon('kembali') ?></a><h1>Identitas Pembuat</h1></div>
 <div class="bantalan"><?= Tampilan::render('bagian/pesan', ['pesan' => ['awas', 'Khusus penindakan', 'Identitas hanya tampil di Panel Admin. Akses ini dicatat pada log dan tidak dapat diubah.']]) ?></div>
 <div class="baris tanpa-garis"><?= Tampilan::avatar(Tampilan::orang($pembuat)) ?><span class="isi-baris"><b class="besar-teks"><?= e($objek->namaTampil($aku)) ?></b><small>NIM <?= e($pembuat->nim()) ?></small></span></div>
 <dl class="data">

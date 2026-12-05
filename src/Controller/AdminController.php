@@ -96,16 +96,48 @@ final class AdminController
         alihkan("/postingan/$id");
     }
 
-    /** UC-20. Memakai POST agar tidak ada akses (dan catatan log) yang bisa dipicu lewat tautan. */
-    public static function identitas(): void
+    private static function objekAnonim(string $jenis, int $id): Postingan|Komentar|null
     {
-        $admin = Auth::admin();
-        $id = (int) masukan('objekId');
-        $objek = match (masukan('objekJenis')) {
+        return match ($jenis) {
             'Postingan' => Postingan::cari($id),
             'Komentar' => Komentar::cari($id),
-            default => throw new GalatHttp(400),
-        } ?? throw new GalatHttp(404, 'tidak-tersedia');
+            default => null,
+        };
+    }
+
+    /**
+     * UC-20. Permintaan harus lewat POST agar tidak ada akses (dan catatan log) yang bisa dipicu lewat tautan.
+     * Hasilnya ditampilkan lewat pengalihan ke GET agar tombol Back tidak mentok di halaman hasil POST.
+     */
+    public static function identitas(): void
+    {
+        Auth::admin();
+        $jenis = masukan('objekJenis');
+        if (!in_array($jenis, ['Postingan', 'Komentar'], true)) {
+            throw new GalatHttp(400);
+        }
+        $id = (int) masukan('objekId');
+        $objek = self::objekAnonim($jenis, $id) ?? throw new GalatHttp(404, 'tidak-tersedia');
+        if (!$objek->anonim()) {
+            throw new GalatHttp(400, 'Konten ini tidak anonim.');
+        }
+        $_SESSION['izinIdentitas']["$jenis:$id"] = time() + 60;
+        alihkan('/admin/identitas?' . http_build_query(['jenis' => $jenis, 'id' => $id]));
+    }
+
+    /** Izin dari POST hanya berlaku sekali; identitas dicatat pada log tepat sebelum ditampilkan. */
+    public static function tampilIdentitas(): void
+    {
+        $admin = Auth::admin();
+        $jenis = is_string($_GET['jenis'] ?? null) ? $_GET['jenis'] : '';
+        $id = is_string($_GET['id'] ?? null) ? (int) $_GET['id'] : 0;
+        $objek = self::objekAnonim($jenis, $id) ?? alihkan('/');
+        $berlakuSampai = $_SESSION['izinIdentitas']["$jenis:$id"] ?? 0;
+        unset($_SESSION['izinIdentitas']["$jenis:$id"]);
+        if ($berlakuSampai < time()) {
+            Sesi::kilas('info', 'Identitas tidak dimuat ulang otomatis. Tekan Lihat Pembuat lagi bila masih diperlukan.');
+            alihkan('/postingan/' . $objek->idPostingan());
+        }
         self::tampil('identitas', ['judul' => 'Identitas Pembuat', 'objek' => $objek,
             'pembuat' => $admin->lihatPembuatAnonim($objek)]);
     }

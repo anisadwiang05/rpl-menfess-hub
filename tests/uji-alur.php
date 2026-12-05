@@ -73,6 +73,11 @@ final class Klien
         return $this->minta($jalur, ['_token' => $this->token($dari)] + $data);
     }
 
+    public function ikuti(): self
+    {
+        return $this->status === 303 ? $this->minta($this->lokasi()) : $this;
+    }
+
     public function lokasi(): string
     {
         return preg_match('/^Location:\s*(\S+)/mi', $this->kepala, $m) ? $m[1] : '';
@@ -259,10 +264,19 @@ cek('Daftar laporan tidak membuka identitas anonim', str_contains($admin->buka('
 $nLog = static fn () => (int) Database::nilai("SELECT COUNT(*) FROM log_akses WHERE jenisAksi = 'LihatIdentitasAnonim'");
 $sblm = $nLog();
 $admin->kirim('/admin/identitas', ['objekJenis' => 'Postingan', 'objekId' => $pid]);
+$alamat = $admin->lokasi();
+cek('Lihat Pembuat dijawab pengalihan ke GET, bukan halaman hasil POST', $admin->status === 303 && $alamat === "/admin/identitas?jenis=Postingan&id=$pid" && !$bocor($admin->isi));
+$admin->ikuti();
 cek('Admin melihat identitas dan akses tercatat', str_contains($admin->isi, 'Calon Uji') && str_contains($admin->isi, '202399001') && $nLog() === $sblm + 1);
-$admin->kirim('/admin/identitas', ['objekJenis' => 'Komentar', 'objekId' => $kid]);
+// Back atau muat ulang meminta alamat yang sama lagi
+$admin->buka($alamat);
+cek('Membuka ulang identitas (Back) kembali ke postingan tanpa identitas dan tanpa log baru', $admin->status === 303 && $admin->lokasi() === "/postingan/$pid" && !$bocor($admin->isi) && $nLog() === $sblm + 1);
+cek('Setelah kembali, Admin diberi penjelasan', str_contains($admin->ikuti()->isi, 'Tekan Lihat Pembuat lagi') && !$bocor($admin->isi));
+$admin->kirim('/admin/identitas', ['objekJenis' => 'Komentar', 'objekId' => $kid])->ikuti();
 cek('Identitas komentar anonim juga tercatat', str_contains($admin->isi, '202399001') && $nLog() === $sblm + 2);
-cek('Identitas tidak dapat diminta lewat GET', $admin->buka('/admin/identitas')->status === 404);
+cek('Identitas tidak dapat diminta lewat tautan GET', $admin->buka("/admin/identitas?jenis=Postingan&id=$pid")->status === 303 && !$bocor($admin->isi) && $nLog() === $sblm + 2);
+cek('GET identitas tanpa atau dengan parameter tidak sah aman', $admin->buka('/admin/identitas')->lokasi() === '/' && $admin->buka('/admin/identitas?jenis[]=x&id=abc')->lokasi() === '/' && $nLog() === $sblm + 2);
+cek('Anggota ditolak pada GET identitas', $budi->buka("/admin/identitas?jenis=Postingan&id=$pid")->status === 403);
 foreach (['UPDATE log_akses SET keterangan = 1', 'DELETE FROM log_akses'] as $sql) {
     try { Database::jalankan($sql); $ditolak = false; } catch (PDOException) { $ditolak = true; }
     cek("Log tidak dapat diubah/dihapus oleh akun aplikasi ($sql)", $ditolak);
@@ -451,7 +465,7 @@ cek('Bukan pemilik tidak dapat mengedit atau menghapus balasan', $dimas->kirim("
 $sari->kirim("/komentar/$anak/edit", ['isi' => 'BALASAN-DIEDIT']);
 cek('Pemilik dapat mengedit balasan', Komentar::cari($anak)->diedit() && Komentar::cari($anak)->idInduk() === $induk);
 cek('Komentar Saya menandai balasan', str_contains($sari->buka('/komentar-saya')->isi, 'Balasan pada postingan'));
-$admin->kirim('/admin/identitas', ['objekJenis' => 'Komentar', 'objekId' => $anak]);
+$admin->kirim('/admin/identitas', ['objekJenis' => 'Komentar', 'objekId' => $anak])->ikuti();
 cek('Admin dapat membuka identitas balasan anonim (tercatat)', str_contains($admin->isi, '202115004'));
 $dimas->kirim("/komentar/$induk/hapus");
 cek('Hapus komentar induk ikut menghapus balasan dan notifikasinya', Komentar::cari($anak) === null && (int) Database::nilai('SELECT COUNT(*) FROM komentar WHERE idInduk = ?', [$induk]) === 0 && Komentar::cari($induk2) !== null);
