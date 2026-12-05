@@ -29,7 +29,22 @@ $kp = $k->pembuatPublik(); $kid = $k->idKomentar(); $id = $p->idPostingan(); $ad
           </div></details>
         <?php endif ?>
       </div>
-      <p class="teks"><?= e($k->isi()) ?></p>
+      <?php $s = $k->sebutan(); ?>
+      <p class="teks"><?php if ($s && $s['id']): ?><a class="sebut" href="/profil/<?= $s['id'] ?>">@<?= e($s['nama']) ?></a> <?php elseif ($s): ?><span class="sebut">@<?= e($s['nama']) ?></span> <?php endif ?><?= e($k->isi()) ?></p>
+      <?php if (!$p->ditakedown()): $gagal = $balasKe === $kid; $tujuan = $k->namaTampil(); ?>
+        <details class="balas" <?= $gagal ? 'open' : '' ?>>
+          <summary><?= Tampilan::ikon('balas') ?>Balas</summary>
+          <form method="post" action="/postingan/<?= $id ?>/komentar" class="tulis">
+            <?= Csrf::bidang() ?>
+            <input type="hidden" name="idDibalas" value="<?= $kid ?>">
+            <?= Tampilan::avatar(Tampilan::orang($aku), 'kecil') ?>
+            <textarea name="isi" rows="1" maxlength="500" required placeholder="Balas @<?= e($tujuan) ?>..." aria-label="Tulis balasan untuk <?= e($tujuan) ?>"><?= e($gagal ? $balasLama['isi'] : '') ?></textarea>
+            <label class="anonim-kecil"><input type="checkbox" class="sakelar" name="anonim" <?= $gagal && $balasLama['anonim'] ? 'checked' : '' ?>> Anonim</label>
+            <button class="tombol utama kecil">Balas</button>
+            <?php if ($gagal && isset($balasGalat['isi'])): ?><em><?= e($balasGalat['isi']) ?></em><?php endif ?>
+          </form>
+        </details>
+      <?php endif ?>
     </div>
   </article>
   <?php if ($k->milik($aku)) echo Tampilan::render('bagian/konfirmasi', ['id' => "dlg-hk$kid", 'judulDialog' => 'Hapus komentar?',

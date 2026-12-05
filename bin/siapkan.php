@@ -39,12 +39,22 @@ foreach (array_filter(array_map('trim', explode(';', $skema))) as $sql) {
 }
 
 // Pembaruan database lama: kolom balasan komentar, tanpa menghapus data.
-$adaInduk = $akar->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = " . $akar->quote($nama)
-    . " AND table_name = 'komentar' AND column_name = 'idInduk'")->fetchColumn();
-if (!$adaInduk) {
+$cek = static fn (string $sql) => (int) $akar->query($sql)->fetchColumn() > 0;
+$dari = 'FROM information_schema.%s WHERE table_schema = ' . $akar->quote($nama) . " AND table_name = 'komentar' AND ";
+$adaKolom = static fn (string $k) => $cek('SELECT COUNT(*) ' . sprintf($dari, 'columns') . "column_name = '$k'");
+if (!$adaKolom('idInduk')) {
     $akar->exec('ALTER TABLE komentar ADD COLUMN idInduk INT UNSIGNED NULL,
         ADD CONSTRAINT fk_komentar_induk FOREIGN KEY (idInduk) REFERENCES komentar(idKomentar) ON DELETE CASCADE');
     echo "Kolom komentar.idInduk ditambahkan.\n";
+}
+if (!$adaKolom('idDibalas')) {
+    $akar->exec('ALTER TABLE komentar ADD COLUMN idDibalas INT UNSIGNED NULL, ADD INDEX (idDibalas)');
+    echo "Kolom komentar.idDibalas ditambahkan.\n";
+}
+// Versi sebelumnya sempat memberi idDibalas sebuah foreign key yang membuat penghapusan ditolak MySQL.
+if ($cek('SELECT COUNT(*) ' . sprintf($dari, 'table_constraints') . "constraint_name = 'fk_komentar_dibalas'")) {
+    $akar->exec('ALTER TABLE komentar DROP FOREIGN KEY fk_komentar_dibalas');
+    echo "Foreign key komentar.idDibalas dilepas.\n";
 }
 
 // Akun aplikasi dengan hak seperlunya. log_akses hanya boleh dibaca dan ditambah (NFR-11).

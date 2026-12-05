@@ -42,10 +42,12 @@ CREATE TABLE IF NOT EXISTS komentar (
   anonim       TINYINT(1) NOT NULL DEFAULT 0,
   waktuDibuat  DATETIME NOT NULL,
   diedit       TINYINT(1) NOT NULL DEFAULT 0,
-  idInduk      INT UNSIGNED NULL,                               -- komentar yang dibalas (satu tingkat)
+  idInduk      INT UNSIGNED NULL,                               -- komentar utama tempat balasan dikelompokkan
+  idDibalas    INT UNSIGNED NULL,                               -- balasan yang dituju (penanda @nama)
   FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE CASCADE,
   FOREIGN KEY (idPenulis) REFERENCES pengguna(idPengguna),
   CONSTRAINT fk_komentar_induk FOREIGN KEY (idInduk) REFERENCES komentar(idKomentar) ON DELETE CASCADE,
+  INDEX (idDibalas),                                            -- tanpa foreign key; dikosongkan aplikasi saat sasarannya dihapus
   INDEX (idPostingan, waktuDibuat),
   INDEX (idPenulis)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -106,7 +108,7 @@ CREATE TABLE IF NOT EXISTS percobaan_login (
   INDEX (jenis, ip, waktu)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Notifikasi dalam aplikasi. Untuk jenis KomentarBaru, teks disusun saat ditampilkan agar anonimitas selalu mengikuti komentarnya.
+-- Notifikasi dalam aplikasi. Untuk jenis KomentarBaru, nama dan cuplikan disusun saat ditampilkan agar anonimitas selalu mengikuti komentarnya.
 CREATE TABLE IF NOT EXISTS notifikasi (
   idNotifikasi INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idPenerima   INT UNSIGNED NOT NULL,

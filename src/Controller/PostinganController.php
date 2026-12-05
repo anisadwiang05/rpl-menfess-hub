@@ -64,7 +64,7 @@ final class PostinganController
         $p = self::ambil($id, $aku);
         Tampilan::tampil('feed/detail', $extra + ['judul' => 'Postingan', 'menu' => 'beranda', 'p' => $p,
             'komentar' => Komentar::padaPostingan($id), 'aku' => $aku,
-            'editKomentar' => (int) ($_GET['edit_komentar'] ?? 0)]);
+            'editKomentar' => (int) ($_GET['edit_komentar'] ?? 0), 'lihat' => (int) ($_GET['lihat'] ?? 0)]);
     }
 
     /** UC-10 */
@@ -99,22 +99,22 @@ final class PostinganController
         $aku = Auth::wajib();
         $p = self::ambil($id, $aku);
         $isi = masukan('isi');
-        $induk = null;
-        if (isset($_POST['idInduk'])) {
-            // Induk yang tidak sah ditolak, tidak diam-diam dijadikan komentar biasa.
-            $induk = Komentar::cari((int) masukan('idInduk')) ?? throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
+        $dibalas = null;
+        if (isset($_POST['idDibalas'])) {
+            // Sasaran yang tidak sah ditolak, tidak diam-diam dijadikan komentar biasa.
+            $dibalas = Komentar::cari((int) masukan('idDibalas')) ?? throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
         }
         try {
-            $baru = $aku->tambahKomentar($p, $isi, isset($_POST['anonim']), $induk);
+            $baru = $aku->tambahKomentar($p, $isi, isset($_POST['anonim']), $dibalas);
         } catch (GalatValidasi $ex) {
             http_response_code(422);
             $lama = ['isi' => $isi, 'anonim' => isset($_POST['anonim'])];
-            self::detail($id, $induk
-                ? ['balasGalat' => $ex->galat, 'balasLama' => $lama, 'balasKe' => $induk->idKomentar()]
+            self::detail($id, $dibalas
+                ? ['balasGalat' => $ex->galat, 'balasLama' => $lama, 'balasKe' => $dibalas->idKomentar()]
                 : ['komentarGalat' => $ex->galat, 'komentarLama' => $lama]);
             return;
         }
-        alihkan("/postingan/$id" . ($induk ? '#k' . $baru->idKomentar() : ''));
+        alihkan($dibalas ? "/postingan/$id?lihat={$baru->idKomentar()}#k{$baru->idKomentar()}" : "/postingan/$id");
     }
 
     private static function ambilKomentar(int $id, Anggota $aku): Komentar
@@ -138,7 +138,7 @@ final class PostinganController
             self::detail($k->idPostingan(), ['editKomentarGalat' => $ex->galat, 'editKomentarLama' => $isi]);
             return;
         }
-        alihkan('/postingan/' . $k->idPostingan());
+        alihkan("/postingan/{$k->idPostingan()}?lihat=$id#k$id");
     }
 
     /** UC-15 */

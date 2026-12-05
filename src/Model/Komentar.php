@@ -7,8 +7,11 @@ final class Komentar
     {
     }
 
-    private const PILIH = 'SELECT k.*, u.namaLengkap AS _nama, u.peran AS _peran, u.fotoProfil AS _foto
-        FROM komentar k JOIN pengguna u ON u.idPengguna = k.idPenulis';
+    private const PILIH = 'SELECT k.*, u.namaLengkap AS _nama, u.peran AS _peran, u.fotoProfil AS _foto,
+            d.anonim AS _anonDibalas, d.idPenulis AS _penulisDibalas, ud.namaLengkap AS _namaDibalas
+        FROM komentar k JOIN pengguna u ON u.idPengguna = k.idPenulis
+        LEFT JOIN komentar d ON d.idKomentar = k.idDibalas
+        LEFT JOIN pengguna ud ON ud.idPengguna = d.idPenulis';
 
     public static function cari(int $id): ?self
     {
@@ -24,7 +27,7 @@ final class Komentar
     }
 
     /**
-     * Mengelompokkan komentar menjadi satu tingkat: tiap komentar induk diikuti balasannya, keduanya menurut waktu.
+     * Mengelompokkan komentar menjadi dua tingkat: tiap komentar utama diikuti semua balasan dalam grupnya, menurut waktu.
      * @param self[] $semua
      * @return array<array{self, self[]}>
      */
@@ -77,6 +80,20 @@ final class Komentar
     public function idKomentar(): int { return (int) $this->b['idKomentar']; }
     public function idPostingan(): int { return (int) $this->b['idPostingan']; }
     public function idInduk(): ?int { return $this->b['idInduk'] === null ? null : (int) $this->b['idInduk']; }
+    public function idDibalas(): ?int { return $this->b['idDibalas'] === null ? null : (int) $this->b['idDibalas']; }
+
+    /** Penanda @nama untuk balasan atas balasan. Komentar anonim disebut "Anonim" tanpa id, juga bagi Admin. */
+    public function sebutan(): ?array
+    {
+        if ($this->idDibalas() === null || $this->b['_penulisDibalas'] === null) {
+            return null;
+        }
+        return $this->b['_anonDibalas'] ? ['nama' => 'Anonim', 'id' => null]
+            : ['nama' => $this->b['_namaDibalas'], 'id' => (int) $this->b['_penulisDibalas']];
+    }
+
+    public const BALASAN_TAMPIL = 2;
+
     /** Hanya untuk pemeriksaan di sisi server. */
     public function idPembuat(): int { return (int) $this->b['idPenulis']; }
     public function isi(): string { return $this->b['isi']; }

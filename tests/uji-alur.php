@@ -372,7 +372,7 @@ cek('Orang lain tidak dapat membuka notifikasi', $sari->kirim("/notifikasi/$na/b
 cek('Notifikasi tidak muncul pada daftar orang lain', !str_contains($sari->buka('/notifikasi')->isi, 'KOMENTAR-RAHASIA'));
 cek('Buka notifikasi tanpa token CSRF ditolak', $rina->minta("/notifikasi/$na/buka", [])->status === 419);
 $rina->kirim("/notifikasi/$na/buka");
-cek('Membuka notifikasi menandai dibaca dan menuju postingan', $rina->lokasi() === "/postingan/$rp" && Notifikasi::cari($na)->sudahDibaca());
+cek('Membuka notifikasi menandai dibaca dan menuju komentarnya', $rina->lokasi() === "/postingan/$rp?lihat=$ka#k$ka" && Notifikasi::cari($na)->sudahDibaca());
 $rina->kirim('/notifikasi/baca-semua');
 cek('Tandai semua dibaca', Notifikasi::jumlahBelumDibaca($idNim('202113002')) === 0);
 $dimas->kirim("/komentar/$ka/hapus");
@@ -401,7 +401,7 @@ $lain = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
 $dimas->kirim("/postingan/$bp/komentar", ['isi' => 'INDUK-DIMAS']);
 $induk = $maks();
 Database::jalankan('DELETE FROM notifikasi');
-$sari->kirim("/postingan/$bp/komentar", ['isi' => 'BALASAN-ANON', 'idInduk' => $induk, 'anonim' => '1']);
+$sari->kirim("/postingan/$bp/komentar", ['isi' => 'BALASAN-ANON', 'idDibalas' => $induk, 'anonim' => '1']);
 $anak = $maks();
 cek('Balasan tersimpan dengan idInduk', $sari->status === 303 && Komentar::cari($anak)->idInduk() === $induk);
 cek('Balasan memberi notifikasi ke pemilik komentar induk dan pemilik postingan', $jml('202114003', 'KomentarBaru') === 1 && $jml('202113002', 'KomentarBaru') === 1 && $jml('202115004') === 0);
@@ -413,23 +413,39 @@ $dimas->kirim("/postingan/$bp/komentar", ['isi' => 'INDUK-KEDUA']);
 $induk2 = $maks();
 $h = $rina->buka("/postingan/$bp")->isi;
 cek('Balasan tampil di bawah induknya, sebelum komentar berikutnya', strpos($h, 'INDUK-DIMAS') < strpos($h, 'BALASAN-ANON') && strpos($h, 'BALASAN-ANON') < strpos($h, 'INDUK-KEDUA'));
-cek('Tombol Balas hanya pada komentar induk', substr_count($h, 'name="idInduk"') === 2);
-cek('Balasan tidak dapat dibalas lagi', $rina->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idInduk' => $anak])->status === 403);
-cek('Induk dari postingan lain ditolak', $rina->kirim("/postingan/$lain/komentar", ['isi' => 'x', 'idInduk' => $induk])->status === 404);
-cek('Induk yang tidak ada ditolak', $rina->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idInduk' => 999999])->status === 404);
-cek('Induk tidak sah ditolak, bukan dijadikan komentar biasa', $rina->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idInduk' => 'abc'])->status === 404);
-cek('Balasan kosong ditolak dan formulirnya tetap terbuka', $rina->kirim("/postingan/$bp/komentar", ['isi' => '', 'idInduk' => $induk])->status === 422 && preg_match('/<details class="balas" open/', $rina->isi) === 1);
+cek('Tombol Balas ada pada komentar utama dan balasan', substr_count($h, 'name="idDibalas"') === 3);
+cek('Balasan langsung ke komentar utama tidak diberi penanda @', Komentar::cari($anak)->idDibalas() === null && !str_contains($h, 'class="sebut"'));
 Database::jalankan('DELETE FROM notifikasi');
-$dimas->kirim("/postingan/$bp/komentar", ['isi' => 'balas diri sendiri', 'idInduk' => $induk]);
+$rina->kirim("/postingan/$bp/komentar", ['isi' => 'BALAS-KE-ANON', 'idDibalas' => $anak]);
+$cucu = $maks();
+cek('Membalas balasan masuk ke grup komentar utama yang sama', $rina->status === 303 && Komentar::cari($cucu)->idInduk() === $induk && Komentar::cari($cucu)->idDibalas() === $anak);
+cek('Notifikasi ke pemilik balasan yang dituju dan pemilik komentar utama', $jml('202115004', 'KomentarBaru') === 1 && $jml('202114003', 'KomentarBaru') === 1 && $jml('202113002') === 0);
+cek('Kalimat notifikasi sesuai peran penerima', str_contains($sari->buka('/notifikasi')->isi, 'membalas balasan Anda') && str_contains($dimas->buka('/notifikasi')->isi, 'membalas di utas komentar Anda'));
+$dimas->buka("/postingan/$bp");
+cek('Penanda balasan anonim tampil @Anonim tanpa identitas', preg_match('/<span class="sebut">@Anonim<\/span> BALAS-KE-ANON/', $dimas->isi) === 1 && $tanpaSari($dimas->isi) && $tanpaSari($admin->buka("/postingan/$bp")->isi));
+$sari->kirim("/postingan/$bp/komentar", ['isi' => 'BALAS-KE-RINA', 'idDibalas' => $cucu]);
+$cicit = $maks();
+cek('Penanda balasan bernama tampil @nama dengan tautan profil', preg_match('#<a class="sebut" href="/profil/' . $idNim('202113002') . '">@Rina Putri</a> BALAS-KE-RINA#', $dimas->buka("/postingan/$bp")->isi) === 1 && Komentar::cari($cicit)->idInduk() === $induk);
+Database::jalankan('DELETE FROM notifikasi');
+$dimas->kirim("/postingan/$bp/komentar", ['isi' => 'balas di utas sendiri', 'idDibalas' => $cucu]);
+cek('Penerima yang sama hanya satu notifikasi', $jml('202113002') === 1 && $jml('202114003') === 0 && $jml('202115004') === 0);
+$rina->kirim("/komentar/$cucu/hapus");
+cek('Menghapus satu balasan tidak menghapus balasan lain', Komentar::cari($cucu) === null && Komentar::cari($cicit) !== null && Komentar::cari($cicit)->idDibalas() === null && Komentar::cari($anak) !== null);
+cek('Induk dari postingan lain ditolak', $rina->kirim("/postingan/$lain/komentar", ['isi' => 'x', 'idDibalas' => $induk])->status === 404);
+cek('Induk yang tidak ada ditolak', $rina->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idDibalas' => 999999])->status === 404);
+cek('Induk tidak sah ditolak, bukan dijadikan komentar biasa', $rina->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idDibalas' => 'abc'])->status === 404);
+cek('Balasan kosong ditolak dan formulirnya tetap terbuka', $rina->kirim("/postingan/$bp/komentar", ['isi' => '', 'idDibalas' => $induk])->status === 422 && preg_match('/<details class="balas" open/', $rina->isi) === 1);
+Database::jalankan('DELETE FROM notifikasi');
+$dimas->kirim("/postingan/$bp/komentar", ['isi' => 'balas diri sendiri', 'idDibalas' => $induk]);
 cek('Membalas komentar sendiri hanya memberi tahu pemilik postingan', $jml('202114003') === 0 && $jml('202113002') === 1);
 Database::jalankan('DELETE FROM notifikasi');
-$sari->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idInduk' => $induk]);
-$rina->kirim("/postingan/$bp/komentar", ['isi' => 'pemilik membalas', 'idInduk' => $induk]);
+$sari->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idDibalas' => $induk]);
+$rina->kirim("/postingan/$bp/komentar", ['isi' => 'pemilik membalas', 'idDibalas' => $induk]);
 cek('Pemilik postingan membalas: hanya pemilik induk diberi tahu', $jml('202113002') === 1 && $jml('202114003') === 2);
 $rina->kirim("/postingan/$bp/komentar", ['isi' => 'komentar pemilik']);
 $indukRina = $maks();
 Database::jalankan('DELETE FROM notifikasi');
-$sari->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idInduk' => $indukRina]);
+$sari->kirim("/postingan/$bp/komentar", ['isi' => 'x', 'idDibalas' => $indukRina]);
 cek('Pemilik induk sekaligus pemilik postingan mendapat satu notifikasi', $jml('202113002') === 1 && str_contains($rina->buka('/notifikasi')->isi, 'membalas komentar Anda'));
 cek('Bukan pemilik tidak dapat mengedit atau menghapus balasan', $dimas->kirim("/komentar/$anak/edit", ['isi' => 'x'])->status === 403 && $dimas->kirim("/komentar/$anak/hapus")->status === 403);
 $sari->kirim("/komentar/$anak/edit", ['isi' => 'BALASAN-DIEDIT']);
@@ -441,6 +457,48 @@ $dimas->kirim("/komentar/$induk/hapus");
 cek('Hapus komentar induk ikut menghapus balasan dan notifikasinya', Komentar::cari($anak) === null && (int) Database::nilai('SELECT COUNT(*) FROM komentar WHERE idInduk = ?', [$induk]) === 0 && Komentar::cari($induk2) !== null);
 $rina->kirim("/postingan/$bp/hapus");
 cek('Hapus postingan beserta komentar berbalasan', Postingan::cari($bp) === null && Komentar::cari($indukRina) === null);
+
+// Hanya 2 balasan pertama yang tampil
+$rina->kirim('/postingan', ['teks' => 'POS-BANYAK', 'kategori' => '']);
+$bn = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$rina->kirim("/postingan/$bn/komentar", ['isi' => 'AKAR-BANYAK']);
+$ab = $maks();
+$ids = [];
+foreach (range(1, 5) as $i) {
+    $sari->kirim("/postingan/$bn/komentar", ['isi' => "NOMOR-$i", 'idDibalas' => $ab]);
+    $ids[$i] = $maks();
+    if ($i === 2) {
+        cek('Dua balasan: tidak ada tautan perluas', !str_contains($rina->buka("/postingan/$bn")->isi, 'class="lainnya"'));
+    }
+}
+cek('Balasan baru dibuka langsung setelah dikirim', $sari->lokasi() === "/postingan/$bn?lihat={$ids[5]}#k{$ids[5]}");
+$h = $rina->buka("/postingan/$bn")->isi;
+$batas = strpos($h, 'class="lainnya"');
+cek('Hanya 2 balasan pertama di luar bagian tersembunyi', $batas !== false && strpos($h, 'NOMOR-2') < $batas && strpos($h, 'NOMOR-3') > $batas && str_contains($h, 'Lihat 3 balasan lainnya') && str_contains($h, 'Sembunyikan') && !preg_match('/<details class="lainnya" open/', $h));
+cek('Menuju balasan tersembunyi membuka grupnya', preg_match('/<details class="lainnya" open/', $rina->buka("/postingan/$bn?lihat={$ids[4]}")->isi) === 1);
+cek('Mengedit balasan tersembunyi membuka grupnya', preg_match('/<details class="lainnya" open/', $sari->buka("/postingan/$bn?edit_komentar={$ids[4]}")->isi) === 1);
+cek('Balasan gagal pada bagian tersembunyi membuka grupnya', $rina->kirim("/postingan/$bn/komentar", ['isi' => '', 'idDibalas' => $ids[5]])->status === 422 && preg_match('/<details class="lainnya" open/', $rina->isi) === 1);
+cek('Parameter lihat yang tidak sah diabaikan', $rina->buka("/postingan/$bn?lihat=%3Cscript%3E")->status === 200 && !str_contains($rina->isi, '<script>'));
+
+// Hapus berantai saat idDibalas masih terisi
+$rina->kirim('/postingan', ['teks' => 'POS-RANTAI', 'kategori' => '']);
+$rt = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$rantai = static function () use ($rina, $dimas, $sari, $rt, $maks): array {
+    $dimas->kirim("/postingan/$rt/komentar", ['isi' => 'akar']);
+    $akar = $maks();
+    $sari->kirim("/postingan/$rt/komentar", ['isi' => 'b1', 'idDibalas' => $akar]);
+    $b1 = $maks();
+    $rina->kirim("/postingan/$rt/komentar", ['isi' => 'b2', 'idDibalas' => $b1]);
+    $b2 = $maks();
+    $sari->kirim("/postingan/$rt/komentar", ['isi' => 'b3', 'idDibalas' => $b2]);
+    return [$akar, $b1, $b2, $maks()];
+};
+[$ra, $r1, $r2, $r3] = $rantai();
+$dimas->kirim("/komentar/$ra/hapus");
+cek('Hapus komentar utama menghapus seluruh rantai balasan', (int) Database::nilai('SELECT COUNT(*) FROM komentar WHERE idPostingan = ?', [$rt]) === 0);
+$rantai();
+$rina->kirim("/postingan/$rt/hapus");
+cek('Hapus postingan dengan rantai balasan', Postingan::cari($rt) === null && (int) Database::nilai('SELECT COUNT(*) FROM komentar WHERE idPostingan = ?', [$rt]) === 0);
 
 // SMTP
 cek('Tanpa config SMTP, email disimulasikan', Surel::pengaturan() === null && !is_file("$penyimpanan/smtp.php"));

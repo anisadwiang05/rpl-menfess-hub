@@ -18,7 +18,7 @@ final class Notifikasi
     {
     }
 
-    /** Dipanggil sistem saat peristiwa terjadi. Untuk KomentarBaru, $pesan dibiarkan kosong dan disusun oleh pesan(). */
+    /** Dipanggil sistem saat peristiwa terjadi. Untuk KomentarBaru, $pesan berisi tindakannya saja; kalimat lengkap disusun pesan(). */
     public static function buat(JenisNotifikasi $jenis, int $idPenerima, ?string $pesan, ?int $idPostingan = null, ?int $idKomentar = null): self
     {
         Database::jalankan('INSERT INTO notifikasi (idPenerima, jenis, pesan, idPostingan, idKomentar, waktuDibuat)
@@ -69,7 +69,8 @@ final class Notifikasi
             return (string) $this->b['pesan'];
         }
         $nama = $this->b['_anonim'] ? 'Anonim' : $this->b['_nama'];
-        $aksi = (int) $this->b['_penulisInduk'] === $this->idPenerima() ? 'membalas komentar Anda' : 'mengomentari postingan Anda';
+        // Untuk jenis ini kolom pesan hanya menyimpan jenis tindakannya; nama selalu mengikuti anonimitas komentar.
+        $aksi = $this->b['pesan'] ?? ((int) $this->b['_penulisInduk'] === $this->idPenerima() ? 'membalas komentar Anda' : 'mengomentari postingan Anda');
         return "$nama $aksi: \u{201C}" . self::cuplikan((string) $this->b['_isiKomentar']) . "\u{201D}";
     }
 
@@ -82,7 +83,11 @@ final class Notifikasi
     /** Postingan yang dapat dibuka dari notifikasi, atau null bila tidak tersedia lagi. */
     public function tautan(): ?string
     {
-        return $this->b['idPostingan'] !== null && !$this->b['_ditakedown'] ? '/postingan/' . (int) $this->b['idPostingan'] : null;
+        if ($this->b['idPostingan'] === null || $this->b['_ditakedown']) {
+            return null;
+        }
+        $k = $this->b['idKomentar'] === null ? null : (int) $this->b['idKomentar'];
+        return '/postingan/' . (int) $this->b['idPostingan'] . ($k ? "?lihat=$k#k$k" : '');
     }
 
     public function idNotifikasi(): int { return (int) $this->b['idNotifikasi']; }

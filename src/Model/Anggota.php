@@ -125,30 +125,37 @@ class Anggota extends Pengguna
         Unggahan::hapus('foto', $postingan->foto());
     }
 
-    /** FR-20. $induk diisi bila komentar ini balasan; balasan tidak dapat dibalas lagi. */
-    public function tambahKomentar(Postingan $postingan, string $isi, bool $anonim, ?Komentar $induk = null): Komentar
+    /** FR-20. $dibalas diisi bila komentar ini membalas komentar utama atau balasan lain. */
+    public function tambahKomentar(Postingan $postingan, string $isi, bool $anonim, ?Komentar $dibalas = null): Komentar
     {
         if ($postingan->ditakedown()) {
             throw new GalatHttp(404);
         }
-        if ($induk && $induk->idPostingan() !== $postingan->idPostingan()) {
+        if ($dibalas && $dibalas->idPostingan() !== $postingan->idPostingan()) {
             throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
         }
-        if ($induk && $induk->idInduk() !== null) {
-            throw new GalatHttp(403, 'Balasan tidak dapat dibalas lagi.');
-        }
         Komentar::validasi($isi);
-        return Database::transaksi(function () use ($postingan, $isi, $anonim, $induk): Komentar {
-            Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat, idInduk) VALUES (?, ?, ?, ?, ?, ?)',
-                [$postingan->idPostingan(), $this->idPengguna(), $isi, $anonim, sekarang(), $induk?->idKomentar()]);
+        return Database::transaksi(function () use ($postingan, $isi, $anonim, $dibalas): Komentar {
+            // Balasan selalu masuk ke grup komentar utama. idDibalas hanya diisi bila yang dituju adalah balasan.
+            $utama = $dibalas?->idInduk() === null ? $dibalas : Komentar::cari($dibalas->idInduk());
+            $balasanDituju = $dibalas?->idInduk() === null ? null : $dibalas;
+            Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat, idInduk, idDibalas)
+                VALUES (?, ?, ?, ?, ?, ?, ?)', [$postingan->idPostingan(), $this->idPengguna(), $isi, $anonim, sekarang(),
+                    $utama?->idKomentar(), $balasanDituju?->idKomentar()]);
             $komentar = Komentar::cari(Database::idTerakhir());
-            // Pemilik komentar induk dan pemilik postingan diberi tahu, masing-masing sekali, kecuali diri sendiri.
-            $penerima = array_unique(array_filter([$induk?->idPembuat(), $postingan->idPembuat()]));
-            foreach ($penerima as $idPenerima) {
-                if ($idPenerima !== $this->idPengguna()) {
-                    Notifikasi::buat(JenisNotifikasi::KomentarBaru, $idPenerima, null,
-                        $postingan->idPostingan(), $komentar->idKomentar());
-                }
+
+            // Satu notifikasi per penerima; urutan penugasan menentukan kalimat yang paling spesifik.
+            $penerima = [$postingan->idPembuat() => 'mengomentari postingan Anda'];
+            if ($utama) {
+                $penerima[$utama->idPembuat()] = $balasanDituju ? 'membalas di utas komentar Anda' : 'membalas komentar Anda';
+            }
+            if ($balasanDituju) {
+                $penerima[$balasanDituju->idPembuat()] = 'membalas balasan Anda';
+            }
+            unset($penerima[$this->idPengguna()]);
+            foreach ($penerima as $idPenerima => $aksi) {
+                Notifikasi::buat(JenisNotifikasi::KomentarBaru, $idPenerima, $aksi,
+                    $postingan->idPostingan(), $komentar->idKomentar());
             }
             return $komentar;
         });
@@ -164,7 +171,11 @@ class Anggota extends Pengguna
     public function hapusKomentar(Komentar $komentar): void
     {
         $this->wajibPemilik($komentar->milik($this));
-        Database::jalankan('DELETE FROM komentar WHERE idKomentar = ?', [$komentar->idKomentar()]);
+        Database::transaksi(function () use ($komentar): void {
+            // Balasan lain tetap ada, hanya penanda @nama ke komentar ini yang hilang.
+            Database::jalankan('UPDATE komentar SET idDibalas = NULL WHERE idDibalas = ?', [$komentar->idKomentar()]);
+            Database::jalankan('DELETE FROM komentar WHERE idKomentar = ?', [$komentar->idKomentar()]);
+        });
     }
 
     /** FR-23 */

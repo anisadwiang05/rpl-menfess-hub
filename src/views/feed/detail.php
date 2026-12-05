@@ -26,24 +26,21 @@
 </form>
 <?php endif ?>
 
-<?php foreach (Komentar::berutas($komentar) as [$induk, $balasan]):
+<?php foreach (Komentar::berutas($komentar) as [$utama, $balasan]):
     $data = ['p' => $p, 'aku' => $aku, 'editKomentar' => $editKomentar,
-        'editKomentarGalat' => $editKomentarGalat ?? null, 'editKomentarLama' => $editKomentarLama ?? null]; ?>
+        'editKomentarGalat' => $editKomentarGalat ?? null, 'editKomentarLama' => $editKomentarLama ?? null,
+        'balasKe' => $balasKe ?? 0, 'balasGalat' => $balasGalat ?? null, 'balasLama' => $balasLama ?? null]; ?>
   <div class="utas">
-    <?= Tampilan::render('bagian/komentar', $data + ['k' => $induk, 'jumlahBalasan' => count($balasan)]) ?>
-    <?php foreach ($balasan as $b): ?><?= Tampilan::render('bagian/komentar', $data + ['k' => $b, 'jumlahBalasan' => 0]) ?><?php endforeach ?>
-    <?php if (!$p->ditakedown()): $kid = $induk->idKomentar(); $gagal = ($balasKe ?? 0) === $kid; ?>
-      <details class="balas" <?= $gagal ? 'open' : '' ?>>
-        <summary><?= Tampilan::ikon('balas') ?>Balas</summary>
-        <form method="post" action="/postingan/<?= $id ?>/komentar" class="tulis">
-          <?= Csrf::bidang() ?>
-          <input type="hidden" name="idInduk" value="<?= $kid ?>">
-          <?= Tampilan::avatar(Tampilan::orang($aku), 'kecil') ?>
-          <textarea name="isi" rows="1" maxlength="500" required placeholder="Tulis balasan..." aria-label="Tulis balasan"><?= e($gagal ? $balasLama['isi'] : '') ?></textarea>
-          <label class="anonim-kecil"><input type="checkbox" class="sakelar" name="anonim" <?= $gagal && $balasLama['anonim'] ? 'checked' : '' ?>> Anonim</label>
-          <button class="tombol utama kecil">Balas</button>
-          <?php if ($gagal && isset($balasGalat['isi'])): ?><em><?= e($balasGalat['isi']) ?></em><?php endif ?>
-        </form>
+    <?= Tampilan::render('bagian/komentar', $data + ['k' => $utama, 'jumlahBalasan' => count($balasan)]) ?>
+    <?php $awal = array_slice($balasan, 0, Komentar::BALASAN_TAMPIL); $sisa = array_slice($balasan, Komentar::BALASAN_TAMPIL); ?>
+    <?php foreach ($awal as $b): ?><?= Tampilan::render('bagian/komentar', $data + ['k' => $b, 'jumlahBalasan' => 0]) ?><?php endforeach ?>
+    <?php if ($sisa):
+        // Grup dibuka dari server bila balasan yang dituju, diedit, atau gagal dikirim ada di bagian tersembunyi.
+        $dicari = array_filter([$lihat, $editKomentar, $balasKe ?? 0]);
+        $terbuka = (bool) array_filter($sisa, static fn (Komentar $b) => in_array($b->idKomentar(), $dicari, true)); ?>
+      <details class="lainnya" <?= $terbuka ? 'open' : '' ?>>
+        <summary><span class="saat-tutup">Lihat <?= count($sisa) ?> balasan lainnya</span><span class="saat-buka">Sembunyikan</span></summary>
+        <?php foreach ($sisa as $b): ?><?= Tampilan::render('bagian/komentar', $data + ['k' => $b, 'jumlahBalasan' => 0]) ?><?php endforeach ?>
       </details>
     <?php endif ?>
   </div>

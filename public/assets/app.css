@@ -67,7 +67,12 @@ button,input,textarea{font:inherit;color:inherit}
 .komentar{padding:14px 20px;gap:12px}.komentar .teks{margin-top:2px;font-size:14px}
 .utas{border-bottom:1px solid var(--garis)}.utas .komentar,.utas .komentar-edit{border-bottom:0}
 .utas .komentar.balasan,.utas .komentar-edit.balasan{margin-left:46px;border-left:2px solid var(--garis);padding-left:16px;padding-top:10px;padding-bottom:10px}
-.balas{margin:0 20px 8px 66px}.balas summary{list-style:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--abu);font-size:13px;font-weight:600;padding:2px 0}
+.sebut{color:var(--oranye-teks);font-weight:600}a.sebut:hover{text-decoration:underline}
+.lainnya>summary{list-style:none;cursor:pointer;margin-left:66px;padding:4px 0 10px;color:var(--abu);font-size:13px;font-weight:700}
+.lainnya>summary::-webkit-details-marker{display:none}.lainnya>summary:hover{color:var(--tinta)}
+.lainnya>summary::before{content:"";display:inline-block;width:24px;border-top:1px solid var(--tepi);margin-right:8px;vertical-align:middle}
+.lainnya:not([open]) .saat-buka,.lainnya[open] .saat-tutup{display:none}
+.balas{margin-top:6px}.balas summary{list-style:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--abu);font-size:13px;font-weight:600;padding:2px 0}
 .balas summary::-webkit-details-marker{display:none}.balas summary:hover{color:var(--tinta)}.balas summary .ikon{width:16px;height:16px}
 .balas .tulis{border:0;padding:10px 0 4px}
 .tulis{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--garis);margin:0}

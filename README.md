@@ -66,7 +66,9 @@ Alamat berdomain `.test`, `.example`, `.invalid`, dan `.localhost` (termasuk sem
 
 ## Balasan komentar
 
-Setiap komentar utama dapat dibalas, satu tingkat (balasan tidak dapat dibalas lagi). Balasan dapat dikirim anonim, serta diedit dan dihapus pemiliknya. Menghapus komentar utama ikut menghapus semua balasannya, termasuk balasan milik pengguna lain. Pemilik komentar yang dibalas dan pemilik postingan mendapat notifikasi. Laporan tetap hanya untuk postingan. Pada basis data, balasan ditandai kolom `komentar.idInduk`.
+Setiap komentar, termasuk balasan, dapat dibalas. Tampilannya tetap dua tingkat: semua balasan dikelompokkan di bawah komentar utama, dan balasan atas sebuah balasan diawali penanda `@nama` (`@Anonim` bila yang dibalas anonim). Dua balasan pertama langsung tampil, sisanya dibuka lewat "Lihat N balasan lainnya" dan ditutup lewat "Sembunyikan". Balasan dapat dikirim anonim, serta diedit dan dihapus pemiliknya. Menghapus komentar utama ikut menghapus semua balasan di grupnya, termasuk milik pengguna lain; menghapus sebuah balasan tidak menghapus balasan lain, hanya penanda `@nama` yang menunjuknya hilang. Notifikasi dikirim ke pemilik postingan, pemilik komentar utama, dan pemilik balasan yang dibalas, masing-masing satu kali. Laporan tetap hanya untuk postingan.
+
+Pada basis data, `komentar.idInduk` menunjuk komentar utama dan `komentar.idDibalas` menunjuk balasan yang dituju (kosong bila yang dibalas komentar utama). `idDibalas` tidak memakai *foreign key* karena MySQL menolak dua relasi berantai ke tabel yang sama, sehingga aplikasi yang mengosongkannya.
 
 ## Notifikasi
 
@@ -99,7 +101,7 @@ Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahka
 
 ## Perbedaan dan tambahan terhadap dokumen
 
-Notifikasi dan SMTP mengikuti SRS v1.2, dan balasan komentar mengikuti SRS v1.3 (FR-48 sampai FR-52). Class Diagram perlu memuat atribut `Komentar.idInduk` (relasi komentar induk 0..1 ke balasan 0..*) dan parameter opsional `induk` pada `Anggota.tambahKomentar()`.
+Notifikasi dan SMTP mengikuti SRS v1.2. Balasan komentar berawal dari SRS v1.3 (FR-48 sampai FR-52), lalu diperluas atas permintaan pemilik proyek: balasan dapat dibalas lagi dan daftar balasan dapat diperluas, sehingga aturan satu tingkat di SRS v1.3 perlu direvisi. Class Diagram perlu memuat `Komentar.idInduk`, `Komentar.idDibalas`, dan parameter opsional `dibalas` pada `Anggota.tambahKomentar()`.
 
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 
