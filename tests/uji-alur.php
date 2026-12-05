@@ -203,7 +203,7 @@ cek('Akun yang disetujui dapat masuk', $uji->status === 303);
 foreach (['/admin', '/admin/verifikasi', '/admin/laporan', '/admin/akun', '/admin/laporan/1'] as $u) {
     cek("Anggota ditolak pada GET $u", $budi->buka($u)->status === 403);
 }
-foreach (["/admin/verifikasi/$cid", '/admin/laporan/1/keputusan', '/admin/postingan/1/takedown', '/admin/identitas', "/admin/akun/$cid/poin", "/admin/akun/$cid/sanksi", "/admin/akun/$cid/pulihkan"] as $u) {
+foreach (["/admin/verifikasi/$cid", '/admin/laporan/1/takedown', '/admin/postingan/1/takedown', '/admin/identitas', "/admin/akun/$cid/poin", "/admin/akun/$cid/sanksi", "/admin/akun/$cid/pulihkan"] as $u) {
     cek("Anggota ditolak pada POST $u", $budi->kirim($u, ['objekJenis' => 'Postingan', 'objekId' => 1, 'alasan' => 'x'])->status === 403);
 }
 
@@ -282,15 +282,18 @@ foreach (['UPDATE log_akses SET keterangan = 1', 'DELETE FROM log_akses'] as $sq
     cek("Log tidak dapat diubah/dihapus oleh akun aplikasi ($sql)", $ditolak);
 }
 $lap = (int) Database::nilai('SELECT idLaporan FROM laporan WHERE idPostingan = ?', [$pid]);
+$h = $admin->buka("/admin/laporan/$pid")->isi;
+cek('Panel Admin tidak menawarkan Tolak Laporan', !str_contains($h, 'Tolak') && str_contains($h, "/admin/laporan/$lap/takedown"));
 $admin->kirim("/admin/laporan/$lap/keputusan", ['keputusan' => 'Tolak']);
-cek('Tolak laporan: diputuskan, postingan tayang', Laporan::cari($lap)->status() === StatusLaporan::SudahDiputuskan && !Postingan::cari($pid)->ditakedown());
+cek('Rute keputusan lama sudah tidak ada, laporan tetap terbuka', $admin->status === 404 && Laporan::cari($lap)->status() === StatusLaporan::BelumDitinjau && !Postingan::cari($pid)->ditakedown());
 $sari = $masuk('202115004');
 $sari->kirim("/postingan/$pid/lapor", ['alasan' => 'SARA']);
 $lap2 = (int) Database::nilai('SELECT MAX(idLaporan) FROM laporan');
-$admin->kirim("/admin/laporan/$lap2/keputusan", ['keputusan' => 'Takedown']);
+$admin->kirim("/admin/laporan/$lap2/takedown");
 cek('Takedown dari laporan tanpa alasan ditolak, laporan tetap terbuka', !Postingan::cari($pid)->ditakedown() && Laporan::cari($lap2)->status() === StatusLaporan::BelumDitinjau);
-$admin->kirim("/admin/laporan/$lap2/keputusan", ['keputusan' => 'Takedown', 'alasan' => 'ALASAN-SARA-POS']);
-cek('Takedown dari laporan', Postingan::cari($pid)->ditakedown() && Database::nilai('SELECT keputusan FROM laporan WHERE idLaporan = ?', [$lap2]) === 'Takedown');
+$admin->kirim("/admin/laporan/$lap2/takedown", ['alasan' => 'ALASAN-SARA-POS']);
+cek('Takedown dari laporan memutuskan semua laporan terbuka pada postingan itu', Postingan::cari($pid)->ditakedown() && (int) Database::nilai("SELECT COUNT(*) FROM laporan WHERE idLaporan IN (?, ?) AND keputusan = 'Takedown'", [$lap, $lap2]) === 2);
+cek('Laporan yang sudah diputuskan tidak dapat diputuskan lagi', $admin->kirim("/admin/laporan/$lap2/takedown", ['alasan' => 'sekali lagi'])->status === 409);
 cek('Postingan takedown hilang dari feed', !str_contains($budi->buka('/')->isi, 'RAHASIA-ANON'));
 cek('Detail takedown tidak dapat dibuka anggota lain', $budi->buka("/postingan/$pid")->status === 404);
 cek('Pembuat tetap melihat postingannya beserta catatan dan alasan', $uji->buka("/postingan/$pid")->status === 200 && str_contains($uji->isi, 'RAHASIA-ANON') && str_contains($uji->isi, Postingan::CATATAN_TAKEDOWN) && str_contains($uji->isi, 'Alasan: ALASAN-SARA-POS'));
@@ -397,7 +400,7 @@ cek('Hapus komentar menghapus notifikasinya', Notifikasi::cari($na) === null);
 $dimas->kirim("/postingan/$rp/lapor", ['alasan' => 'Spam']);
 $lr = (int) Database::nilai('SELECT MAX(idLaporan) FROM laporan');
 $admin = $masuk('201911001');
-$admin->kirim("/admin/laporan/$lr/keputusan", ['keputusan' => 'Takedown', 'alasan' => 'ALASAN-NOTIF']);
+$admin->kirim("/admin/laporan/$lr/takedown", ['alasan' => 'ALASAN-NOTIF']);
 $dimas->buka('/notifikasi');
 cek('Notifikasi pelapor tidak memuat identitas pembuat', str_contains($dimas->isi, 'yang Anda laporkan di-takedown') && !str_contains($dimas->isi, 'Rina') && !str_contains($dimas->isi, 'ALASAN-NOTIF'));
 $nt = (int) Database::nilai("SELECT idNotifikasi FROM notifikasi WHERE jenis = 'Takedown' AND idPenerima = ?", [$idNim('202113002')]);

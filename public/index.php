@@ -52,7 +52,7 @@ $rute = [
     ['GET', '/admin/ktm/(\d+)', [MediaController::class, 'ktm']],
     ['GET', '/admin/laporan', [AdminController::class, 'laporan']],
     ['GET', '/admin/laporan/(\d+)', [AdminController::class, 'detailLaporan']],
-    ['POST', '/admin/laporan/(\d+)/keputusan', [AdminController::class, 'putuskanLaporan']],
+    ['POST', '/admin/laporan/(\d+)/takedown', [AdminController::class, 'putuskanLaporan']],
     ['POST', '/admin/postingan/(\d+)/takedown', [AdminController::class, 'takedown']],
     ['GET', '/admin/identitas', [AdminController::class, 'tampilIdentitas']],
     ['POST', '/admin/postingan/(\d+)/pulihkan', [AdminController::class, 'batalTakedown']],

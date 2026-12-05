@@ -84,6 +84,10 @@ Selama di-takedown, isinya dibekukan: tidak dapat diedit atau dihapus pembuatnya
 
 Penghapusan oleh pemilik tetap permanen. Bila pemilik postingan menghapus postingannya, atau pemilik komentar utama menghapus komentarnya, komentar milik orang lain yang sedang di-takedown di bawahnya ikut terhapus. Salinan teksnya tetap tersimpan di `log_akses.bukti`.
 
+### Laporan
+
+Satu-satunya keputusan atas laporan adalah takedown; tidak ada opsi menolak laporan. Laporan yang tidak ditindak tetap berstatus "Belum ditinjau" di Laporan Masuk sampai postingannya di-takedown atau dihapus pemiliknya, dan pelapornya tidak mendapat notifikasi. Laporan yang pernah ditolak sebelum perubahan ini tetap tersimpan sebagai riwayat.
+
 ## Jumlah dilihat dan reaksi
 
 Ikon mata pada tiap postingan menunjukkan berapa pengguna yang sudah membuka halaman detailnya. Satu pengguna dihitung sekali, pembuatnya tidak dihitung, dan tampil di feed saja belum dihitung. Setiap pengguna dapat memberi satu reaksi per postingan, dipilih dari 12 emoji (👍 ❤️ 😂 😍 😮 😢 😡 🤔 🔥 👏 🙏 🎉), menggantinya, atau mencabutnya dengan memilih reaksi yang sama. Yang tampil hanya jumlah per jenis: tidak ada daftar siapa yang melihat atau bereaksi, juga bagi Admin, dan reaksi tidak mengirim notifikasi. Postingan yang di-*takedown* tidak menerima reaksi. Datanya disimpan di tabel `dilihat` dan `reaksi`.
@@ -123,7 +127,7 @@ Notifikasi dan SMTP mengikuti SRS v1.2. Balasan komentar berawal dari SRS v1.3 (
 
 Jumlah dilihat dan reaksi mengikuti SRS v1.6 (12 pilihan reaksi pada `JenisReaksi`). Class Diagram dan Figma masih perlu menyusul untuk 7 pilihan tambahan.
 
-Takedown mengikuti SRS v1.7 (FR-62 sampai FR-68, BR-21 sampai BR-23). Diagram dan Figma masih perlu menyusul: `alasanTakedown` pada Postingan dan Komentar, `Komentar.ditakedown`, `LogAkses.bukti`, `JenisAksi.BatalTakedown`, serta operasi takedown dan pembatalannya pada Admin.
+Takedown mengikuti SRS v1.7 (FR-62 sampai FR-68, BR-21 sampai BR-23) dan penghapusan opsi Tolak Laporan mengikuti SRS v1.8. Diagram dan Figma masih perlu menyusul: `alasanTakedown` pada Postingan dan Komentar, `Komentar.ditakedown`, `LogAkses.bukti`, `JenisAksi.BatalTakedown`, serta operasi takedown dan pembatalannya pada Admin.
 
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 

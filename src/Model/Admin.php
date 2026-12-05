@@ -59,22 +59,10 @@ final class Admin extends Anggota
             ORDER BY MIN(l.waktuDilapor)");
     }
 
-    /** FR-28: keputusan berlaku untuk semua laporan yang belum ditinjau pada postingan yang sama. */
-    public function putuskanLaporan(Laporan $laporan, KeputusanLaporan $keputusan, string $alasan = ''): void
+    /** FR-28: satu-satunya keputusan atas laporan adalah takedown; berlaku untuk semua laporan terbuka pada postingan itu. */
+    public function putuskanLaporan(Laporan $laporan, string $alasan): void
     {
-        $postingan = Postingan::cari($laporan->idPostingan());
-        if (!$postingan) {
-            throw new GalatHttp(404);
-        }
-        if ($keputusan === KeputusanLaporan::Takedown) {
-            $this->takedownPostingan($postingan, $alasan, $laporan);
-            return;
-        }
-        Database::transaksi(function () use ($postingan): void {
-            if ($this->selesaikanLaporan($postingan, KeputusanLaporan::Tolak) === 0) {
-                throw new GalatHttp(409, 'Laporan ini sudah diputuskan.');
-            }
-        });
+        $this->takedownPostingan(Postingan::cari($laporan->idPostingan()) ?? throw new GalatHttp(404), $alasan, $laporan);
     }
 
     private static function validasiAlasanTakedown(string $alasan): void
@@ -96,7 +84,7 @@ final class Admin extends Anggota
             LogAkses::catat($this, JenisAksi::Takedown, 'Postingan', $postingan->idPostingan(),
                 ($laporan ? 'Dari laporan #' . $laporan->idLaporan() : 'Tanpa laporan') . ". Alasan: $alasan");
             $this->beriTahuPembuat($postingan, null, 'Postingan Anda di-takedown oleh Admin', "Alasan: $alasan");
-            $this->selesaikanLaporan($postingan, KeputusanLaporan::Takedown);
+            $this->selesaikanLaporan($postingan);
         });
     }
 
@@ -151,19 +139,17 @@ final class Admin extends Anggota
             $postingan->idPostingan(), $komentar?->idKomentar());
     }
 
-    private function selesaikanLaporan(Postingan $postingan, KeputusanLaporan $keputusan): int
+    private function selesaikanLaporan(Postingan $postingan): void
     {
         $terbuka = Laporan::belumDitinjau($postingan->idPostingan());
         foreach ($terbuka as $l) {
-            $l->putuskan($this, $keputusan);
+            $l->putuskan($this, KeputusanLaporan::Takedown);
             // Isi notifikasi pelapor tidak memuat apa pun tentang pembuat postingan.
-            Notifikasi::buat(JenisNotifikasi::KeputusanLaporan, $l->idPelapor(), $keputusan === KeputusanLaporan::Takedown
-                ? 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan di-takedown.'
-                : 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan tetap tayang.', $postingan->idPostingan());
+            Notifikasi::buat(JenisNotifikasi::KeputusanLaporan, $l->idPelapor(),
+                'Laporan Anda sudah ditinjau: postingan yang Anda laporkan di-takedown.', $postingan->idPostingan());
             LogAkses::catat($this, JenisAksi::KeputusanLaporan, 'Laporan', $l->idLaporan(),
-                "{$keputusan->value} (postingan #{$postingan->idPostingan()})");
+                "Takedown (postingan #{$postingan->idPostingan()})");
         }
-        return count($terbuka);
     }
 
     /**

@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS laporan (
   keterangan     VARCHAR(500) NULL,
   waktuDilapor   DATETIME NOT NULL,
   status         ENUM('BelumDitinjau','SudahDiputuskan') NOT NULL DEFAULT 'BelumDitinjau',
-  keputusan      ENUM('Takedown','Tolak') NULL,
+  keputusan      ENUM('Takedown') NULL,
   waktuKeputusan DATETIME NULL,
   idAdmin        INT UNSIGNED NULL,
   UNIQUE (idPelapor, idPostingan),                              -- FR-25, BR-09

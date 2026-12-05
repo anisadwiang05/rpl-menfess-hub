@@ -76,20 +76,11 @@ final class AdminController
     {
         $admin = Auth::admin();
         $laporan = Laporan::cari($idLaporan) ?? throw new GalatHttp(404);
-        $keputusan = KeputusanLaporan::tryFrom(masukan('keputusan')) ?? throw new GalatHttp(400);
         if ($laporan->status() !== StatusLaporan::BelumDitinjau) {
             throw new GalatHttp(409, 'Laporan ini sudah diputuskan.');
         }
-        try {
-            $admin->putuskanLaporan($laporan, $keputusan, masukan('alasan'));
-        } catch (GalatValidasi $ex) {
-            Sesi::kilas('galat', $ex->getMessage());
-            alihkan('/admin/laporan/' . $laporan->idPostingan());
-        }
-        Sesi::kilas('sukses', $keputusan === KeputusanLaporan::Takedown
-            ? 'Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.'
-            : 'Laporan ditolak. Postingan tetap tayang dan keputusan dicatat.');
-        alihkan('/admin/laporan/' . $laporan->idPostingan());
+        self::denganAlasan(static fn (string $alasan) => $admin->putuskanLaporan($laporan, $alasan),
+            'Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.', '/admin/laporan/' . $laporan->idPostingan());
     }
 
     /** Menjalankan takedown dengan alasan dari formulir, lalu kembali ke halaman asal. */
