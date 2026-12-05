@@ -65,6 +65,11 @@ button,input,textarea{font:inherit;color:inherit}
 .pos-kaki{display:flex;align-items:center;margin-top:12px;color:var(--abu);font-size:13px;min-height:24px}
 .pos-kaki a{display:flex;gap:7px;align-items:center}.pos-kaki .ikon{width:17px;height:17px}
 .komentar{padding:14px 20px;gap:12px}.komentar .teks{margin-top:2px;font-size:14px}
+.utas{border-bottom:1px solid var(--garis)}.utas .komentar,.utas .komentar-edit{border-bottom:0}
+.utas .komentar.balasan,.utas .komentar-edit.balasan{margin-left:46px;border-left:2px solid var(--garis);padding-left:16px;padding-top:10px;padding-bottom:10px}
+.balas{margin:0 20px 8px 66px}.balas summary{list-style:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--abu);font-size:13px;font-weight:600;padding:2px 0}
+.balas summary::-webkit-details-marker{display:none}.balas summary:hover{color:var(--tinta)}.balas summary .ikon{width:16px;height:16px}
+.balas .tulis{border:0;padding:10px 0 4px}
 .tulis{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--garis);margin:0}
 .tulis textarea{flex:1;min-width:150px;border:0;resize:vertical;padding:8px 0;min-height:38px;field-sizing:content;max-height:160px}
 .tulis em{width:100%}

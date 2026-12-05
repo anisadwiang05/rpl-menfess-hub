@@ -64,11 +64,15 @@ Untuk Gmail: aktifkan Verifikasi 2 Langkah, buat *App Password*, lalu isi `host`
 
 Alamat berdomain `.test`, `.example`, `.invalid`, dan `.localhost` (termasuk semua akun contoh) selalu disimulasikan. Untuk menerima email sungguhan, daftarkan akun baru dengan alamat email asli. Bila SMTP sudah diisi tetapi pengiriman gagal, email tidak ditulis ke berkas; Admin atau pengguna diberi tahu dan penyebabnya dicatat di log server.
 
+## Balasan komentar
+
+Setiap komentar utama dapat dibalas, satu tingkat (balasan tidak dapat dibalas lagi). Balasan dapat dikirim anonim, serta diedit dan dihapus pemiliknya. Menghapus komentar utama ikut menghapus semua balasannya, termasuk balasan milik pengguna lain. Pemilik komentar yang dibalas dan pemilik postingan mendapat notifikasi. Laporan tetap hanya untuk postingan. Pada basis data, balasan ditandai kolom `komentar.idInduk`.
+
 ## Notifikasi
 
 Menu Notifikasi memberi tahu pengguna tentang komentar orang lain pada postingannya, hasil verifikasi akun, sanksi, takedown postingannya, dan keputusan atas laporannya. Notifikasi komentar anonim menampilkan "Anonim" (juga bagi Admin), dan notifikasi untuk pelapor tidak memuat identitas pembuat postingan. Halaman menampilkan 50 notifikasi terbaru.
 
-Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahkan tabel baru tanpa menghapus data.
+Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahkan tabel dan kolom baru tanpa menghapus data.
 
 ## Struktur
 

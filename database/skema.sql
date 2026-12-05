@@ -42,8 +42,10 @@ CREATE TABLE IF NOT EXISTS komentar (
   anonim       TINYINT(1) NOT NULL DEFAULT 0,
   waktuDibuat  DATETIME NOT NULL,
   diedit       TINYINT(1) NOT NULL DEFAULT 0,
+  idInduk      INT UNSIGNED NULL,                               -- komentar yang dibalas (satu tingkat)
   FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE CASCADE,
   FOREIGN KEY (idPenulis) REFERENCES pengguna(idPengguna),
+  CONSTRAINT fk_komentar_induk FOREIGN KEY (idInduk) REFERENCES komentar(idKomentar) ON DELETE CASCADE,
   INDEX (idPostingan, waktuDibuat),
   INDEX (idPenulis)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

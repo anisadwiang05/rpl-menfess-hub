@@ -93,20 +93,28 @@ final class PostinganController
         alihkan('/');
     }
 
-    /** UC-13 */
+    /** UC-13, termasuk membalas komentar */
     public static function komentar(int $id): void
     {
         $aku = Auth::wajib();
         $p = self::ambil($id, $aku);
         $isi = masukan('isi');
+        $induk = null;
+        if (isset($_POST['idInduk'])) {
+            // Induk yang tidak sah ditolak, tidak diam-diam dijadikan komentar biasa.
+            $induk = Komentar::cari((int) masukan('idInduk')) ?? throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
+        }
         try {
-            $aku->tambahKomentar($p, $isi, isset($_POST['anonim']));
+            $baru = $aku->tambahKomentar($p, $isi, isset($_POST['anonim']), $induk);
         } catch (GalatValidasi $ex) {
             http_response_code(422);
-            self::detail($id, ['komentarGalat' => $ex->galat, 'komentarLama' => ['isi' => $isi, 'anonim' => isset($_POST['anonim'])]]);
+            $lama = ['isi' => $isi, 'anonim' => isset($_POST['anonim'])];
+            self::detail($id, $induk
+                ? ['balasGalat' => $ex->galat, 'balasLama' => $lama, 'balasKe' => $induk->idKomentar()]
+                : ['komentarGalat' => $ex->galat, 'komentarLama' => $lama]);
             return;
         }
-        alihkan("/postingan/$id");
+        alihkan("/postingan/$id" . ($induk ? '#k' . $baru->idKomentar() : ''));
     }
 
     private static function ambilKomentar(int $id, Anggota $aku): Komentar

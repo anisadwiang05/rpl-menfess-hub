@@ -26,6 +26,7 @@ final class Tampilan
             'komentar' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
             'profil' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>',
             'perisai' => '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+            'balas' => '<path d="M9 8 4 13l5 5M4 13h10a6 6 0 0 0 6-6V5"/>',
             'lonceng' => '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',
             'tambah' => '<path d="M12 5v14M5 12h14"/>',
             'bendera' => '<path d="M5 21V4M5 4h13l-2 4 2 4H5"/>',

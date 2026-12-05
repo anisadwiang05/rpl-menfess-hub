@@ -7,9 +7,10 @@ final class Notifikasi
     public const BATAS_TAMPIL = 50;
 
     private const PILIH = 'SELECT n.*, k.isi AS _isiKomentar, k.anonim AS _anonim, k.idPenulis AS _idPenulis,
-            u.namaLengkap AS _nama, u.fotoProfil AS _foto, p.teks AS _teks, p.ditakedown AS _ditakedown
+            u.namaLengkap AS _nama, u.fotoProfil AS _foto, ki.idPenulis AS _penulisInduk, p.teks AS _teks, p.ditakedown AS _ditakedown
         FROM notifikasi n
         LEFT JOIN komentar k ON k.idKomentar = n.idKomentar
+        LEFT JOIN komentar ki ON ki.idKomentar = k.idInduk
         LEFT JOIN pengguna u ON u.idPengguna = k.idPenulis
         LEFT JOIN postingan p ON p.idPostingan = n.idPostingan';
 
@@ -66,7 +67,8 @@ final class Notifikasi
             return (string) $this->b['pesan'];
         }
         $nama = $this->b['_anonim'] ? 'Anonim' : $this->b['_nama'];
-        return "$nama mengomentari postingan Anda: \u{201C}" . self::cuplikan((string) $this->b['_isiKomentar']) . "\u{201D}";
+        $aksi = (int) $this->b['_penulisInduk'] === $this->idPenerima() ? 'membalas komentar Anda' : 'mengomentari postingan Anda';
+        return "$nama $aksi: \u{201C}" . self::cuplikan((string) $this->b['_isiKomentar']) . "\u{201D}";
     }
 
     /** Data avatar pelaku; null berarti anonim atau notifikasi dari sistem. */

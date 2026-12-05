@@ -125,20 +125,30 @@ class Anggota extends Pengguna
         Unggahan::hapus('foto', $postingan->foto());
     }
 
-    /** FR-20 */
-    public function tambahKomentar(Postingan $postingan, string $isi, bool $anonim): Komentar
+    /** FR-20. $induk diisi bila komentar ini balasan; balasan tidak dapat dibalas lagi. */
+    public function tambahKomentar(Postingan $postingan, string $isi, bool $anonim, ?Komentar $induk = null): Komentar
     {
         if ($postingan->ditakedown()) {
             throw new GalatHttp(404);
         }
+        if ($induk && $induk->idPostingan() !== $postingan->idPostingan()) {
+            throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
+        }
+        if ($induk && $induk->idInduk() !== null) {
+            throw new GalatHttp(403, 'Balasan tidak dapat dibalas lagi.');
+        }
         Komentar::validasi($isi);
-        return Database::transaksi(function () use ($postingan, $isi, $anonim): Komentar {
-            Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat) VALUES (?, ?, ?, ?, ?)',
-                [$postingan->idPostingan(), $this->idPengguna(), $isi, $anonim, sekarang()]);
+        return Database::transaksi(function () use ($postingan, $isi, $anonim, $induk): Komentar {
+            Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat, idInduk) VALUES (?, ?, ?, ?, ?, ?)',
+                [$postingan->idPostingan(), $this->idPengguna(), $isi, $anonim, sekarang(), $induk?->idKomentar()]);
             $komentar = Komentar::cari(Database::idTerakhir());
-            if (!$postingan->milik($this)) {
-                Notifikasi::kirim($postingan->idPembuat(), JenisNotifikasi::KomentarBaru, null,
-                    $postingan->idPostingan(), $komentar->idKomentar());
+            // Pemilik komentar induk dan pemilik postingan diberi tahu, masing-masing sekali, kecuali diri sendiri.
+            $penerima = array_unique(array_filter([$induk?->idPembuat(), $postingan->idPembuat()]));
+            foreach ($penerima as $idPenerima) {
+                if ($idPenerima !== $this->idPengguna()) {
+                    Notifikasi::kirim($idPenerima, JenisNotifikasi::KomentarBaru, null,
+                        $postingan->idPostingan(), $komentar->idKomentar());
+                }
             }
             return $komentar;
         });
@@ -160,7 +170,7 @@ class Anggota extends Pengguna
     /** FR-23 */
     public function lihatKomentarSaya(): array
     {
-        return Database::semua('SELECT k.idKomentar, k.idPostingan, k.isi, k.anonim, k.waktuDibuat, k.diedit,
+        return Database::semua('SELECT k.idKomentar, k.idPostingan, k.idInduk, k.isi, k.anonim, k.waktuDibuat, k.diedit,
                 p.teks AS teksPostingan, p.kategori, p.ditakedown
             FROM komentar k JOIN postingan p ON p.idPostingan = k.idPostingan
             WHERE k.idPenulis = ? ORDER BY k.waktuDibuat DESC, k.idKomentar DESC', [$this->idPengguna()]);

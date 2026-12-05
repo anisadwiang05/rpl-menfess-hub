@@ -23,6 +23,28 @@ final class Komentar
             Database::semua(self::PILIH . ' WHERE k.idPostingan = ? ORDER BY k.waktuDibuat, k.idKomentar', [$idPostingan]));
     }
 
+    /**
+     * Mengelompokkan komentar menjadi satu tingkat: tiap komentar induk diikuti balasannya, keduanya menurut waktu.
+     * @param self[] $semua
+     * @return array<array{self, self[]}>
+     */
+    public static function berutas(array $semua): array
+    {
+        $balasan = [];
+        foreach ($semua as $k) {
+            if ($k->idInduk() !== null) {
+                $balasan[$k->idInduk()][] = $k;
+            }
+        }
+        $utas = [];
+        foreach ($semua as $k) {
+            if ($k->idInduk() === null) {
+                $utas[] = [$k, $balasan[$k->idKomentar()] ?? []];
+            }
+        }
+        return $utas;
+    }
+
     public static function validasi(string $isi): void
     {
         $n = mb_strlen($isi);
@@ -54,6 +76,7 @@ final class Komentar
 
     public function idKomentar(): int { return (int) $this->b['idKomentar']; }
     public function idPostingan(): int { return (int) $this->b['idPostingan']; }
+    public function idInduk(): ?int { return $this->b['idInduk'] === null ? null : (int) $this->b['idInduk']; }
     /** Hanya untuk pemeriksaan di sisi server. */
     public function idPembuat(): int { return (int) $this->b['idPenulis']; }
     public function isi(): string { return $this->b['isi']; }

@@ -61,6 +61,9 @@ foreach ([[$ac, 'rina', 'Hoaks', 'Informasi tidak benar, AC sudah diperbaiki.'],
     Database::jalankan('INSERT INTO laporan (idPostingan, idPelapor, alasan, keterangan, waktuDilapor) VALUES (?, ?, ?, ?, ?)',
         [$p, $id[$oleh], $alasan, $ket, sekarang()]);
 }
+Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat, idInduk)
+    SELECT idPostingan, ?, ?, 0, ?, idKomentar FROM komentar WHERE idPostingan = ? ORDER BY idKomentar LIMIT 1',
+    [$id['rina'], 'Sudah saya cek, benar dompet saya. Terima kasih!', $waktu('-1 minute'), $dompet]);
 foreach (Database::semua('SELECT k.idKomentar, k.idPostingan, p.idPembuat FROM komentar k JOIN postingan p ON p.idPostingan = k.idPostingan
     WHERE k.idPenulis <> p.idPembuat ORDER BY k.waktuDibuat') as $k) {
     Notifikasi::kirim((int) $k['idPembuat'], JenisNotifikasi::KomentarBaru, null, (int) $k['idPostingan'], (int) $k['idKomentar']);

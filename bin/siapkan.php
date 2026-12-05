@@ -38,6 +38,15 @@ foreach (array_filter(array_map('trim', explode(';', $skema))) as $sql) {
     $akar->exec($sql);
 }
 
+// Pembaruan database lama: kolom balasan komentar, tanpa menghapus data.
+$adaInduk = $akar->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = " . $akar->quote($nama)
+    . " AND table_name = 'komentar' AND column_name = 'idInduk'")->fetchColumn();
+if (!$adaInduk) {
+    $akar->exec('ALTER TABLE komentar ADD COLUMN idInduk INT UNSIGNED NULL,
+        ADD CONSTRAINT fk_komentar_induk FOREIGN KEY (idInduk) REFERENCES komentar(idKomentar) ON DELETE CASCADE');
+    echo "Kolom komentar.idInduk ditambahkan.\n";
+}
+
 // Akun aplikasi dengan hak seperlunya. log_akses hanya boleh dibaca dan ditambah (NFR-11).
 $pengguna = $akar->quote($konf['db_pengguna']);
 foreach (['localhost', '127.0.0.1'] as $h) {
