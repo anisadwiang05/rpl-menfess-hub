@@ -1,5 +1,5 @@
 -- Skema MenfessHub. Nama kolom sama dengan atribut pada Class Diagram (CD-01).
-CREATE TABLE pengguna (
+CREATE TABLE IF NOT EXISTS pengguna (
   idPengguna      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   peran           ENUM('Anggota','Admin') NOT NULL DEFAULT 'Anggota',
   nim             VARCHAR(20)  NOT NULL UNIQUE,                 -- BR-02
@@ -19,7 +19,7 @@ CREATE TABLE pengguna (
   sandiSementaraBerlakuSampai DATETIME     NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE postingan (
+CREATE TABLE IF NOT EXISTS postingan (
   idPostingan  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idPembuat    INT UNSIGNED NOT NULL,
   teks         VARCHAR(1000) NOT NULL,                          -- FR-13
@@ -34,7 +34,7 @@ CREATE TABLE postingan (
   INDEX (idPembuat)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE komentar (
+CREATE TABLE IF NOT EXISTS komentar (
   idKomentar   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idPostingan  INT UNSIGNED NOT NULL,
   idPenulis    INT UNSIGNED NOT NULL,
@@ -48,7 +48,7 @@ CREATE TABLE komentar (
   INDEX (idPenulis)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE laporan (
+CREATE TABLE IF NOT EXISTS laporan (
   idLaporan      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idPostingan    INT UNSIGNED NOT NULL,
   idPelapor      INT UNSIGNED NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE laporan (
   INDEX (status, idPostingan)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE sanksi (
+CREATE TABLE IF NOT EXISTS sanksi (
   idSanksi          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idAkun            INT UNSIGNED NOT NULL,
   idAdmin           INT UNSIGNED NOT NULL,
@@ -82,7 +82,7 @@ CREATE TABLE sanksi (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Hanya SELECT dan INSERT yang diberikan kepada akun aplikasi (NFR-11).
-CREATE TABLE log_akses (
+CREATE TABLE IF NOT EXISTS log_akses (
   idLog      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idAdmin    INT UNSIGNED NOT NULL,
   jenisAksi  ENUM('LihatIdentitasAnonim','KeputusanLaporan','Takedown','TambahPoin','SanksiLangsung','PulihkanAkun') NOT NULL,
@@ -94,7 +94,7 @@ CREATE TABLE log_akses (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Pembatasan percobaan login dan reset kata sandi (NFR-20)
-CREATE TABLE percobaan_login (
+CREATE TABLE IF NOT EXISTS percobaan_login (
   id     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   jenis  ENUM('login','reset') NOT NULL,
   nim    VARCHAR(20) NOT NULL,
@@ -102,4 +102,21 @@ CREATE TABLE percobaan_login (
   waktu  DATETIME NOT NULL,
   INDEX (jenis, nim, waktu),
   INDEX (jenis, ip, waktu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Notifikasi dalam aplikasi. Untuk jenis KomentarBaru, teks disusun saat ditampilkan agar anonimitas selalu mengikuti komentarnya.
+CREATE TABLE IF NOT EXISTS notifikasi (
+  idNotifikasi INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  idPenerima   INT UNSIGNED NOT NULL,
+  jenis        ENUM('KomentarBaru','HasilVerifikasi','Sanksi','Takedown','KeputusanLaporan') NOT NULL,
+  pesan        VARCHAR(800) NULL,
+  idPostingan  INT UNSIGNED NULL,
+  idKomentar   INT UNSIGNED NULL,
+  waktuDibuat  DATETIME NOT NULL,
+  sudahDibaca  TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (idPenerima) REFERENCES pengguna(idPengguna),
+  FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE SET NULL,
+  FOREIGN KEY (idKomentar) REFERENCES komentar(idKomentar) ON DELETE CASCADE,
+  INDEX (idPenerima, sudahDibaca),
+  INDEX (idPenerima, idNotifikasi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

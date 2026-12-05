@@ -30,14 +30,12 @@ $akar = new PDO("mysql:host={$konf['db_host']};port={$konf['db_port']};charset=u
 if (isset($opsi['ulang'])) {
     $akar->exec("DROP DATABASE IF EXISTS `$nama`");
 }
-$ada = $akar->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = " . $akar->quote($nama))->fetchColumn() > 0;
 $akar->exec("CREATE DATABASE IF NOT EXISTS `$nama` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 $akar->exec("USE `$nama`");
-if (!$ada) {
-    $skema = preg_replace('/--[^\n]*/', '', file_get_contents(AKAR . '/database/skema.sql'));
-    foreach (array_filter(array_map('trim', explode(';', $skema))) as $sql) {
-        $akar->exec($sql);
-    }
+// Semua perintah memakai IF NOT EXISTS: tabel baru ditambahkan tanpa menghapus data lama.
+$skema = preg_replace('/--[^\n]*/', '', file_get_contents(AKAR . '/database/skema.sql'));
+foreach (array_filter(array_map('trim', explode(';', $skema))) as $sql) {
+    $akar->exec($sql);
 }
 
 // Akun aplikasi dengan hak seperlunya. log_akses hanya boleh dibaca dan ditambah (NFR-11).
@@ -45,7 +43,7 @@ $pengguna = $akar->quote($konf['db_pengguna']);
 foreach (['localhost', '127.0.0.1'] as $h) {
     $akar->exec("CREATE USER IF NOT EXISTS $pengguna@'$h' IDENTIFIED BY " . $akar->quote($konf['db_sandi']));
     $akar->exec("ALTER USER $pengguna@'$h' IDENTIFIED BY " . $akar->quote($konf['db_sandi']));
-    foreach (['pengguna', 'postingan', 'komentar', 'laporan', 'sanksi', 'percobaan_login'] as $t) {
+    foreach (['pengguna', 'postingan', 'komentar', 'laporan', 'sanksi', 'percobaan_login', 'notifikasi'] as $t) {
         $akar->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON `$nama`.`$t` TO $pengguna@'$h'");
     }
     $akar->exec("GRANT SELECT, INSERT ON `$nama`.`log_akses` TO $pengguna@'$h'");
@@ -54,6 +52,10 @@ foreach (['localhost', '127.0.0.1'] as $h) {
 if (!$lama) {
     file_put_contents($berkas, "<?php\n// Dibuat oleh bin/siapkan.php. Jangan di-commit.\nreturn " . var_export($konf, true) . ";\n");
     chmod($berkas, 0600);
+}
+$smtp = AKAR . '/config/smtp.php';
+if (!is_file($smtp) && copy(AKAR . '/config/smtp.contoh.php', $smtp)) {
+    chmod($smtp, 0600);
 }
 echo "Database '$nama' siap.\n";
 

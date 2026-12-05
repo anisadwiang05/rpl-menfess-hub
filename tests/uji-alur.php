@@ -15,12 +15,14 @@ passthru('php ' . escapeshellarg("$akar/bin/siapkan.php") . ' --demo --ulang --n
 $kode === 0 || exit("Gagal menyiapkan database uji.\n");
 putenv('MENFESS_DB=menfesshub_uji');
 putenv("MENFESS_STORAGE=$penyimpanan");
+// Uji tidak boleh memakai pengaturan SMTP asli.
+putenv("MENFESS_SMTP=$penyimpanan/smtp.php");
 require "$akar/src/bootstrap.php";
 $SANDI = (require "$akar/database/akun-contoh.php")['kata_sandi'];
 
 $server = proc_open(['php', '-d', 'upload_max_filesize=8M', '-d', 'post_max_size=10M', '-S', "localhost:$port", '-t', "$akar/public", "$akar/public/index.php"],
     [1 => ['file', "$penyimpanan/server.log", 'w'], 2 => ['file', "$penyimpanan/server.log", 'a']], $pipa, $akar,
-    getenv() + ['MENFESS_DB' => 'menfesshub_uji', 'MENFESS_STORAGE' => $penyimpanan]);
+    getenv() + ['MENFESS_DB' => 'menfesshub_uji', 'MENFESS_STORAGE' => $penyimpanan, 'MENFESS_SMTP' => "$penyimpanan/smtp.php"]);
 register_shutdown_function(static function () use ($server) { proc_terminate($server); });
 for ($i = 0; $i < 50 && !@fsockopen('localhost', $port); $i++) {
     usleep(100000);
@@ -341,6 +343,81 @@ cek('Sesi berakhir setelah 30 menit diam', $budi->buka('/')->lokasi() === '/masu
 $lama = $admin->idSesi();
 $admin->kirim('/keluar');
 cek('Logout memperbarui ID sesi', $admin->idSesi() !== $lama && $admin->buka('/admin')->status === 303);
+
+// Notifikasi (database dipakai apa adanya setelah alur di atas)
+$jml = static fn (string $nim, string $jenis = '') => (int) Database::nilai(
+    'SELECT COUNT(*) FROM notifikasi WHERE idPenerima = ?' . ($jenis ? " AND jenis = '$jenis'" : ''), [$idNim($nim)]);
+cek('Notifikasi verifikasi tercatat (ditolak lalu disetujui)', $jml('202399001', 'HasilVerifikasi') === 2);
+cek('Semua sanksi, termasuk peringatan, memberi notifikasi', $jml('202399001', 'Sanksi') === 7);
+cek('Takedown memberi notifikasi pada pemilik', $jml('202399001', 'Takedown') === 1);
+cek('Pelapor mendapat notifikasi keputusan', $jml('202112345', 'KeputusanLaporan') >= 1 && $jml('202115004', 'KeputusanLaporan') >= 1);
+$rina = $masuk('202113002', 'sandi-baru-9');
+$dimas = $masuk('202114003');
+$sari = $masuk('202115004');
+Database::jalankan('DELETE FROM notifikasi');
+$rina->kirim('/postingan', ['teks' => 'POS-RINA', 'kategori' => '']);
+$rp = (int) Database::nilai('SELECT MAX(idPostingan) FROM postingan');
+$rina->kirim("/postingan/$rp/komentar", ['isi' => 'balasan sendiri']);
+cek('Komentar sendiri tidak memberi notifikasi', $jml('202113002') === 0);
+$dimas->kirim("/postingan/$rp/komentar", ['isi' => 'KOMENTAR-RAHASIA', 'anonim' => '1']);
+$ka = (int) Database::nilai('SELECT MAX(idKomentar) FROM komentar');
+$sari->kirim("/postingan/$rp/komentar", ['isi' => 'komentar terang']);
+cek('Komentar orang lain memberi notifikasi', $jml('202113002', 'KomentarBaru') === 2);
+$rina->buka('/notifikasi');
+cek('Halaman notifikasi memuat komentar dan penanda belum dibaca', str_contains($rina->isi, 'Anonim mengomentari') && str_contains($rina->isi, 'Sari Dewi mengomentari') && str_contains($rina->isi, 'aria-label="2 belum dibaca"'));
+$dimasId = $idNim('202114003');
+cek('Notifikasi komentar anonim tidak membocorkan identitas', !str_contains($rina->isi, 'Dimas') && !str_contains($rina->isi, '202114003') && !preg_match("#/(media/)?profil/$dimasId\b#", $rina->isi));
+$na = (int) Database::nilai('SELECT idNotifikasi FROM notifikasi WHERE idKomentar = ?', [$ka]);
+cek('Orang lain tidak dapat membuka notifikasi', $sari->kirim("/notifikasi/$na/buka")->status === 404 && !Notifikasi::cari($na)->sudahDibaca());
+cek('Notifikasi tidak muncul pada daftar orang lain', !str_contains($sari->buka('/notifikasi')->isi, 'KOMENTAR-RAHASIA'));
+cek('Buka notifikasi tanpa token CSRF ditolak', $rina->minta("/notifikasi/$na/buka", [])->status === 419);
+$rina->kirim("/notifikasi/$na/buka");
+cek('Membuka notifikasi menandai dibaca dan menuju postingan', $rina->lokasi() === "/postingan/$rp" && Notifikasi::cari($na)->sudahDibaca());
+$rina->kirim('/notifikasi/baca-semua');
+cek('Tandai semua dibaca', Notifikasi::jumlahBelumDibaca($idNim('202113002')) === 0);
+$dimas->kirim("/komentar/$ka/hapus");
+cek('Hapus komentar menghapus notifikasinya', Notifikasi::cari($na) === null);
+$dimas->kirim("/postingan/$rp/lapor", ['alasan' => 'Spam']);
+$lr = (int) Database::nilai('SELECT MAX(idLaporan) FROM laporan');
+$admin = $masuk('201911001');
+$admin->kirim("/admin/laporan/$lr/keputusan", ['keputusan' => 'Takedown']);
+$dimas->buka('/notifikasi');
+cek('Notifikasi pelapor tidak memuat identitas pembuat', str_contains($dimas->isi, 'diturunkan') && !str_contains($dimas->isi, 'Rina'));
+$nt = (int) Database::nilai("SELECT idNotifikasi FROM notifikasi WHERE jenis = 'Takedown' AND idPenerima = ?", [$idNim('202113002')]);
+$rina->kirim("/notifikasi/$nt/buka");
+cek('Notifikasi takedown tidak menuju postingan yang diturunkan', $rina->lokasi() === '/notifikasi');
+
+// SMTP
+cek('Tanpa config SMTP, email disimulasikan', Surel::pengaturan() === null && !is_file("$penyimpanan/smtp.php"));
+$catatan = "$penyimpanan/smtp.log";
+$tiruan = proc_open(['php', "$akar/tests/smtp-tiruan.php", '8766', $catatan], [], $p2);
+for ($i = 0; $i < 50 && !is_file("$catatan.siap"); $i++) { usleep(100000); clearstatcache(); }
+$tulis = static fn (array $k) => file_put_contents("$penyimpanan/smtp.php", '<?php return ' . var_export($k, true) . ';');
+$konf = ['host' => '127.0.0.1', 'port' => 8766, 'enkripsi' => '', 'pengguna' => 'uji', 'sandi' => 'rahasia-smtp', 'dari_email' => 'noreply@menfess.test'];
+$tulis($konf);
+$ok = Surel::kirim("mahasiswa@kampus.ac.id\r\nBcc: x@y.com", 'x', 'y');
+cek('Penyuntikan header email ditolak', $ok === false);
+proc_terminate($tiruan); proc_close($tiruan); @unlink($catatan); @unlink("$catatan.siap");
+$tiruan = proc_open(['php', "$akar/tests/smtp-tiruan.php", '8767', $catatan], [], $p3);
+for ($i = 0; $i < 50 && !is_file("$catatan.siap"); $i++) { usleep(100000); clearstatcache(); }
+$tulis(['port' => 8767] + $konf);
+$n = $jumlahSurel();
+$ok = Surel::kirim('mahasiswa@kampus.ac.id', 'Judul uji', "Isi uji\n.baris titik");
+proc_close($tiruan);
+$log = (string) file_get_contents($catatan);
+cek('Email dikirim lewat SMTP, bukan berkas', $ok && $jumlahSurel() === $n && str_contains($log, 'RCPT TO:<mahasiswa@kampus.ac.id>') && str_contains($log, 'AUTH PLAIN') && str_contains($log, base64_encode("Isi uji\n.baris titik")));
+$tulis(['port' => 8799] + $konf);
+cek('SMTP tidak terjangkau: gagal dilaporkan, tidak ditulis ke berkas', Surel::kirim('mahasiswa@kampus.ac.id', 'a', 'b') === false && $jumlahSurel() === $n);
+cek('Alamat berdomain uji tetap disimulasikan', Surel::kirim('budi@contoh.test', 'a', 'b') === true && $jumlahSurel() === $n + 1);
+$tulis(['host' => 'smtp.contoh-luar.com', 'port' => 25] + $konf);
+cek('SMTP tanpa enkripsi ke host luar ditolak', Surel::kirim('mahasiswa@kampus.ac.id', 'a', 'b') === false);
+// Verifikasi lewat web saat SMTP gagal: keputusan tetap tersimpan, Admin diberi tahu
+Database::jalankan("UPDATE pengguna SET email = 'siti@kampus.ac.id' WHERE nim = '202213001'");
+$tulis(['port' => 8799] + $konf);
+$sid = $idNim('202213001');
+$admin->kirim("/admin/verifikasi/$sid", ['keputusan' => 'setuju']);
+cek('Admin diberi tahu bila email gagal', str_contains($admin->buka('/admin/verifikasi')->isi, 'email gagal dikirim') && Pengguna::cari($sid)->statusAkun() === StatusAkun::Terverifikasi);
+unlink("$penyimpanan/smtp.php");
 
 echo "\n$lulus lulus, " . count($gagal) . " gagal.\n";
 $log = file_get_contents("$penyimpanan/server.log");

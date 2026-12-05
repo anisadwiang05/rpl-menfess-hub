@@ -1,8 +1,9 @@
 <?php
-$nav = [['beranda', '/', 'Beranda', 'beranda'], ['komentar', '/komentar-saya', 'Komentar Saya', 'komentar'], ['profil', '/profil', 'Profil', 'profil']];
+$nav = [['beranda', '/', 'Beranda', 'beranda'], ['notifikasi', '/notifikasi', 'Notifikasi', 'lonceng'], ['komentar', '/komentar-saya', 'Komentar Saya', 'komentar'], ['profil', '/profil', 'Profil', 'profil']];
 if ($aku->adalahAdmin()) {
     $nav[] = ['admin', '/admin', 'Panel Admin', 'perisai'];
 }
+$belumDibaca = Notifikasi::jumlahBelumDibaca($aku->idPengguna());
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -20,7 +21,7 @@ if ($aku->adalahAdmin()) {
     <a class="merek" href="/"><img src="/assets/ikon.svg" alt="" width="30" height="30"><span>Menfess<b>Hub</b></span></a>
     <nav aria-label="Menu utama">
       <?php foreach ($nav as [$kunci, $url, $label, $ikon]): ?>
-        <a href="<?= $url ?>" <?= ($menu ?? '') === $kunci ? 'class="aktif" aria-current="page"' : '' ?>><?= Tampilan::ikon($ikon) ?><span><?= $label ?></span></a>
+        <a href="<?= $url ?>" <?= ($menu ?? '') === $kunci ? 'class="aktif" aria-current="page"' : '' ?>><?= Tampilan::ikon($ikon) ?><span><?= $label ?></span><?php if ($kunci === 'notifikasi' && $belumDibaca): ?><b class="angka-notif" aria-label="<?= $belumDibaca ?> belum dibaca"><?= $belumDibaca > 99 ? '99+' : $belumDibaca ?></b><?php endif ?></a>
       <?php endforeach ?>
     </nav>
     <button type="button" class="tombol utama besar buat" data-buka="dlg-buat"><?= Tampilan::ikon('tambah') ?><span>Buat Postingan</span></button>

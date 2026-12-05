@@ -154,6 +154,25 @@ abstract class Pengguna
         $this->fotoProfil = $baru;
     }
 
+    /** @return Notifikasi[] */
+    public function lihatNotifikasi(): array
+    {
+        return Notifikasi::milik($this->idPengguna);
+    }
+
+    public function bacaNotifikasi(Notifikasi $n): void
+    {
+        if ($n->idPenerima() !== $this->idPengguna) {
+            throw new GalatHttp(404, 'Notifikasi tidak ditemukan.');
+        }
+        $n->tandaiDibaca();
+    }
+
+    public function tandaiSemuaDibaca(): void
+    {
+        Notifikasi::tandaiSemua($this->idPengguna);
+    }
+
     public function lihatProfil(): Pengguna
     {
         return $this;

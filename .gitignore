@@ -1,4 +1,5 @@
 config/lokal.php
+config/smtp.php
 storage/*
 !storage/.gitkeep
 .DS_Store

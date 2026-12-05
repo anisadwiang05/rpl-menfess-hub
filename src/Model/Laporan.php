@@ -28,6 +28,7 @@ final class Laporan
     }
 
     public function idLaporan(): int { return (int) $this->b['idLaporan']; }
+    public function idPelapor(): int { return (int) $this->b['idPelapor']; }
     public function idPostingan(): int { return (int) $this->b['idPostingan']; }
     public function alasan(): AlasanLaporan { return AlasanLaporan::from($this->b['alasan']); }
     public function keterangan(): ?string { return $this->b['keterangan']; }

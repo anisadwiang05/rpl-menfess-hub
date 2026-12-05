@@ -47,6 +47,13 @@ final class Sanksi
                     suspendSampai = GREATEST(COALESCE(suspendSampai, ?), ?)
                 WHERE idPengguna = ? AND statusAkun <> 'Nonaktif'", [$akhir, $akhir, $akun->idPengguna()]);
         }
+        $apa = match ($jenis) {
+            JenisSanksi::Peringatan => "Anda menerima peringatan (poin pelanggaran $poin).",
+            JenisSanksi::PeringatanAkhir => "Anda menerima peringatan akhir (poin pelanggaran $poin).",
+            JenisSanksi::Suspend => 'Akun Anda disuspend sampai ' . tanggalJam($akhir) . '.',
+            JenisSanksi::NonaktifPermanen => 'Akun Anda dinonaktifkan permanen.',
+        };
+        Notifikasi::kirim($akun->idPengguna(), JenisNotifikasi::Sanksi, "$apa Alasan: $alasan");
         return new self($akun, $jenis, $hari, $alasan, $akhir);
     }
 
@@ -77,9 +84,14 @@ final class Sanksi
         return match ($this->jenis) {
             JenisSanksi::Peringatan => 'Peringatan dicatat.',
             JenisSanksi::PeringatanAkhir => 'Peringatan akhir dicatat.',
-            JenisSanksi::Suspend => "Akun disuspend {$this->jumlahHari} hari. Email pemberitahuan dikirim.",
-            JenisSanksi::NonaktifPermanen => 'Akun dinonaktifkan permanen. Email pemberitahuan dikirim.',
+            JenisSanksi::Suspend => "Akun disuspend {$this->jumlahHari} hari. " . self::keteranganEmail(),
+            JenisSanksi::NonaktifPermanen => 'Akun dinonaktifkan permanen. ' . self::keteranganEmail(),
         };
+    }
+
+    private static function keteranganEmail(): string
+    {
+        return Surel::adaGagal() ? 'Email pemberitahuan gagal dikirim, periksa pengaturan SMTP.' : 'Email pemberitahuan dikirim.';
     }
 
     /** Alasan sanksi aktif terbaru, untuk pesan pada halaman Masuk. */

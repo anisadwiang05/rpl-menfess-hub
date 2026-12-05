@@ -132,9 +132,16 @@ class Anggota extends Pengguna
             throw new GalatHttp(404);
         }
         Komentar::validasi($isi);
-        Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat) VALUES (?, ?, ?, ?, ?)',
-            [$postingan->idPostingan(), $this->idPengguna(), $isi, $anonim, sekarang()]);
-        return Komentar::cari(Database::idTerakhir());
+        return Database::transaksi(function () use ($postingan, $isi, $anonim): Komentar {
+            Database::jalankan('INSERT INTO komentar (idPostingan, idPenulis, isi, anonim, waktuDibuat) VALUES (?, ?, ?, ?, ?)',
+                [$postingan->idPostingan(), $this->idPengguna(), $isi, $anonim, sekarang()]);
+            $komentar = Komentar::cari(Database::idTerakhir());
+            if (!$postingan->milik($this)) {
+                Notifikasi::kirim($postingan->idPembuat(), JenisNotifikasi::KomentarBaru, null,
+                    $postingan->idPostingan(), $komentar->idKomentar());
+            }
+            return $komentar;
+        });
     }
 
     /** FR-22, BR-08 */

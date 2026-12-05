@@ -150,6 +150,16 @@ dialog::backdrop{background:#0f141970}
 .aturan{font-size:13px;color:var(--abu);margin-bottom:16px}.aturan summary{cursor:pointer;font-weight:600}.aturan p{margin-top:8px}
 .bulat-sukses{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#dcf5ea;color:#05714c;margin-bottom:16px}
 
+/* Notifikasi */
+.kepala form{margin:0}
+.angka-notif{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--oranye);color:#fff;font-size:11px;font-weight:700;margin-left:-6px}
+.notif-form{margin:0}
+.notif{display:flex;gap:14px;align-items:center;width:100%;padding:16px 20px;border:0;border-bottom:1px solid var(--garis);background:none;text-align:left;cursor:pointer}
+.notif:hover{background:#fbfcfc}.notif.baru{background:#fff7f2}.notif.baru:hover{background:#fff1e8}
+.notif-pesan{overflow-wrap:anywhere}.notif.baru .notif-pesan{font-weight:600}
+.avatar.sistem{background:#f7f9f9;color:var(--abu)}
+.titik-baru{width:9px;height:9px;border-radius:50%;background:var(--oranye);flex:none}
+
 /* Layar kecil: sidebar menjadi bilah bawah (NFR-12) */
 @media (max-width:1100px){.rangka{grid-template-columns:230px minmax(0,1fr)}.sisi{padding-left:14px}.kanan{display:none}}
 @media (max-width:760px){
@@ -157,7 +167,8 @@ dialog::backdrop{background:#0f141970}
   .sisi{position:fixed;top:auto;bottom:0;left:0;right:0;height:62px;flex-direction:row;align-items:center;justify-content:space-around;padding:0 6px;background:#fff;border-top:1px solid var(--garis);z-index:15;gap:0}
   .sisi .merek,.sisi .saya{display:none}
   .sisi nav{flex-direction:row;flex:1;justify-content:space-around;margin:0}
-  .sisi nav a{flex-direction:column;gap:2px;font-size:10px;padding:6px 4px;text-align:center}
+  .sisi nav a{position:relative;flex-direction:column;gap:2px;font-size:10px;padding:6px 4px;text-align:center}
+  .sisi nav .angka-notif{position:absolute;top:0;left:calc(50% + 4px);margin:0;min-width:16px;height:16px;font-size:9px}
   .sisi .buat{position:fixed;right:16px;bottom:78px;width:56px;height:56px;padding:0;background:var(--oranye);box-shadow:0 6px 18px #0f141940}
   .sisi .buat span{display:none}
   .kolom{border:0;min-height:100vh;padding-bottom:150px}

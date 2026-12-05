@@ -51,7 +51,10 @@ final class AdminController
             self::pendaftaran($id, ['galat' => $ex->galat]);
             return;
         }
-        Sesi::kilas('sukses', ($setuju ? 'Akun disetujui.' : 'Pendaftaran ditolak.') . ' Email dikirim dan foto KTM dihapus.');
+        $hasil = $setuju ? 'Akun disetujui' : 'Pendaftaran ditolak';
+        Sesi::kilas(Surel::adaGagal() ? 'galat' : 'sukses', Surel::adaGagal()
+            ? "$hasil dan foto KTM dihapus, tetapi email gagal dikirim. Periksa pengaturan SMTP."
+            : "$hasil. Email dikirim dan foto KTM dihapus.");
         alihkan('/admin/verifikasi');
     }
 

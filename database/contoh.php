@@ -61,4 +61,8 @@ foreach ([[$ac, 'rina', 'Hoaks', 'Informasi tidak benar, AC sudah diperbaiki.'],
     Database::jalankan('INSERT INTO laporan (idPostingan, idPelapor, alasan, keterangan, waktuDilapor) VALUES (?, ?, ?, ?, ?)',
         [$p, $id[$oleh], $alasan, $ket, sekarang()]);
 }
+foreach (Database::semua('SELECT k.idKomentar, k.idPostingan, p.idPembuat FROM komentar k JOIN postingan p ON p.idPostingan = k.idPostingan
+    WHERE k.idPenulis <> p.idPembuat ORDER BY k.waktuDibuat') as $k) {
+    Notifikasi::kirim((int) $k['idPembuat'], JenisNotifikasi::KomentarBaru, null, (int) $k['idPostingan'], (int) $k['idKomentar']);
+}
 echo "Data contoh ditambahkan. Akun contoh ada di database/akun-contoh.php\n";

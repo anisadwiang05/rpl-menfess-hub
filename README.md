@@ -46,20 +46,36 @@ Kata sandi semua akun contoh tercantum di `database/akun-contoh.php`.
 
 Akun Admin tambahan dibuat pengelola sistem (BR-12): `php bin/buat-admin.php <NIM> "<Nama>" <email>`.
 
-## Email simulasi
+## Email
 
-Pada lingkungan lokal tidak ada email yang dikirim ke internet. Setiap email (hasil verifikasi, kata sandi sementara, pemberitahuan sanksi) ditulis sebagai berkas di `storage/surel/` dan dapat dibaca dengan:
+Selama SMTP belum diisi, tidak ada email yang dikirim ke internet. Setiap email (hasil verifikasi, kata sandi sementara, pemberitahuan sanksi) ditulis sebagai berkas di `storage/surel/` dan dapat dibaca dengan:
 
 ```bash
 php bin/surel.php
 ```
+
+### Mengaktifkan SMTP
+
+1. Buka `config/smtp.php` (dibuat oleh `bin/siapkan.php`; contohnya `config/smtp.contoh.php`). Berkas ini berada di luar folder publik dan tidak masuk Git.
+2. Isi `host`, `port`, `enkripsi`, `pengguna`, `sandi`, dan bila perlu `dari_email`.
+3. Uji dengan `php bin/tes-email.php alamat-anda@domain.com`.
+
+Untuk Gmail: aktifkan Verifikasi 2 Langkah, buat *App Password*, lalu isi `host` `smtp.gmail.com`, `port` `587`, `enkripsi` `tls`, `pengguna` alamat Gmail, dan `sandi` berupa *App Password*.
+
+Alamat berdomain `.test`, `.example`, `.invalid`, dan `.localhost` (termasuk semua akun contoh) selalu disimulasikan. Untuk menerima email sungguhan, daftarkan akun baru dengan alamat email asli. Bila SMTP sudah diisi tetapi pengiriman gagal, email tidak ditulis ke berkas; Admin atau pengguna diberi tahu dan penyebabnya dicatat di log server.
+
+## Notifikasi
+
+Menu Notifikasi memberi tahu pengguna tentang komentar orang lain pada postingannya, hasil verifikasi akun, sanksi, takedown postingannya, dan keputusan atas laporannya. Notifikasi komentar anonim menampilkan "Anonim" (juga bagi Admin), dan notifikasi untuk pelapor tidak memuat identitas pembuat postingan. Halaman menampilkan 50 notifikasi terbaru.
+
+Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahkan tabel baru tanpa menghapus data.
 
 ## Struktur
 
 | Folder | Isi |
 |---|---|
 | `public/` | Satu-satunya folder yang dilayani web: *front controller*, CSS, JavaScript |
-| `src/Model/` | Kelas sesuai Class Diagram (Pengguna, Anggota, Admin, Postingan, Komentar, Laporan, Sanksi, LogAkses, dan enumerasi) |
+| `src/Model/` | Kelas sesuai Class Diagram (Pengguna, Anggota, Admin, Postingan, Komentar, Laporan, Sanksi, LogAkses, Notifikasi, dan enumerasi) |
 | `src/Controller/`, `src/views/` | Pengendali halaman dan tampilan |
 | `src/Core/` | Keamanan, sesi, CSRF, unggahan, database, email simulasi |
 | `database/` | Skema dan data contoh |
@@ -79,6 +95,8 @@ php bin/surel.php
 
 ## Perbedaan dan tambahan terhadap dokumen
 
+Fitur Notifikasi ditambahkan atas permintaan pemilik proyek; SRS, diagram, dan Figma perlu memuatnya (kelas `Notifikasi`, enumerasi `JenisNotifikasi`).
+
 Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 
 - Tabel `pengguna` memiliki kolom `sandiSementaraHash` dan `sandiSementaraBerlakuSampai` (NFR-20) yang belum ada di Class Diagram.
@@ -90,7 +108,7 @@ Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 
 ## Belum tersedia di lingkungan lokal
 
-- HTTPS (EI-05) dan pengiriman email sungguhan.
+- HTTPS (EI-05). Pengiriman email sungguhan memerlukan pengaturan SMTP di atas.
 - Penjadwalan cadangan harian (NFR-03). Skripnya tersedia: `sh bin/cadangkan.sh`.
 - Huruf Inter tidak disertakan; dipakai huruf sistem bila Inter tidak terpasang.
 
