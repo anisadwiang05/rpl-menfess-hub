@@ -143,7 +143,10 @@ dialog::backdrop{background:#0f141970}
 .titik{font-weight:800;letter-spacing:1px;padding:0 8px;border-radius:99px}.titik:hover{background:var(--garis)}
 .menu-isi{position:absolute;right:0;top:100%;background:#fff;border:1px solid var(--garis);border-radius:14px;box-shadow:0 8px 30px #0f141924;min-width:200px;padding:8px;z-index:20;display:flex;flex-direction:column}
 .menu-isi form{margin:0;display:flex;flex-direction:column}.menu-isi a,.menu-isi button{white-space:nowrap}
-.tanda-hapus{color:var(--abu);font-style:italic}
+.tanda-takedown{color:var(--abu);font-style:italic}
+.catatan-takedown{display:flex;gap:10px;margin:6px 0;padding:9px 12px;border-radius:10px;background:#fff1d6;color:#8a5800;font-size:13px;overflow-wrap:anywhere}
+.catatan-takedown div{min-width:0}.catatan-takedown p{margin:2px 0 0}.catatan-takedown .ikon{width:16px;height:16px;flex:none;margin-top:2px}
+dialog .bidang small{display:block;color:var(--abu);font-weight:400}
 .menu-isi.atas{top:auto;bottom:calc(100% + 6px);left:0}
 .menu-isi a,.menu-isi button{display:flex;gap:12px;align-items:center;padding:11px 12px;border:0;background:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;text-align:left}
 .menu-isi a:hover,.menu-isi button:hover{background:var(--garis)}.menu-isi .bahaya{color:var(--merah-teks)}

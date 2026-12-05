@@ -51,7 +51,7 @@ final class PostinganController
     private static function ambil(int $id, Anggota $aku): Postingan
     {
         $p = Postingan::cari($id);
-        if (!$p || ($p->ditakedown() && !$aku->adalahAdmin())) {
+        if (!$p || !$p->terlihatOleh($aku)) {
             throw new GalatHttp(404, 'tidak-tersedia');
         }
         return $p;

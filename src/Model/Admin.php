@@ -60,14 +60,14 @@ final class Admin extends Anggota
     }
 
     /** FR-28: keputusan berlaku untuk semua laporan yang belum ditinjau pada postingan yang sama. */
-    public function putuskanLaporan(Laporan $laporan, KeputusanLaporan $keputusan): void
+    public function putuskanLaporan(Laporan $laporan, KeputusanLaporan $keputusan, string $alasan = ''): void
     {
         $postingan = Postingan::cari($laporan->idPostingan());
         if (!$postingan) {
             throw new GalatHttp(404);
         }
         if ($keputusan === KeputusanLaporan::Takedown) {
-            $this->takedownPostingan($postingan, $laporan);
+            $this->takedownPostingan($postingan, $alasan, $laporan);
             return;
         }
         Database::transaksi(function () use ($postingan): void {
@@ -77,38 +77,78 @@ final class Admin extends Anggota
         });
     }
 
-    /** FR-29, dengan atau tanpa laporan */
-    public function takedownPostingan(Postingan $postingan, ?Laporan $laporan = null): void
+    private static function validasiAlasanTakedown(string $alasan): void
     {
-        Database::transaksi(function () use ($postingan, $laporan): void {
-            if (!$postingan->takedown()) {
+        $n = mb_strlen($alasan);
+        if ($n < 5 || $n > 255) {
+            throw new GalatValidasi(['alasan' => 'Alasan takedown wajib diisi (5 sampai 255 karakter).']);
+        }
+    }
+
+    /** FR-29, dengan atau tanpa laporan */
+    public function takedownPostingan(Postingan $postingan, string $alasan, ?Laporan $laporan = null): void
+    {
+        self::validasiAlasanTakedown($alasan);
+        Database::transaksi(function () use ($postingan, $alasan, $laporan): void {
+            if (!$postingan->takedown($alasan)) {
                 throw new GalatHttp(409, 'Postingan ini sudah di-takedown.');
             }
             LogAkses::catat($this, JenisAksi::Takedown, 'Postingan', $postingan->idPostingan(),
-                $laporan ? 'Dari laporan #' . $laporan->idLaporan() : 'Tanpa laporan');
-            Notifikasi::buat(JenisNotifikasi::Takedown, $postingan->idPembuat(),
-                "Postingan Anda diturunkan oleh Admin: \u{201C}" . Notifikasi::cuplikan($postingan->teks()) . "\u{201D}",
-                $postingan->idPostingan());
+                ($laporan ? 'Dari laporan #' . $laporan->idLaporan() : 'Tanpa laporan') . ". Alasan: $alasan");
+            $this->beriTahuPembuat($postingan, null, 'Postingan Anda di-takedown oleh Admin', "Alasan: $alasan");
             $this->selesaikanLaporan($postingan, KeputusanLaporan::Takedown);
         });
     }
 
-    /** Komentar atau balasan diganti tanda "dihapus oleh admin"; balasan lain tidak ikut terhapus. */
-    public function takedownKomentar(Komentar $komentar): void
+    public function batalTakedownPostingan(Postingan $postingan): void
+    {
+        Database::transaksi(function () use ($postingan): void {
+            if (!$postingan->batalTakedown()) {
+                throw new GalatHttp(409, 'Postingan ini tidak sedang di-takedown.');
+            }
+            LogAkses::catat($this, JenisAksi::BatalTakedown, 'Postingan', $postingan->idPostingan());
+            $this->beriTahuPembuat($postingan, null, 'Takedown postingan Anda dibatalkan oleh Admin');
+        });
+    }
+
+    /** Komentar atau balasan disembunyikan dari pengguna lain; barisnya dan balasan di bawahnya tetap ada. */
+    public function takedownKomentar(Komentar $komentar, string $alasan): void
+    {
+        self::validasiAlasanTakedown($alasan);
+        Database::transaksi(function () use ($komentar, $alasan): void {
+            if (!$komentar->takedown($alasan)) {
+                throw new GalatHttp(409, 'Komentar ini sudah di-takedown.');
+            }
+            // Salinan teks disimpan di log agar bukti tetap ada bila grup atau postingannya kelak dihapus pemiliknya.
+            LogAkses::catat($this, JenisAksi::Takedown, 'Komentar', $komentar->idKomentar(), "Alasan: $alasan", $komentar->isi());
+            $this->beriTahuPembuat(Postingan::cari($komentar->idPostingan()), $komentar,
+                'Komentar Anda di-takedown oleh Admin pada postingan', "Alasan: $alasan");
+        });
+    }
+
+    public function batalTakedownKomentar(Komentar $komentar): void
     {
         Database::transaksi(function () use ($komentar): void {
-            if (!$komentar->takedown()) {
-                throw new GalatHttp(409, 'Komentar ini sudah dihapus.');
+            if (!$komentar->batalTakedown()) {
+                throw new GalatHttp(409, 'Komentar ini tidak sedang di-takedown.');
             }
-            // Teks asli ikut disimpan di log agar bukti tetap ada bila grup atau postingannya kelak dihapus pemiliknya.
-            LogAkses::catat($this, JenisAksi::HapusKomentar, 'Komentar', $komentar->idKomentar(), $komentar->isi());
-            if (!$komentar->milik($this)) {
-                $postingan = Postingan::cari($komentar->idPostingan());
-                Notifikasi::buat(JenisNotifikasi::Takedown, $komentar->idPembuat(),
-                    "Komentar Anda dihapus oleh Admin pada postingan: \u{201C}" . Notifikasi::cuplikan($postingan->teks()) . "\u{201D}",
-                    $postingan->idPostingan(), $komentar->idKomentar());
-            }
+            LogAkses::catat($this, JenisAksi::BatalTakedown, 'Komentar', $komentar->idKomentar());
+            $this->beriTahuPembuat(Postingan::cari($komentar->idPostingan()), $komentar,
+                'Takedown komentar Anda dibatalkan oleh Admin pada postingan');
         });
+    }
+
+    private function beriTahuPembuat(Postingan $postingan, ?Komentar $komentar, string $kalimat, string $tambahan = ''): void
+    {
+        $penerima = $komentar ? $komentar->idPembuat() : $postingan->idPembuat();
+        if ($penerima === $this->idPengguna()) {
+            return;
+        }
+        // Cuplikan postingan tidak disertakan bila penerima tidak boleh membuka postingannya.
+        $boleh = !$komentar || $postingan->terlihatOleh(Pengguna::cari($penerima));
+        Notifikasi::buat(JenisNotifikasi::Takedown, $penerima,
+            $kalimat . ($boleh ? ": \u{201C}" . Notifikasi::cuplikan($postingan->teks()) . "\u{201D}" : '') . ($tambahan === '' ? '' : ". $tambahan"),
+            $postingan->idPostingan(), $komentar?->idKomentar());
     }
 
     private function selesaikanLaporan(Postingan $postingan, KeputusanLaporan $keputusan): int
@@ -118,7 +158,7 @@ final class Admin extends Anggota
             $l->putuskan($this, $keputusan);
             // Isi notifikasi pelapor tidak memuat apa pun tentang pembuat postingan.
             Notifikasi::buat(JenisNotifikasi::KeputusanLaporan, $l->idPelapor(), $keputusan === KeputusanLaporan::Takedown
-                ? 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan diturunkan.'
+                ? 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan di-takedown.'
                 : 'Laporan Anda sudah ditinjau: postingan yang Anda laporkan tetap tayang.', $postingan->idPostingan());
             LogAkses::catat($this, JenisAksi::KeputusanLaporan, 'Laporan', $l->idLaporan(),
                 "{$keputusan->value} (postingan #{$postingan->idPostingan()})");

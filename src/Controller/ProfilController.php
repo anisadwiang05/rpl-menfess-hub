@@ -13,7 +13,7 @@ final class ProfilController
         }
         $sendiri = $orang->idPengguna() === $aku->idPengguna();
         // FR-36: postingan anonim hanya tampil bagi pemiliknya, juga disembunyikan dari Admin di sini.
-        $syarat = 'p.idPembuat = ? AND p.ditakedown = 0' . ($sendiri ? '' : ' AND p.anonim = 0');
+        $syarat = 'p.idPembuat = ?' . ($sendiri ? '' : ' AND p.anonim = 0' . ($aku->adalahAdmin() ? '' : ' AND p.ditakedown = 0'));
         Tampilan::tampil('profil/profil', $extra + [
             'judul' => $orang->namaLengkap(), 'menu' => 'profil', 'orang' => $orang->lihatProfil(), 'sendiri' => $sendiri,
             'daftar' => Postingan::daftar($syarat, [$orang->idPengguna()]), 'aku' => $aku,

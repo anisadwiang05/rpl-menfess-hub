@@ -70,9 +70,19 @@ Setiap komentar, termasuk balasan, dapat dibalas. Tampilannya tetap dua tingkat:
 
 Pada basis data, `komentar.idInduk` menunjuk komentar utama dan `komentar.idDibalas` menunjuk balasan yang dituju (kosong bila yang dibalas komentar utama). `idDibalas` tidak memakai *foreign key* karena MySQL menolak dua relasi berantai ke tabel yang sama, sehingga aplikasi yang mengosongkannya.
 
-## Penghapusan komentar oleh Admin
+## Takedown oleh Admin
 
-Admin melihat menu titik tiga pada setiap komentar dan balasan milik orang lain, berisi "Lihat Pembuat" (komentar anonim, aksesnya dicatat) atau "Lihat @Nama" (ke profil), dan "Hapus Komentar". Komentar yang dihapus tidak hilang, melainkan menjadi tanda "Komentar ini telah dihapus oleh admin." tanpa nama; balasan lain tetap tampil. Teks aslinya disimpan (juga di log akses) dan hanya terlihat oleh Admin pada halaman penindakan komentar anonim. Komentar itu tidak dapat dibalas, diedit, atau dihapus penulisnya, tidak dihitung dalam jumlah komentar, dan penulisnya mendapat notifikasi. Bila pemilik komentar utama menghapus komentarnya, atau pemilik postingan menghapus postingan, seluruh grup tetap ikut terhapus; teks yang pernah dihapus Admin masih ada di log.
+Takedown menyembunyikan, tidak menghapus. Berlaku untuk postingan, komentar, dan balasan, dan Admin wajib menulis alasan (5 sampai 255 karakter). Untuk postingan dipakai tombol Takedown di detail postingan atau detail laporan; untuk komentar dan balasan dipakai menu titik tiga yang hanya terlihat Admin, berisi "Lihat Pembuat" (komentar anonim, aksesnya dicatat) atau "Lihat @Nama" (ke profil), dan "Takedown Komentar". Admin dapat membatalkan takedown dari tempat yang sama.
+
+| Pengguna | Postingan yang di-takedown | Komentar yang di-takedown |
+|---|---|---|
+| Pembuatnya | Tetap tampil penuh dengan catatan dan alasan | Tetap tampil penuh dengan catatan dan alasan |
+| Admin | Tampil penuh dengan catatan dan alasan | Tampil penuh dengan catatan dan alasan |
+| Pengguna lain | Tidak tampil | Tanda "Komentar ini telah di-takedown oleh admin." tanpa nama, isi, dan alasan; balasan lain tetap tampil |
+
+Selama di-takedown, isinya dibekukan: tidak dapat diedit atau dihapus pembuatnya. Postingan itu tidak menerima komentar, reaksi, atau laporan baru, dan komentarnya tidak dapat dibalas atau dihitung. Pembuat diberi notifikasi saat di-takedown (beserta alasan) dan saat dibatalkan. Semua tindakan dicatat pada log. Membatalkan takedown tidak membuka kembali laporan yang sudah diputuskan.
+
+Penghapusan oleh pemilik tetap permanen. Bila pemilik postingan menghapus postingannya, atau pemilik komentar utama menghapus komentarnya, komentar milik orang lain yang sedang di-takedown di bawahnya ikut terhapus. Salinan teksnya tetap tersimpan di `log_akses.bukti`.
 
 ## Jumlah dilihat dan reaksi
 
@@ -80,7 +90,7 @@ Ikon mata pada tiap postingan menunjukkan berapa pengguna yang sudah membuka hal
 
 ## Notifikasi
 
-Menu Notifikasi memberi tahu pengguna tentang komentar orang lain pada postingannya, hasil verifikasi akun, sanksi, takedown postingannya, dan keputusan atas laporannya. Notifikasi komentar anonim menampilkan "Anonim" (juga bagi Admin), dan notifikasi untuk pelapor tidak memuat identitas pembuat postingan. Halaman menampilkan 50 notifikasi terbaru.
+Menu Notifikasi memberi tahu pengguna tentang komentar orang lain pada postingannya, hasil verifikasi akun, sanksi, takedown (atau pembatalannya) atas postingan dan komentarnya, dan keputusan atas laporannya. Notifikasi komentar anonim menampilkan "Anonim" (juga bagi Admin), dan notifikasi untuk pelapor tidak memuat identitas pembuat postingan. Halaman menampilkan 50 notifikasi terbaru.
 
 Setelah memperbarui kode, jalankan `php bin/siapkan.php` sekali untuk menambahkan tabel dan kolom baru tanpa menghapus data.
 
@@ -120,7 +130,7 @@ Menunggu keputusan pemilik proyek sebelum dokumen diselaraskan.
 - NIM divalidasi berupa 6 sampai 20 digit.
 - Formulir Ajukan Ulang menyediakan kata sandi baru secara opsional.
 - Admin tidak memakai tombol Laporkan, mengikuti FR-24.
-- Hapus postingan bersifat permanen beserta komentar dan laporannya, mengikuti relasi komposisi di Class Diagram.
+- Hapus postingan oleh pemiliknya bersifat permanen beserta komentar dan laporannya, mengikuti relasi komposisi di Class Diagram. Postingan yang sedang di-takedown tidak dapat dihapus pemiliknya.
 
 ## Belum tersedia di lingkungan lokal
 

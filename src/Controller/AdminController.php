@@ -80,29 +80,77 @@ final class AdminController
         if ($laporan->status() !== StatusLaporan::BelumDitinjau) {
             throw new GalatHttp(409, 'Laporan ini sudah diputuskan.');
         }
-        $admin->putuskanLaporan($laporan, $keputusan);
+        try {
+            $admin->putuskanLaporan($laporan, $keputusan, masukan('alasan'));
+        } catch (GalatValidasi $ex) {
+            Sesi::kilas('galat', $ex->getMessage());
+            alihkan('/admin/laporan/' . $laporan->idPostingan());
+        }
         Sesi::kilas('sukses', $keputusan === KeputusanLaporan::Takedown
-            ? 'Postingan diturunkan. Lanjutkan penindakan terhadap pembuat bila perlu.'
+            ? 'Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.'
             : 'Laporan ditolak. Postingan tetap tayang dan keputusan dicatat.');
         alihkan('/admin/laporan/' . $laporan->idPostingan());
+    }
+
+    /** Menjalankan takedown dengan alasan dari formulir, lalu kembali ke halaman asal. */
+    private static function denganAlasan(callable $aksi, string $berhasil, string $kembali): never
+    {
+        try {
+            $aksi(masukan('alasan'));
+            Sesi::kilas('sukses', $berhasil);
+        } catch (GalatValidasi $ex) {
+            Sesi::kilas('galat', $ex->getMessage());
+        }
+        alihkan($kembali);
+    }
+
+    private static function postingan(int $id): Postingan
+    {
+        return Postingan::cari($id) ?? throw new GalatHttp(404, 'tidak-tersedia');
+    }
+
+    private static function komentar(int $id): Komentar
+    {
+        return Komentar::cari($id) ?? throw new GalatHttp(404, 'Komentar tidak ditemukan.');
+    }
+
+    private static function letak(Komentar $k): string
+    {
+        return "/postingan/{$k->idPostingan()}?lihat={$k->idKomentar()}#k{$k->idKomentar()}";
     }
 
     /** UC-19 tanpa laporan */
     public static function takedown(int $id): void
     {
         $admin = Auth::admin();
-        $admin->takedownPostingan(Postingan::cari($id) ?? throw new GalatHttp(404, 'tidak-tersedia'));
-        Sesi::kilas('sukses', 'Postingan diturunkan. Lanjutkan penindakan terhadap pembuat bila perlu.');
+        $p = self::postingan($id);
+        self::denganAlasan(static fn (string $alasan) => $admin->takedownPostingan($p, $alasan),
+            'Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.', "/postingan/$id");
+    }
+
+    public static function batalTakedown(int $id): void
+    {
+        $admin = Auth::admin();
+        $admin->batalTakedownPostingan(self::postingan($id));
+        Sesi::kilas('sukses', 'Takedown dibatalkan. Postingan tampil kembali.');
         alihkan("/postingan/$id");
     }
 
     public static function takedownKomentar(int $id): void
     {
         $admin = Auth::admin();
-        $k = Komentar::cari($id) ?? throw new GalatHttp(404, 'Komentar tidak ditemukan.');
-        $admin->takedownKomentar($k);
-        Sesi::kilas('sukses', 'Komentar dihapus. Lanjutkan penindakan terhadap pembuat bila perlu.');
-        alihkan("/postingan/{$k->idPostingan()}?lihat=$id#k$id");
+        $k = self::komentar($id);
+        self::denganAlasan(static fn (string $alasan) => $admin->takedownKomentar($k, $alasan),
+            'Komentar di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.', self::letak($k));
+    }
+
+    public static function batalTakedownKomentar(int $id): void
+    {
+        $admin = Auth::admin();
+        $k = self::komentar($id);
+        $admin->batalTakedownKomentar($k);
+        Sesi::kilas('sukses', 'Takedown dibatalkan. Komentar tampil kembali.');
+        alihkan(self::letak($k));
     }
 
     private static function objekAnonim(string $jenis, int $id): Postingan|Komentar|null

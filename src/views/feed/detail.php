@@ -1,16 +1,17 @@
 <?php $id = $p->idPostingan(); $milik = $p->milik($aku); $admin = $aku->adalahAdmin(); ?>
 <div class="kepala lengket"><a href="/" aria-label="Kembali" data-kembali><?= Tampilan::ikon('kembali') ?></a><h1>Postingan</h1></div>
-<?php if ($p->ditakedown()): ?><div class="bantalan"><?= Tampilan::render('bagian/pesan', ['pesan' => ['awas', 'Postingan sudah di-takedown', 'Hanya Admin yang dapat membukanya.']]) ?></div><?php endif ?>
 <?= Tampilan::render('bagian/postingan', ['p' => $p, 'aku' => $aku, 'detail' => true]) ?>
 
-<?php if ($admin && (!$p->ditakedown() || $p->anonim())): ?>
+<?php if ($admin): ?>
 <section class="tindakan">
   <h2>Tindakan Admin <span class="lencana tunggu">Admin</span></h2>
   <div class="aksi">
     <?php if ($p->anonim()): ?>
       <form method="post" action="/admin/identitas"><?= Csrf::bidang() ?><input type="hidden" name="objekJenis" value="Postingan"><input type="hidden" name="objekId" value="<?= $id ?>"><button class="tombol garis"><?= Tampilan::ikon('mata') ?>Lihat Pembuat</button></form>
     <?php endif ?>
-    <?php if (!$p->ditakedown()): ?><button type="button" class="tombol bahaya" data-buka="dlg-takedown">Takedown</button><?php endif ?>
+    <?php if ($p->ditakedown()): ?>
+      <button type="button" class="tombol garis" data-buka="dlg-pulih">Batalkan Takedown</button>
+    <?php else: ?><button type="button" class="tombol bahaya" data-buka="dlg-takedown">Takedown</button><?php endif ?>
   </div>
 </section>
 <?php endif ?>
@@ -70,4 +71,8 @@
 </dialog>
 <?php endif ?>
 
-<?php if ($admin && !$p->ditakedown()) echo Tampilan::render('bagian/konfirmasi', ['id' => 'dlg-takedown', 'judulDialog' => 'Takedown postingan?', 'teks' => 'Postingan akan hilang dari feed dan tidak dapat dibuka pengguna lain. Keputusan dicatat pada log.', 'aksi' => "/admin/postingan/$id/takedown", 'label' => 'Takedown', 'gaya' => 'bahaya']); ?>
+<?php if ($admin) echo Tampilan::render('bagian/konfirmasi', $p->ditakedown()
+    ? ['id' => 'dlg-pulih', 'judulDialog' => 'Batalkan takedown?', 'teks' => 'Postingan akan tampil kembali untuk semua pengguna. Tindakan ini dicatat pada log.',
+        'aksi' => "/admin/postingan/$id/pulihkan", 'label' => 'Batalkan Takedown', 'gaya' => 'utama']
+    : ['id' => 'dlg-takedown', 'judulDialog' => 'Takedown postingan?', 'teks' => 'Postingan disembunyikan dari pengguna lain tanpa dihapus. Pembuatnya tetap dapat melihatnya. Keputusan dicatat pada log.',
+        'aksi' => "/admin/postingan/$id/takedown", 'label' => 'Takedown', 'gaya' => 'bahaya', 'mintaAlasan' => true]); ?>

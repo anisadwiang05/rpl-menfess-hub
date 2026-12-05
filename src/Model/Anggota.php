@@ -87,8 +87,13 @@ class Anggota extends Pengguna
     /** FR-09, FR-11. Memuat bertahap memakai id postingan terakhir sebagai penanda (NFR-01). */
     public function lihatFeed(?Kategori $kategori, ?int $sebelum = null, int $batas = 20): array
     {
-        $syarat = ['p.ditakedown = 0'];
+        // Postingan yang di-takedown tetap muncul bagi pembuatnya dan Admin, disertai catatan.
+        $syarat = ['1 = 1'];
         $param = [];
+        if (!$this->adalahAdmin()) {
+            $syarat = ['(p.ditakedown = 0 OR p.idPembuat = ?)'];
+            $param[] = $this->idPengguna();
+        }
         if ($kategori) {
             $syarat[] = 'p.kategori = ?';
             $param[] = $kategori->value;
@@ -135,7 +140,7 @@ class Anggota extends Pengguna
             throw new GalatHttp(404, 'Komentar yang dibalas tidak ditemukan.');
         }
         if ($dibalas?->ditakedown()) {
-            throw new GalatHttp(403, 'Komentar yang sudah dihapus admin tidak dapat dibalas.');
+            throw new GalatHttp(403, 'Komentar yang di-takedown admin tidak dapat dibalas.');
         }
         Komentar::validasi($isi);
         return Database::transaksi(function () use ($postingan, $isi, $anonim, $dibalas): Komentar {
@@ -167,13 +172,13 @@ class Anggota extends Pengguna
     /** FR-22, BR-08 */
     public function editKomentar(Komentar $komentar, string $isi): void
     {
-        $this->wajibPemilik($komentar->milik($this) && !$komentar->ditakedown());
+        $this->wajibBolehUbahKomentar($komentar);
         $komentar->edit($isi);
     }
 
     public function hapusKomentar(Komentar $komentar): void
     {
-        $this->wajibPemilik($komentar->milik($this) && !$komentar->ditakedown());
+        $this->wajibBolehUbahKomentar($komentar);
         Database::transaksi(function () use ($komentar): void {
             // Balasan lain tetap ada, hanya penanda @nama ke komentar ini yang hilang.
             Database::jalankan('UPDATE komentar SET idDibalas = NULL WHERE idDibalas = ?', [$komentar->idKomentar()]);
@@ -181,12 +186,19 @@ class Anggota extends Pengguna
         });
     }
 
+    /** Selama komentar atau postingannya di-takedown, isinya dibekukan. */
+    private function wajibBolehUbahKomentar(Komentar $komentar): void
+    {
+        $this->wajibPemilik($komentar->milik($this) && !$komentar->ditakedown()
+            && !Postingan::cari($komentar->idPostingan())->ditakedown());
+    }
+
     /** FR-23 */
     public function lihatKomentarSaya(): array
     {
-        return Database::semua('SELECT k.idKomentar, k.idPostingan, k.idInduk, IF(k.ditakedown, NULL, k.isi) AS isi, k.anonim,
-                k.waktuDibuat, k.diedit, k.ditakedown AS komentarDitakedown,
-                p.teks AS teksPostingan, p.kategori, p.ditakedown
+        return Database::semua('SELECT k.idKomentar, k.idPostingan, k.idInduk, k.isi, k.anonim,
+                k.waktuDibuat, k.diedit, k.ditakedown AS komentarDitakedown, k.alasanTakedown AS alasanKomentar,
+                p.teks AS teksPostingan, p.kategori, p.ditakedown, p.idPembuat AS idPembuatPostingan
             FROM komentar k JOIN postingan p ON p.idPostingan = k.idPostingan
             WHERE k.idPenulis = ? ORDER BY k.waktuDibuat DESC, k.idKomentar DESC', [$this->idPengguna()]);
     }

@@ -17,6 +17,7 @@ $pembuat = $p->pembuatPublik(); $detail = $detail ?? false; $milik = $p->milik($
         </div></details>
       <?php endif ?>
     </div>
+    <?php if ($p->ditakedown() && $p->terlihatOleh($aku)) echo Tampilan::render('bagian/catatan-takedown', ['catatan' => Postingan::CATATAN_TAKEDOWN, 'alasan' => $p->alasanTakedown()]); ?>
     <?php if ($detail): ?>
       <p class="teks"><?= e($p->teks()) ?></p>
     <?php else: ?>

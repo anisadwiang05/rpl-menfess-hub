@@ -13,7 +13,10 @@ final class Komentar
         LEFT JOIN komentar d ON d.idKomentar = k.idDibalas
         LEFT JOIN pengguna ud ON ud.idPengguna = d.idPenulis';
 
-    public const TANDA_DIHAPUS = 'Komentar ini telah dihapus oleh admin.';
+    /** Yang dilihat pengguna lain sebagai ganti komentar yang di-takedown. */
+    public const TANDA_TAKEDOWN = 'Komentar ini telah di-takedown oleh admin.';
+    /** Catatan bagi pembuatnya (dan Admin), yang tetap melihat isinya. */
+    public const CATATAN_TAKEDOWN = 'Komentar ini telah di-takedown admin dan tidak tampil untuk pengguna lain.';
 
     public static function cari(int $id): ?self
     {
@@ -74,16 +77,32 @@ final class Komentar
         Database::jalankan('UPDATE komentar SET isi = ?, diedit = 1 WHERE idKomentar = ?', [$isi, $this->idKomentar()]);
     }
 
-    /** Barisnya dipertahankan: balasan tetap tampil dan teks asli tersimpan untuk penindakan. */
-    public function takedown(): bool
+    /** Hanya menyembunyikan: isi tetap tersimpan dan bisa ditampilkan lagi. */
+    public function takedown(string $alasan): bool
     {
-        $ok = Database::jalankan('UPDATE komentar SET ditakedown = 1 WHERE idKomentar = ? AND ditakedown = 0',
-            [$this->idKomentar()])->rowCount() === 1;
+        $ok = Database::jalankan('UPDATE komentar SET ditakedown = 1, alasanTakedown = ? WHERE idKomentar = ? AND ditakedown = 0',
+            [$alasan, $this->idKomentar()])->rowCount() === 1;
         $this->b['ditakedown'] = 1;
         return $ok;
     }
 
+    public function batalTakedown(): bool
+    {
+        $ok = Database::jalankan('UPDATE komentar SET ditakedown = 0, alasanTakedown = NULL WHERE idKomentar = ? AND ditakedown = 1',
+            [$this->idKomentar()])->rowCount() === 1;
+        $this->b['ditakedown'] = 0;
+        return $ok;
+    }
+
     public function ditakedown(): bool { return (bool) $this->b['ditakedown']; }
+    /** Hanya untuk pembuat dan Admin. */
+    public function alasanTakedown(): ?string { return $this->b['alasanTakedown']; }
+
+    /** Isi komentar yang di-takedown hanya untuk pembuatnya dan Admin. */
+    public function terlihatOleh(Pengguna $p): bool
+    {
+        return !$this->ditakedown() || $this->milik($p) || $p->adalahAdmin();
+    }
 
     public function milik(Pengguna $p): bool
     {
@@ -116,6 +135,6 @@ final class Komentar
 
     public function pembuatPublik(): ?array
     {
-        return $this->anonim() || $this->ditakedown() ? null : ['id' => $this->idPembuat(), 'nama' => $this->b['_nama'], 'foto' => $this->b['_foto']];
+        return $this->anonim() ? null : ['id' => $this->idPembuat(), 'nama' => $this->b['_nama'], 'foto' => $this->b['_foto']];
     }
 }

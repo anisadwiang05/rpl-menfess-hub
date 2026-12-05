@@ -8,7 +8,7 @@ final class MediaController
     {
         $aku = Auth::wajib();
         $p = Postingan::cari($idPostingan);
-        if (!$p || ($p->ditakedown() && !$aku->adalahAdmin())) {
+        if (!$p || !$p->terlihatOleh($aku)) {
             throw new GalatHttp(404);
         }
         self::kirim('foto', $p->foto());

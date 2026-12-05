@@ -57,15 +57,20 @@ if ($cek('SELECT COUNT(*) ' . sprintf($dari, 'table_constraints') . "constraint_
     echo "Foreign key komentar.idDibalas dilepas.\n";
 }
 
-// Pembaruan database lama: penghapusan komentar oleh Admin.
-if (!$adaKolom('ditakedown')) {
-    $akar->exec('ALTER TABLE komentar ADD COLUMN ditakedown TINYINT(1) NOT NULL DEFAULT 0');
-    echo "Kolom komentar.ditakedown ditambahkan.\n";
+// Pembaruan database lama: takedown yang menyembunyikan (bukan menghapus) beserta alasannya.
+$kolom = static fn (string $tabel, string $k) => (string) $akar->query('SELECT column_type FROM information_schema.columns WHERE table_schema = '
+    . $akar->quote($nama) . " AND table_name = '$tabel' AND column_name = '$k'")->fetchColumn();
+foreach ([['postingan', 'ditakedown', 'TINYINT(1) NOT NULL DEFAULT 0'], ['komentar', 'ditakedown', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ['postingan', 'alasanTakedown', 'VARCHAR(255) NULL'], ['komentar', 'alasanTakedown', 'VARCHAR(255) NULL'],
+    ['log_akses', 'bukti', 'VARCHAR(1000) NULL']] as [$tabel, $k, $tipe]) {
+    if ($kolom($tabel, $k) === '') {
+        $akar->exec("ALTER TABLE $tabel ADD COLUMN $k $tipe");
+        echo "Kolom $tabel.$k ditambahkan.\n";
+    }
 }
-$aksiKolom = (string) $akar->query('SELECT column_type FROM information_schema.columns WHERE table_schema = ' . $akar->quote($nama) . " AND table_name = 'log_akses' AND column_name = 'jenisAksi'")->fetchColumn();
-if (!str_contains($aksiKolom, "'HapusKomentar'")) {
+if (!str_contains($kolom('log_akses', 'jenisAksi'), "'BatalTakedown'")) {
     $akar->exec('ALTER TABLE log_akses MODIFY jenisAksi ENUM(' . implode(',', array_map(static fn (JenisAksi $j) => $akar->quote($j->value), JenisAksi::cases())) . ') NOT NULL');
-    echo "Jenis log HapusKomentar ditambahkan.\n";
+    echo "Jenis log BatalTakedown ditambahkan.\n";
 }
 
 // Pembaruan database lama: pilihan reaksi tambahan. Nilai baru ditambahkan di belakang sehingga data lama tetap.

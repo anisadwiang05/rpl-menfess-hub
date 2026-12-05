@@ -8,5 +8,5 @@
 <?php foreach ($log as $l): ?>
   <div class="baris-log"><b><?= e(JenisAksi::from($l['jenisAksi'])->label()) ?></b>
     <small><?= e($l['namaAdmin']) ?> · <?= e(tanggalJam($l['waktu'])) ?> · <?= e($l['objekJenis']) ?> #<?= (int) $l['objekId'] ?></small>
-    <?php if ($l['keterangan'] && $l['jenisAksi'] !== JenisAksi::HapusKomentar->value): ?><small><?= e($l['keterangan']) ?></small><?php endif ?></div>
+    <?php if ($l['keterangan']): ?><small><?= e($l['keterangan']) ?></small><?php endif ?></div>
 <?php endforeach ?>

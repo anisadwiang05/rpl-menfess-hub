@@ -8,11 +8,11 @@ final class LogAkses
     {
     }
 
-    public static function catat(Admin $admin, JenisAksi $jenisAksi, string $objekJenis, int $objekId, ?string $keterangan = null): self
+    public static function catat(Admin $admin, JenisAksi $jenisAksi, string $objekJenis, int $objekId, ?string $keterangan = null, ?string $bukti = null): self
     {
-        Database::jalankan('INSERT INTO log_akses (idAdmin, jenisAksi, waktu, objekJenis, objekId, keterangan) VALUES (?, ?, ?, ?, ?, ?)',
+        Database::jalankan('INSERT INTO log_akses (idAdmin, jenisAksi, waktu, objekJenis, objekId, keterangan, bukti) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [$admin->idPengguna(), $jenisAksi->value, sekarang(), $objekJenis, $objekId,
-                $keterangan === null ? null : mb_substr($keterangan, 0, 500)]);
+                $keterangan === null ? null : mb_substr($keterangan, 0, 500), $bukti]);
         return new self(Database::idTerakhir());
     }
 

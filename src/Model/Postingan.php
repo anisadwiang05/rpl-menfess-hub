@@ -100,12 +100,28 @@ final class Postingan
         }
     }
 
-    public function takedown(): bool
+    public const CATATAN_TAKEDOWN = 'Postingan ini telah di-takedown admin dan tidak tampil untuk pengguna lain.';
+
+    public function takedown(string $alasan): bool
     {
-        $ok = Database::jalankan('UPDATE postingan SET ditakedown = 1 WHERE idPostingan = ? AND ditakedown = 0',
-            [$this->idPostingan()])->rowCount() === 1;
+        $ok = Database::jalankan('UPDATE postingan SET ditakedown = 1, alasanTakedown = ? WHERE idPostingan = ? AND ditakedown = 0',
+            [$alasan, $this->idPostingan()])->rowCount() === 1;
         $this->b['ditakedown'] = 1;
         return $ok;
+    }
+
+    public function batalTakedown(): bool
+    {
+        $ok = Database::jalankan('UPDATE postingan SET ditakedown = 0, alasanTakedown = NULL WHERE idPostingan = ? AND ditakedown = 1',
+            [$this->idPostingan()])->rowCount() === 1;
+        $this->b['ditakedown'] = 0;
+        return $ok;
+    }
+
+    /** Postingan yang di-takedown hanya untuk pembuatnya dan Admin. */
+    public function terlihatOleh(Pengguna $p): bool
+    {
+        return !$this->ditakedown() || $this->milik($p) || $p->adalahAdmin();
     }
 
     public function milik(Pengguna $p): bool
@@ -123,6 +139,8 @@ final class Postingan
     public function waktuDibuat(): string { return $this->b['waktuDibuat']; }
     public function diedit(): bool { return (bool) $this->b['diedit']; }
     public function ditakedown(): bool { return (bool) $this->b['ditakedown']; }
+    /** Hanya untuk pembuat dan Admin. */
+    public function alasanTakedown(): ?string { return $this->b['alasanTakedown']; }
 
     /** Data pembuat untuk tampilan umum; kosong bila anonim. */
     public function pembuatPublik(): ?array

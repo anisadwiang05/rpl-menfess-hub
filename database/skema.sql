@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS postingan (
   waktuDibuat  DATETIME NOT NULL,
   diedit       TINYINT(1) NOT NULL DEFAULT 0,
   ditakedown   TINYINT(1) NOT NULL DEFAULT 0,
+  alasanTakedown VARCHAR(255) NULL,
   FOREIGN KEY (idPembuat) REFERENCES pengguna(idPengguna),
   INDEX (ditakedown, kategori, idPostingan),
   INDEX (idPembuat)
@@ -44,7 +45,8 @@ CREATE TABLE IF NOT EXISTS komentar (
   diedit       TINYINT(1) NOT NULL DEFAULT 0,
   idInduk      INT UNSIGNED NULL,                               -- komentar utama tempat balasan dikelompokkan
   idDibalas    INT UNSIGNED NULL,                               -- balasan yang dituju (penanda @nama)
-  ditakedown   TINYINT(1) NOT NULL DEFAULT 0,                  -- dihapus Admin; teks asli disimpan, tidak ditampilkan
+  ditakedown   TINYINT(1) NOT NULL DEFAULT 0,                  -- disembunyikan Admin dari pengguna lain
+  alasanTakedown VARCHAR(255) NULL,
   FOREIGN KEY (idPostingan) REFERENCES postingan(idPostingan) ON DELETE CASCADE,
   FOREIGN KEY (idPenulis) REFERENCES pengguna(idPengguna),
   CONSTRAINT fk_komentar_induk FOREIGN KEY (idInduk) REFERENCES komentar(idKomentar) ON DELETE CASCADE,
@@ -90,11 +92,12 @@ CREATE TABLE IF NOT EXISTS sanksi (
 CREATE TABLE IF NOT EXISTS log_akses (
   idLog      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   idAdmin    INT UNSIGNED NOT NULL,
-  jenisAksi  ENUM('LihatIdentitasAnonim','KeputusanLaporan','Takedown','TambahPoin','SanksiLangsung','PulihkanAkun','HapusKomentar') NOT NULL,
+  jenisAksi  ENUM('LihatIdentitasAnonim','KeputusanLaporan','Takedown','TambahPoin','SanksiLangsung','PulihkanAkun','BatalTakedown') NOT NULL,
   waktu      DATETIME NOT NULL,
   objekJenis VARCHAR(30) NOT NULL,
   objekId    INT UNSIGNED NOT NULL,
   keterangan VARCHAR(500) NULL,
+  bukti      VARCHAR(1000) NULL,                                -- salinan teks komentar saat di-takedown; tidak ditampilkan
   FOREIGN KEY (idAdmin) REFERENCES pengguna(idPengguna)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
