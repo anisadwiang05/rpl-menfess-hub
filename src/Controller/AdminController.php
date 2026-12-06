@@ -212,8 +212,11 @@ final class AdminController
     public static function sanksi(int $id): void
     {
         $admin = Auth::admin();
+        // Hanya bilangan bulat yang diterima; nilai lain menjadi 0 sehingga ditolak oleh validasi rentang.
+        $hari = masukan('hari');
+        $hari = ctype_digit($hari) ? (int) $hari : 0;
         try {
-            $s = $admin->tetapkanSanksiLangsung(self::sasaran($id), masukan('jenis'), (int) masukan('hari'), masukan('alasan'));
+            $s = $admin->tetapkanSanksiLangsung(self::sasaran($id), masukan('jenis'), $hari, masukan('alasan'));
             Sesi::kilas('sukses', $s->ringkasan());
         } catch (GalatValidasi $ex) {
             Sesi::kilas('galat', $ex->getMessage());

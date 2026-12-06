@@ -324,6 +324,15 @@ kasus('FR-08, NFR-20', 'Sandi sementara kedaluwarsa', 'BVA (masa berlaku terlewa
     return [$o->status === 200 && adaPesan($o, $netral), $o->ringkas];
 });
 
+kasus('FR-08', 'Permintaan reset dengan NIM lebih panjang satu karakter daripada NIM 20 angka yang terdaftar', 'BVA', 'Akun ber-NIM 20 angka; minta reset dengan 20 angka tersebut + "9"', 'Buka Lupa Kata Sandi, isi NIM, kirim.', 'Pesan netral; tidak ada email dan tidak ada sandi sementara untuk akun 20 angka tersebut.', static function () use ($minta, $penyimpanan) {
+    $p = akunBaru(nim: str_repeat('6', 20));
+    $n = count(glob("$penyimpanan/surel/*.txt") ?: []);
+    $o = $minta($p->nim() . '9');
+    $d = count(glob("$penyimpanan/surel/*.txt") ?: []) - $n;
+    $h = Database::nilai('SELECT sandiSementaraHash FROM pengguna WHERE idPengguna = ?', [$p->idPengguna()]);
+    return [adaPesan($o, 'Jika NIM terdaftar') && $d === 0 && !$h, "{$o->ringkas}; email baru: $d; sandi sementara dibuat: " . ya((bool) $h)];
+});
+
 // ═════════════════════════ UC-07, UC-08: Feed ═════════════════════════
 modul('FED', 'Feed dan Filter Kategori (UC-07, UC-08)');
 Database::jalankan('DELETE FROM postingan');

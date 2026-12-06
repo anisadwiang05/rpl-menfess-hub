@@ -16,7 +16,7 @@ final class AuthController
     /** UC-04 */
     public static function masuk(): void
     {
-        $nim = mb_substr(masukan('nim'), 0, 20);
+        $nim = masukan('nim'); // tidak dipotong: NIM yang lebih panjang tidak boleh cocok
         $sandi = masukanSandi('kataSandi');
         $tampil = static fn (array $d) => self::auth('masuk', $d + ['judul' => 'Masuk', 'lama' => ['nim' => $nim]]);
         $salah = ['galat', 'NIM atau kata sandi salah', 'Periksa kembali NIM dan kata sandi Anda.'];
@@ -149,7 +149,7 @@ final class AuthController
     /** UC-06. Pesan selalu sama, terdaftar atau tidak (NFR-20). */
     public static function lupa(): void
     {
-        $nim = mb_substr(masukan('nim'), 0, 20);
+        $nim = masukan('nim'); // tidak dipotong: NIM yang lebih panjang tidak boleh cocok
         $d = ['judul' => 'Atur ulang kata sandi', 'lama' => ['nim' => $nim]];
         if ($nim === '') {
             self::auth('lupa', $d + ['galat' => ['nim' => 'NIM wajib diisi.']]);
