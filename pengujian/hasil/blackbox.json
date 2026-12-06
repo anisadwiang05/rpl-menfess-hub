@@ -1,0 +1,2744 @@
+{
+    "waktu": "2026-12-06 07:10",
+    "php": "8.5.12",
+    "mysql": "26.10.0",
+    "commit": "e5b9ca5",
+    "total": 239,
+    "rekap": {
+        "Lulus": 235,
+        "Gagal": 4
+    },
+    "kelompok": [
+        {
+            "kode": "REG",
+            "nama": "Pendaftaran dan Pengajuan Ulang (UC-01, UC-02)",
+            "kasus": [
+                {
+                    "id": "BB-REG-01",
+                    "keb": "FR-01, FR-02, FR-04",
+                    "skenario": "Pendaftaran dengan seluruh isian valid",
+                    "teknik": "EP valid",
+                    "data": "NIM 9 angka, nama, email valid, kata sandi 11 karakter, KTM PNG",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-02",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "NIM dikosongkan",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"\"",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"NIM wajib diisi.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “NIM wajib diisi.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-03",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "NIM mengandung huruf",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"20A112345\"",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"NIM berupa 6 sampai 20 angka.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “NIM berupa 6 sampai 20 angka.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-04",
+                    "keb": "FR-02, BR-02",
+                    "skenario": "NIM sudah terdaftar",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = 202112345 (milik akun contoh)",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"NIM sudah terdaftar.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “NIM sudah terdaftar.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-05",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "Panjang NIM 5 angka",
+                    "teknik": "BVA",
+                    "data": "NIM = angka 7 sebanyak 5",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"NIM berupa 6 sampai 20 angka.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “NIM berupa 6 sampai 20 angka.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-06",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "Panjang NIM 6 angka",
+                    "teknik": "BVA",
+                    "data": "NIM = angka 7 sebanyak 6",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-07",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "Panjang NIM 20 angka",
+                    "teknik": "BVA",
+                    "data": "NIM = angka 7 sebanyak 20",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-08",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "Panjang NIM 21 angka",
+                    "teknik": "BVA",
+                    "data": "NIM = angka 7 sebanyak 21",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"NIM berupa 6 sampai 20 angka.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “NIM berupa 6 sampai 20 angka.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-09",
+                    "keb": "FR-02",
+                    "skenario": "Nama lengkap dikosongkan",
+                    "teknik": "EP tidak valid",
+                    "data": "Nama = \"\"",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Nama lengkap wajib diisi.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Nama lengkap wajib diisi.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-10",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "Nama lengkap 100 karakter",
+                    "teknik": "BVA",
+                    "data": "Nama = \"a\" × 100",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-11",
+                    "keb": "FR-02, NFR-04",
+                    "skenario": "Nama lengkap 101 karakter",
+                    "teknik": "BVA",
+                    "data": "Nama = \"a\" × 101",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Nama lengkap maksimal 100 karakter dalam satu baris.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Nama lengkap maksimal 100 karakter dalam satu baris.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-12",
+                    "keb": "FR-02",
+                    "skenario": "Email dikosongkan",
+                    "teknik": "EP tidak valid",
+                    "data": "Email = \"\"",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Email wajib diisi.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Email wajib diisi.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-13",
+                    "keb": "FR-02",
+                    "skenario": "Format email salah",
+                    "teknik": "EP tidak valid",
+                    "data": "Email = \"budi.contoh.test\"",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Format email tidak valid.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Format email tidak valid.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-14",
+                    "keb": "FR-02, NFR-05",
+                    "skenario": "Panjang kata sandi 7 karakter",
+                    "teknik": "BVA",
+                    "data": "Kata sandi = \"k\" × 7",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Kata sandi minimal 8 karakter.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Kata sandi minimal 8 karakter.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-15",
+                    "keb": "FR-02, NFR-05",
+                    "skenario": "Panjang kata sandi 8 karakter",
+                    "teknik": "BVA",
+                    "data": "Kata sandi = \"k\" × 8",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-16",
+                    "keb": "FR-02, NFR-05",
+                    "skenario": "Panjang kata sandi 72 karakter",
+                    "teknik": "BVA",
+                    "data": "Kata sandi = \"k\" × 72",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-17",
+                    "keb": "FR-02, NFR-05",
+                    "skenario": "Panjang kata sandi 73 karakter",
+                    "teknik": "BVA",
+                    "data": "Kata sandi = \"k\" × 73",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Kata sandi maksimal 72 karakter.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Kata sandi maksimal 72 karakter.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-18",
+                    "keb": "FR-02",
+                    "skenario": "Foto KTM tidak diunggah",
+                    "teknik": "EP tidak valid",
+                    "data": "Tanpa berkas KTM",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Foto KTM wajib diunggah (JPG atau PNG, maksimal 2 MB).\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Foto KTM wajib diunggah (JPG atau PNG, maksimal 2 MB).”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-19",
+                    "keb": "FR-02, NFR-23",
+                    "skenario": "Foto KTM berformat JPG",
+                    "teknik": "EP valid",
+                    "data": "Berkas JPG",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-20",
+                    "keb": "FR-02, NFR-23",
+                    "skenario": "Foto KTM berformat GIF",
+                    "teknik": "EP tidak valid",
+                    "data": "Berkas GIF",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Foto KTM harus JPG atau PNG, maksimal 2 MB.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Foto KTM harus JPG atau PNG, maksimal 2 MB.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-21",
+                    "keb": "FR-02, NFR-23",
+                    "skenario": "Berkas bukan gambar berekstensi .jpg",
+                    "teknik": "EP tidak valid",
+                    "data": "Berkas teks berisi kode PHP bernama palsu.jpg",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Foto KTM harus JPG atau PNG, maksimal 2 MB.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Foto KTM harus JPG atau PNG, maksimal 2 MB.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-22",
+                    "keb": "FR-02, NFR-23",
+                    "skenario": "Ukuran KTM tepat 2 MB",
+                    "teknik": "BVA",
+                    "data": "PNG 2.097.152 byte",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Pendaftaran diterima; akun baru berstatus \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 303 ke \/daftar\/berhasil; akun baru: 1, status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-23",
+                    "keb": "FR-02, NFR-23",
+                    "skenario": "Ukuran KTM 2 MB lebih 1 byte",
+                    "teknik": "BVA",
+                    "data": "PNG 2.097.153 byte",
+                    "langkah": "Buka halaman Daftar, isi formulir sesuai data uji, tekan Daftar.",
+                    "harapan": "Ditolak (HTTP 422) dengan pesan \"Foto KTM harus JPG atau PNG, maksimal 2 MB.\"; tidak ada akun baru.",
+                    "aktual": "HTTP 422; pesan “Foto KTM harus JPG atau PNG, maksimal 2 MB.”; akun baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-24",
+                    "keb": "FR-01, NFR-05, NFR-08",
+                    "skenario": "Penyimpanan kata sandi dan foto KTM",
+                    "teknik": "EP valid",
+                    "data": "Pendaftaran valid",
+                    "langkah": "Daftar, lalu periksa basis data dan folder penyimpanan.",
+                    "harapan": "Kata sandi tersimpan sebagai hash; KTM tersimpan di luar folder publik dengan nama acak.",
+                    "aktual": "Hash berawalan $argon2id$; nama berkas KTM e9af110c932285343f8f189a0273f0e2.png; berada di folder penyimpanan di luar public: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-25",
+                    "keb": "FR-05, FR-06",
+                    "skenario": "Akun ditolak mengajukan ulang dengan KTM baru",
+                    "teknik": "EP valid",
+                    "data": "Akun berstatus Ditolak, KTM PNG",
+                    "langkah": "Login, baca alasan penolakan, tekan Ajukan Ulang, unggah KTM, kirim.",
+                    "harapan": "Alasan penolakan tampil; pengajuan diterima pada akun yang sama dengan status \"Menunggu verifikasi\".",
+                    "aktual": "Alasan tampil saat login: ya; HTTP 303 ke \/daftar\/berhasil; status MenungguVerifikasi; akun tambahan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-26",
+                    "keb": "FR-05, FR-02",
+                    "skenario": "Pengajuan ulang tanpa foto KTM",
+                    "teknik": "EP tidak valid",
+                    "data": "Akun Ditolak, tanpa berkas",
+                    "langkah": "Buka Ajukan Ulang, kirim tanpa foto KTM.",
+                    "harapan": "Ditolak dengan pesan foto KTM wajib; status tetap \"Ditolak\".",
+                    "aktual": "HTTP 422; pesan “Foto KTM wajib diunggah (JPG atau PNG, maksimal 2 MB).” “Alasan penolakan: Foto KTM tidak terbaca”; status Ditolak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REG-27",
+                    "keb": "FR-05",
+                    "skenario": "Akun yang tidak ditolak membuka Ajukan Ulang",
+                    "teknik": "EP tidak valid",
+                    "data": "Tamu tanpa sesi penolakan",
+                    "langkah": "Buka alamat \/ajukan-ulang secara langsung.",
+                    "harapan": "Dialihkan ke halaman Masuk.",
+                    "aktual": "HTTP 303 ke \/masuk; pesan “Masuk dengan NIM dan kata sandi Anda untuk mengajukan ulang.”",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "VER",
+            "nama": "Verifikasi Akun (UC-03)",
+            "kasus": [
+                {
+                    "id": "BB-VER-01",
+                    "keb": "FR-03, NFR-08",
+                    "skenario": "Admin melihat daftar akun menunggu beserta foto KTM",
+                    "teknik": "EP valid",
+                    "data": "Satu pendaftaran baru",
+                    "langkah": "Login Admin, buka Panel Admin tab Verifikasi, buka foto KTM.",
+                    "harapan": "Pendaftar tampil pada daftar dan foto KTM dapat dibuka Admin.",
+                    "aktual": "Nama pendaftar tampil: ya; buka KTM: HTTP 200",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-02",
+                    "keb": "NFR-06, NFR-08",
+                    "skenario": "Anggota mencoba membuka foto KTM dan daftar verifikasi",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi Anggota",
+                    "langkah": "Login Anggota, buka \/admin\/ktm\/{id} dan \/admin\/verifikasi.",
+                    "harapan": "Keduanya ditolak (HTTP 403).",
+                    "aktual": "KTM: HTTP 403; daftar verifikasi: HTTP 403",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-03",
+                    "keb": "FR-03, FR-04, FR-39",
+                    "skenario": "Admin menyetujui akun",
+                    "teknik": "EP valid",
+                    "data": "Keputusan = setuju",
+                    "langkah": "Pada detail pendaftaran, tekan Setujui.",
+                    "harapan": "Status \"Terverifikasi\", foto KTM dihapus, email hasil dan notifikasi HasilVerifikasi dibuat.",
+                    "aktual": "HTTP 303 ke \/admin\/verifikasi; pesan “Akun disetujui. Email dikirim dan foto KTM dihapus.”; status Terverifikasi; KTM terhapus: ya; email persetujuan: ya; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-04",
+                    "keb": "FR-03",
+                    "skenario": "Penolakan tanpa alasan",
+                    "teknik": "BVA (0 karakter)",
+                    "data": "Keputusan = tolak, alasan = \"\"",
+                    "langkah": "Tekan Tolak tanpa mengisi alasan.",
+                    "harapan": "Ditolak dengan pesan alasan wajib; status tetap menunggu.",
+                    "aktual": "HTTP 422; pesan “Alasan penolakan wajib diisi.”; status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-05",
+                    "keb": "FR-03, NFR-10",
+                    "skenario": "Penolakan dengan alasan hanya spasi",
+                    "teknik": "EP tidak valid",
+                    "data": "Alasan = \"     \"",
+                    "langkah": "Tolak dengan alasan berisi spasi.",
+                    "harapan": "Spasi dipangkas sehingga ditolak sebagai alasan kosong.",
+                    "aktual": "HTTP 422; pesan “Alasan penolakan wajib diisi.”; status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-06",
+                    "keb": "FR-03, FR-04",
+                    "skenario": "Alasan penolakan 1 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"x\" × 1",
+                    "langkah": "Tolak pendaftaran dengan alasan tersebut.",
+                    "harapan": "Status \"Ditolak\"; foto KTM dihapus; email memuat alasan.",
+                    "aktual": "HTTP 303 ke \/admin\/verifikasi; pesan “Pendaftaran ditolak. Email dikirim dan foto KTM dihapus.”; status Ditolak; fotoKtm kosong: ya; email memuat alasan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-07",
+                    "keb": "FR-03, FR-04",
+                    "skenario": "Alasan penolakan 500 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"x\" × 500",
+                    "langkah": "Tolak pendaftaran dengan alasan tersebut.",
+                    "harapan": "Status \"Ditolak\"; foto KTM dihapus; email memuat alasan.",
+                    "aktual": "HTTP 303 ke \/admin\/verifikasi; pesan “Pendaftaran ditolak. Email dikirim dan foto KTM dihapus.”; status Ditolak; fotoKtm kosong: ya; email memuat alasan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-08",
+                    "keb": "FR-03, FR-04",
+                    "skenario": "Alasan penolakan 501 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"x\" × 501",
+                    "langkah": "Tolak pendaftaran dengan alasan tersebut.",
+                    "harapan": "Ditolak: alasan maksimal 500 karakter; status tetap menunggu.",
+                    "aktual": "HTTP 422; pesan “Alasan maksimal 500 karakter.”; status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-VER-09",
+                    "keb": "FR-03",
+                    "skenario": "Akun yang sudah diputuskan diputuskan lagi",
+                    "teknik": "EP tidak valid",
+                    "data": "Akun sudah Terverifikasi",
+                    "langkah": "Setujui akun, lalu kirim keputusan Tolak untuk akun yang sama.",
+                    "harapan": "Keputusan kedua tidak diterapkan.",
+                    "aktual": "HTTP 303 ke \/admin\/verifikasi; pesan “Akun tersebut tidak sedang menunggu verifikasi.”; status Terverifikasi",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "LOG",
+            "nama": "Login, Logout, dan Sesi (UC-04, UC-05)",
+            "kasus": [
+                {
+                    "id": "BB-LOG-01",
+                    "keb": "FR-06",
+                    "skenario": "Login Anggota terverifikasi dengan data benar",
+                    "teknik": "EP valid",
+                    "data": "NIM 202112345, kata sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Berhasil masuk dan dialihkan ke Beranda.",
+                    "aktual": "HTTP 303 ke \/",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-02",
+                    "keb": "FR-06",
+                    "skenario": "Login Admin terverifikasi dengan data benar",
+                    "teknik": "EP valid",
+                    "data": "NIM 201911001, kata sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Berhasil masuk dan dialihkan ke Beranda.",
+                    "aktual": "HTTP 303 ke \/",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-03",
+                    "keb": "FR-06, NFR-20",
+                    "skenario": "NIM benar, kata sandi salah",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"202112345\"; kata sandi sesuai skenario",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan netral \"NIM atau kata sandi salah\".",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-04",
+                    "keb": "FR-06, NFR-20",
+                    "skenario": "NIM tidak terdaftar",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"999999999\"; kata sandi sesuai skenario",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan netral \"NIM atau kata sandi salah\".",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-05",
+                    "keb": "FR-06, NFR-20",
+                    "skenario": "NIM kosong",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"\"; kata sandi sesuai skenario",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan netral \"NIM atau kata sandi salah\".",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-06",
+                    "keb": "FR-06, NFR-20",
+                    "skenario": "Kata sandi kosong",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"202112345\"; kata sandi kosong",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan netral \"NIM atau kata sandi salah\".",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-07",
+                    "keb": "FR-06, NFR-10, NFR-21",
+                    "skenario": "Upaya injeksi SQL pada NIM",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"' OR '1'='1\"; kata sandi sesuai skenario",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan netral \"NIM atau kata sandi salah\".",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-08",
+                    "keb": "FR-06, BR-01",
+                    "skenario": "Login akun berstatus MenungguVerifikasi",
+                    "teknik": "EP (kelas status akun)",
+                    "data": "NIM 202112888, kata sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan memuat \"Menunggu verifikasi\".",
+                    "aktual": "HTTP 200; pesan “Menunggu verifikasi: Akun Anda belum diperiksa Admin. Hasilnya akan dikirim lewat email.”; akses Beranda sesudahnya: HTTP 303",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-09",
+                    "keb": "FR-06, BR-01",
+                    "skenario": "Login akun berstatus Ditolak",
+                    "teknik": "EP (kelas status akun)",
+                    "data": "NIM 202314220, kata sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan memuat \"Pendaftaran Anda ditolak\".",
+                    "aktual": "HTTP 200; pesan “Pendaftaran Anda ditolak: Alasan: Foto KTM tidak terbaca. Ajukan ulang dengan foto yang jelas.”; akses Beranda sesudahnya: HTTP 303",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-10",
+                    "keb": "FR-06, BR-01",
+                    "skenario": "Login akun berstatus Suspend",
+                    "teknik": "EP (kelas status akun)",
+                    "data": "NIM 202011455, kata sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan memuat \"Akun ditangguhkan sampai\".",
+                    "aktual": "HTTP 200; pesan “Akun ditangguhkan sampai 9 Des 2026, 07.09: Alasan: Melanggar ketentuan komunitas (poin pelanggaran 3). Anda dapat masuk lagi setelah masa suspend berakhir.”; akses Beranda sesudahnya: HTTP 303",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-11",
+                    "keb": "FR-06, BR-01",
+                    "skenario": "Login akun berstatus Nonaktif",
+                    "teknik": "EP (kelas status akun)",
+                    "data": "NIM 202010777, kata sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Tidak masuk; pesan memuat \"Akun dinonaktifkan\".",
+                    "aktual": "HTTP 200; pesan “Akun dinonaktifkan: Alasan: Spam berulang.”; akses Beranda sesudahnya: HTTP 303",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-12",
+                    "keb": "FR-06, NFR-20",
+                    "skenario": "Status akun tidak diungkap bila kata sandi salah",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM akun nonaktif, kata sandi salah",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Hanya pesan netral \"NIM atau kata sandi salah\".",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-13",
+                    "keb": "FR-06, FR-32",
+                    "skenario": "Suspend yang masa berlakunya sudah habis",
+                    "teknik": "BVA (waktu berakhir terlewat)",
+                    "data": "Akun Suspend, suspendSampai = sekarang − 5 detik",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Dapat masuk; status kembali \"Terverifikasi\".",
+                    "aktual": "HTTP 303 ke \/; status Terverifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-14",
+                    "keb": "NFR-20",
+                    "skenario": "Percobaan login ke-5 pada satu NIM",
+                    "teknik": "BVA",
+                    "data": "4 kali sandi salah, lalu percobaan ke-5 dengan sandi salah",
+                    "langkah": "Ulangi login salah pada NIM yang sama.",
+                    "harapan": "Percobaan ke-5 masih diproses (pesan netral).",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-15",
+                    "keb": "NFR-20",
+                    "skenario": "Percobaan login ke-6 pada satu NIM",
+                    "teknik": "BVA",
+                    "data": "5 kali sandi salah, lalu percobaan ke-6 dengan sandi benar",
+                    "langkah": "Ulangi login salah 5 kali, lalu login dengan sandi benar.",
+                    "harapan": "Diblokir sementara (HTTP 429).",
+                    "aktual": "HTTP 429; pesan “Terlalu banyak percobaan: Coba lagi dalam 15 menit.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-16",
+                    "keb": "NFR-20",
+                    "skenario": "Percobaan login ke-21 dari satu alamat IP",
+                    "teknik": "BVA",
+                    "data": "20 percobaan dengan NIM berbeda, lalu percobaan ke-21",
+                    "langkah": "Login salah dengan NIM berganti-ganti.",
+                    "harapan": "Percobaan ke-20 diproses, percobaan ke-21 diblokir (HTTP 429).",
+                    "aktual": "Percobaan ke-20: HTTP 200; ke-21: HTTP 429",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-17",
+                    "keb": "FR-06",
+                    "skenario": "NIM lebih panjang satu karakter daripada NIM 20 angka yang terdaftar",
+                    "teknik": "BVA",
+                    "data": "Akun ber-NIM 20 angka; login dengan 20 angka tersebut + \"9\" dan sandi benar",
+                    "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
+                    "harapan": "Ditolak dengan pesan \"NIM atau kata sandi salah\" karena NIM tidak sama.",
+                    "aktual": "NIM 21 karakter dengan sandi benar: HTTP 303 ke \/",
+                    "status": "Gagal"
+                },
+                {
+                    "id": "BB-LOG-18",
+                    "keb": "FR-07",
+                    "skenario": "Logout mengakhiri sesi",
+                    "teknik": "EP valid",
+                    "data": "Sesi Anggota aktif",
+                    "langkah": "Tekan Keluar, konfirmasi, lalu buka Beranda.",
+                    "harapan": "Sesi berakhir; Beranda mengalihkan ke halaman Masuk.",
+                    "aktual": "HTTP 303 ke \/masuk; pesan “Anda sudah keluar.”; buka Beranda: HTTP 303 ke \/masuk",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-19",
+                    "keb": "NFR-19",
+                    "skenario": "Atribut cookie dan pembaruan ID sesi",
+                    "teknik": "EP valid",
+                    "data": "Login Anggota",
+                    "langkah": "Periksa header Set-Cookie; bandingkan ID sesi sebelum login, sesudah login, dan sesudah logout.",
+                    "harapan": "Cookie HttpOnly, Secure, SameSite=Lax; ID sesi berganti saat login dan logout.",
+                    "aktual": "Atribut lengkap: ya; ID berganti saat login: ya, saat logout: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-20",
+                    "keb": "NFR-09",
+                    "skenario": "Sesi diam selama 1790 detik",
+                    "teknik": "BVA (batas 30 menit)",
+                    "data": "aktifTerakhir = sekarang − 1790 detik",
+                    "langkah": "Login, mundurkan waktu aktivitas terakhir pada berkas sesi, buka Beranda.",
+                    "harapan": "Sesi masih berlaku (HTTP 200).",
+                    "aktual": "HTTP 200",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LOG-21",
+                    "keb": "NFR-09",
+                    "skenario": "Sesi diam selama 1810 detik",
+                    "teknik": "BVA (batas 30 menit)",
+                    "data": "aktifTerakhir = sekarang − 1810 detik",
+                    "langkah": "Login, mundurkan waktu aktivitas terakhir pada berkas sesi, buka Beranda.",
+                    "harapan": "Sesi berakhir; dialihkan ke Masuk.",
+                    "aktual": "HTTP 303 ke \/masuk; pesan “Sesi berakhir karena tidak ada aktivitas selama 30 menit. Silakan masuk kembali.”",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "RST",
+            "nama": "Reset Kata Sandi (UC-06)",
+            "kasus": [
+                {
+                    "id": "BB-RST-01",
+                    "keb": "FR-08, NFR-20",
+                    "skenario": "Permintaan reset untuk NIM terdaftar",
+                    "teknik": "EP valid",
+                    "data": "NIM akun aktif",
+                    "langkah": "Buka Lupa Kata Sandi, isi NIM, kirim.",
+                    "harapan": "Pesan netral; kata sandi sementara dikirim lewat email dan disimpan sebagai hash.",
+                    "aktual": "HTTP 200; pesan “Permintaan diterima: Jika NIM terdaftar, kata sandi sementara telah dikirim ke email terdaftar. Gunakan untuk masuk, lalu Anda diminta menggantinya.”; email berisi sandi sementara ya (panjang 12), disimpan sebagai hash ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-02",
+                    "keb": "FR-08, NFR-20",
+                    "skenario": "Permintaan reset untuk NIM tidak terdaftar",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = 777777777",
+                    "langkah": "Kirim permintaan reset.",
+                    "harapan": "Pesan sama dengan NIM terdaftar; tidak ada email.",
+                    "aktual": "HTTP 200; pesan “Permintaan diterima: Jika NIM terdaftar, kata sandi sementara telah dikirim ke email terdaftar. Gunakan untuk masuk, lalu Anda diminta menggantinya.”; email baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-03",
+                    "keb": "FR-08",
+                    "skenario": "NIM dikosongkan",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM = \"\"",
+                    "langkah": "Kirim formulir kosong.",
+                    "harapan": "Pesan \"NIM wajib diisi.\"",
+                    "aktual": "HTTP 200; pesan “NIM wajib diisi.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-04",
+                    "keb": "NFR-20",
+                    "skenario": "Permintaan reset ke-4 untuk satu NIM dalam 15 menit",
+                    "teknik": "BVA",
+                    "data": "4 permintaan beruntun",
+                    "langkah": "Kirim permintaan reset empat kali.",
+                    "harapan": "Permintaan ke-3 diterima, ke-4 diblokir (HTTP 429).",
+                    "aktual": "Ke-3: HTTP 200; ke-4: HTTP 429",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-05",
+                    "keb": "FR-08",
+                    "skenario": "Login dengan sandi sementara wajib mengganti sandi",
+                    "teknik": "EP valid",
+                    "data": "Sandi sementara yang baru dikirim",
+                    "langkah": "Login dengan sandi sementara, lalu coba buka Beranda dan Komentar Saya.",
+                    "harapan": "Dialihkan ke halaman Ganti Kata Sandi; halaman lain tidak dapat dibuka.",
+                    "aktual": "Setelah login ke \/ganti-sandi; Beranda ke \/ganti-sandi; Komentar Saya ke \/ganti-sandi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-06",
+                    "keb": "FR-08, FR-02",
+                    "skenario": "Kata sandi baru 7 karakter",
+                    "teknik": "BVA",
+                    "data": "Kata sandi baru = \"n\" × 7",
+                    "langkah": "Pada halaman Ganti Kata Sandi, isi dan simpan.",
+                    "harapan": "Ditolak: minimal 8 karakter.",
+                    "aktual": "HTTP 422; pesan “Kata sandi minimal 8 karakter.” “Penggantian wajib: Anda masuk dengan kata sandi sementara. Buat kata sandi baru untuk melanjutkan.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-07",
+                    "keb": "FR-08, FR-02",
+                    "skenario": "Kata sandi baru 8 karakter",
+                    "teknik": "BVA",
+                    "data": "Kata sandi baru = \"n\" × 8",
+                    "langkah": "Pada halaman Ganti Kata Sandi, isi dan simpan.",
+                    "harapan": "Berhasil diganti; sandi baru dapat dipakai login.",
+                    "aktual": "HTTP 303 ke \/; pesan “Kata sandi berhasil diganti.”; login dengan sandi baru ke \/",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-08",
+                    "keb": "FR-08",
+                    "skenario": "Kata sandi baru sama dengan sandi sementara",
+                    "teknik": "EP tidak valid",
+                    "data": "Kata sandi baru = sandi sementara",
+                    "langkah": "Simpan sandi baru yang sama.",
+                    "harapan": "Ditolak: harus berbeda.",
+                    "aktual": "HTTP 422; pesan “Kata sandi baru harus berbeda dari kata sandi sementara.” “Penggantian wajib: Anda masuk dengan kata sandi sementara. Buat kata sandi baru untuk melanjutkan.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-09",
+                    "keb": "FR-08",
+                    "skenario": "Ulangan kata sandi tidak sama",
+                    "teknik": "EP tidak valid",
+                    "data": "Kata sandi baru dan ulangan berbeda",
+                    "langkah": "Simpan.",
+                    "harapan": "Ditolak: ulangan tidak sama.",
+                    "aktual": "HTTP 422; pesan “Ulangan kata sandi tidak sama.” “Penggantian wajib: Anda masuk dengan kata sandi sementara. Buat kata sandi baru untuk melanjutkan.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-10",
+                    "keb": "FR-08, NFR-20",
+                    "skenario": "Sandi sementara kedaluwarsa",
+                    "teknik": "BVA (masa berlaku terlewat)",
+                    "data": "Masa berlaku dimundurkan menjadi sekarang − 1 detik",
+                    "langkah": "Login dengan sandi sementara tersebut.",
+                    "harapan": "Tidak dapat masuk.",
+                    "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "FED",
+            "nama": "Feed dan Filter Kategori (UC-07, UC-08)",
+            "kasus": [
+                {
+                    "id": "BB-FED-01",
+                    "keb": "FR-09",
+                    "skenario": "Urutan feed terbaru di atas",
+                    "teknik": "EP valid",
+                    "data": "Dua postingan berurutan",
+                    "langkah": "Buat postingan A lalu B, buka Beranda.",
+                    "harapan": "B tampil di atas A.",
+                    "aktual": "Postingan terbaru tampil lebih dulu: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-02",
+                    "keb": "FR-11",
+                    "skenario": "Filter kategori: Semua",
+                    "teknik": "EP valid",
+                    "data": "Parameter kategori = \"\"",
+                    "langkah": "Pilih tab filter pada Beranda.",
+                    "harapan": "Hanya postingan yang sesuai tab Semua yang tampil.",
+                    "aktual": "HTTP 200; tampil Kehilangan=1, Info Kampus=1, tanpa kategori=1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-03",
+                    "keb": "FR-11",
+                    "skenario": "Filter kategori: Kehilangan",
+                    "teknik": "EP valid",
+                    "data": "Parameter kategori = \"Kehilangan\"",
+                    "langkah": "Pilih tab filter pada Beranda.",
+                    "harapan": "Hanya postingan yang sesuai tab Kehilangan yang tampil.",
+                    "aktual": "HTTP 200; tampil Kehilangan=1, Info Kampus=0, tanpa kategori=0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-04",
+                    "keb": "FR-11",
+                    "skenario": "Filter kategori: Info Kampus",
+                    "teknik": "EP valid",
+                    "data": "Parameter kategori = \"InfoKampus\"",
+                    "langkah": "Pilih tab filter pada Beranda.",
+                    "harapan": "Hanya postingan yang sesuai tab Info Kampus yang tampil.",
+                    "aktual": "HTTP 200; tampil Kehilangan=0, Info Kampus=1, tanpa kategori=0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-05",
+                    "keb": "FR-11",
+                    "skenario": "Filter kategori: nilai filter tidak dikenal",
+                    "teknik": "EP tidak valid",
+                    "data": "Parameter kategori = \"TidakAda\"",
+                    "langkah": "Pilih tab filter pada Beranda.",
+                    "harapan": "Diperlakukan sebagai Semua tanpa galat.",
+                    "aktual": "HTTP 200; tampil Kehilangan=1, Info Kampus=1, tanpa kategori=1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-06",
+                    "keb": "FR-10, FR-18, FR-56",
+                    "skenario": "Informasi pada kartu postingan di feed",
+                    "teknik": "EP valid",
+                    "data": "Postingan Admin tidak anonim berkategori Info Kampus dengan 1 komentar",
+                    "langkah": "Buka Beranda.",
+                    "harapan": "Kartu memuat nama, lencana \"Admin\", kategori, waktu, teks, jumlah komentar, dan jumlah dilihat.",
+                    "aktual": "Seluruh unsur kartu tampil: nama, lencana Admin, kategori, waktu, jumlah komentar 1, jumlah dilihat",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-07",
+                    "keb": "FR-12, NFR-06",
+                    "skenario": "Menu sidebar Anggota dan Admin",
+                    "teknik": "EP (kelas peran)",
+                    "data": "Sesi Anggota dan sesi Admin",
+                    "langkah": "Buka Beranda dengan masing-masing akun.",
+                    "harapan": "Menu Beranda, Notifikasi, Komentar Saya, Profil tampil; Panel Admin hanya bagi Admin.",
+                    "aktual": "Anggota: \/ \/notifikasi \/komentar-saya \/profil; Admin: \/ \/notifikasi \/komentar-saya \/profil \/admin",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-08",
+                    "keb": "NFR-01",
+                    "skenario": "Pemuatan feed dengan 20 postingan",
+                    "teknik": "BVA (20 per muatan)",
+                    "data": "20 postingan pada basis data",
+                    "langkah": "Buka Beranda dan hitung kartu pada muatan pertama.",
+                    "harapan": "20 kartu tampil tanpa muatan berikutnya.",
+                    "aktual": "Muatan pertama 20 kartu (11 ms di komputer lokal); tautan muat lanjut: tidak; kartu muatan kedua: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-FED-09",
+                    "keb": "NFR-01",
+                    "skenario": "Pemuatan feed dengan 21 postingan",
+                    "teknik": "BVA (20 per muatan)",
+                    "data": "21 postingan pada basis data",
+                    "langkah": "Buka Beranda dan hitung kartu pada muatan pertama.",
+                    "harapan": "20 kartu tampil dan tersedia muatan berikutnya yang memuat 1 kartu.",
+                    "aktual": "Muatan pertama 20 kartu (11 ms di komputer lokal); tautan muat lanjut: ya; kartu muatan kedua: 1",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "POS",
+            "nama": "Buat, Edit, dan Hapus Postingan (UC-09, UC-10, UC-11)",
+            "kasus": [
+                {
+                    "id": "BB-POS-01",
+                    "keb": "FR-13, FR-15, NFR-04",
+                    "skenario": "Teks postingan 0 karakter",
+                    "teknik": "BVA",
+                    "data": "Teks = \"a\" × 0",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak: \"Isi postingan wajib diisi (1 sampai 1.000 karakter).\"",
+                    "aktual": "HTTP 422; pesan “Isi postingan wajib diisi (1 sampai 1.000 karakter).” “Belum ada postingan: Feed masih kosong. Jadilah yang pertama memposting.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-02",
+                    "keb": "FR-13, FR-15, NFR-04",
+                    "skenario": "Teks postingan 1 karakter",
+                    "teknik": "BVA",
+                    "data": "Teks = \"a\" × 1",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Postingan tersimpan dan langsung tayang.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-03",
+                    "keb": "FR-13, FR-15, NFR-04",
+                    "skenario": "Teks postingan 1000 karakter",
+                    "teknik": "BVA",
+                    "data": "Teks = \"a\" × 1000",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Postingan tersimpan dan langsung tayang.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-04",
+                    "keb": "FR-13, FR-15, NFR-04",
+                    "skenario": "Teks postingan 1001 karakter",
+                    "teknik": "BVA",
+                    "data": "Teks = \"a\" × 1001",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak: \"Isi postingan wajib diisi (1 sampai 1.000 karakter).\"",
+                    "aktual": "HTTP 422; pesan “Isi postingan wajib diisi (1 sampai 1.000 karakter).”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-05",
+                    "keb": "FR-13, NFR-10",
+                    "skenario": "Teks hanya spasi dan baris baru",
+                    "teknik": "EP tidak valid",
+                    "data": "Teks = \"   \\n   \"",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak sebagai teks kosong.",
+                    "aktual": "HTTP 422; pesan “Isi postingan wajib diisi (1 sampai 1.000 karakter).”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-06",
+                    "keb": "FR-13",
+                    "skenario": "Teks 1.000 emoji (karakter multibita)",
+                    "teknik": "BVA",
+                    "data": "Teks = \"😀\" × 1000",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Diterima; dihitung per karakter, bukan per byte.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; panjang tersimpan 1000",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-07",
+                    "keb": "FR-13, BR-05",
+                    "skenario": "Postingan tanpa kategori",
+                    "teknik": "EP valid",
+                    "data": "Kategori = \"\"",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Tersimpan dengan kategori sesuai pilihan.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; kategori tersimpan \"\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-08",
+                    "keb": "FR-13, BR-05",
+                    "skenario": "Postingan Kehilangan",
+                    "teknik": "EP valid",
+                    "data": "Kategori = \"Kehilangan\"",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Tersimpan dengan kategori sesuai pilihan.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; kategori tersimpan \"Kehilangan\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-09",
+                    "keb": "FR-13, BR-05",
+                    "skenario": "Postingan Info Kampus",
+                    "teknik": "EP valid",
+                    "data": "Kategori = \"InfoKampus\"",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Tersimpan dengan kategori sesuai pilihan.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; kategori tersimpan \"InfoKampus\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-10",
+                    "keb": "FR-13, NFR-04",
+                    "skenario": "Kategori di luar pilihan",
+                    "teknik": "EP tidak valid",
+                    "data": "Kategori = \"Keluhan\"",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak: kategori tidak dikenal.",
+                    "aktual": "HTTP 422; pesan “Kategori tidak dikenal.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-11",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan PNG",
+                    "teknik": "EP valid",
+                    "data": "Berkas PNG",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Postingan tersimpan beserta foto.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; foto tersimpan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-12",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan JPG",
+                    "teknik": "EP valid",
+                    "data": "Berkas JPG",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Postingan tersimpan beserta foto.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; foto tersimpan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-13",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan GIF",
+                    "teknik": "EP tidak valid",
+                    "data": "Berkas GIF",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak dengan pesan bahwa foto harus JPG atau PNG maksimal 2 MB; tidak ada postingan baru.",
+                    "aktual": "HTTP 422; pesan “Foto harus JPG atau PNG, maksimal 2 MB.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-14",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan bukan gambar berekstensi .jpg",
+                    "teknik": "EP tidak valid",
+                    "data": "Berkas bukan gambar berekstensi .jpg",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak dengan pesan bahwa foto harus JPG atau PNG maksimal 2 MB; tidak ada postingan baru.",
+                    "aktual": "HTTP 422; pesan “Foto harus JPG atau PNG, maksimal 2 MB.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-15",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan PNG tepat 2 MB",
+                    "teknik": "BVA",
+                    "data": "Berkas PNG tepat 2 MB",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Postingan tersimpan beserta foto.",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan sudah tayang.”; postingan baru: 1; foto tersimpan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-16",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan PNG 2 MB lebih 1 byte",
+                    "teknik": "BVA",
+                    "data": "Berkas PNG 2 MB lebih 1 byte",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak dengan pesan bahwa foto harus JPG atau PNG maksimal 2 MB; tidak ada postingan baru.",
+                    "aktual": "HTTP 422; pesan “Foto harus JPG atau PNG, maksimal 2 MB.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-17",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan 9 MB (melebihi upload_max_filesize 8 MB)",
+                    "teknik": "BVA",
+                    "data": "Berkas 9 MB (melebihi upload_max_filesize 8 MB)",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak dengan pesan bahwa foto harus JPG atau PNG maksimal 2 MB; tidak ada postingan baru.",
+                    "aktual": "HTTP 422; pesan “Foto harus JPG atau PNG, maksimal 2 MB.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-18",
+                    "keb": "FR-14, NFR-23",
+                    "skenario": "Foto postingan 11 MB (melebihi post_max_size 10 MB)",
+                    "teknik": "BVA",
+                    "data": "Berkas 11 MB (melebihi post_max_size 10 MB)",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Ditolak dengan pesan bahwa foto harus JPG atau PNG maksimal 2 MB; tidak ada postingan baru.",
+                    "aktual": "HTTP 419; pesan “Formulir kedaluwarsa: Formulir sudah kedaluwarsa atau tidak sah. Muat ulang halaman lalu coba lagi. Bila mengunggah foto, pastikan ukurannya maksimal 2 MB.”; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-19",
+                    "keb": "FR-16, NFR-07, BR-06",
+                    "skenario": "Postingan anonim tidak membuka identitas pembuat",
+                    "teknik": "EP valid",
+                    "data": "Anonim aktif",
+                    "langkah": "Buat postingan anonim; Anggota lain membuka Beranda dan detail.",
+                    "harapan": "Tampil \"Anonim\"; HTML tidak memuat nama, NIM, atau tautan profil pembuat.",
+                    "aktual": "Label \"Anonim\" tampil: ya; data pembuat yang bocor: tidak ada",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-20",
+                    "keb": "FR-18, FR-16",
+                    "skenario": "Postingan anonim milik Admin",
+                    "teknik": "EP valid",
+                    "data": "Admin, anonim aktif",
+                    "langkah": "Admin membuat postingan anonim; Anggota membuka detail.",
+                    "harapan": "Tanpa lencana \"Admin\" dan tanpa nama.",
+                    "aktual": "Lencana Admin tampil: tidak; nama tampil: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-21",
+                    "keb": "NFR-10, NFR-22",
+                    "skenario": "Teks berisi skrip HTML",
+                    "teknik": "EP tidak valid",
+                    "data": "Teks = \"<script>alert(1)<\/script>\"",
+                    "langkah": "Login Anggota, tekan Buat Postingan, isi sesuai data uji, kirim.",
+                    "harapan": "Teks ditampilkan sebagai teks biasa (di-escape), tidak dijalankan.",
+                    "aktual": "Tag mentah pada HTML: tidak; tampil ter-escape: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-22",
+                    "keb": "FR-17, BR-07",
+                    "skenario": "Pembuat mengedit postingannya",
+                    "teknik": "EP valid",
+                    "data": "Teks baru, kategori Kehilangan; mencoba menyertakan anonim",
+                    "langkah": "Buka menu postingan, pilih Edit, simpan.",
+                    "harapan": "Teks dan kategori berubah, penanda \"diedit\" tampil, pilihan anonim tidak berubah.",
+                    "aktual": "HTTP 303 ke \/postingan\/65; pesan “Perubahan disimpan.”; teks \"sesudah edit\"; penanda diedit: ya; anonim: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-23",
+                    "keb": "FR-17, FR-13",
+                    "skenario": "Edit postingan menjadi 0 karakter",
+                    "teknik": "BVA",
+                    "data": "Teks = \"a\" × 0",
+                    "langkah": "Edit postingan lalu simpan.",
+                    "harapan": "Ditolak; teks lama tetap.",
+                    "aktual": "HTTP 422; pesan “Isi postingan wajib diisi (1 sampai 1.000 karakter).”; teks tersimpan \"tetap\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-24",
+                    "keb": "FR-17, FR-13",
+                    "skenario": "Edit postingan menjadi 1001 karakter",
+                    "teknik": "BVA",
+                    "data": "Teks = \"a\" × 1001",
+                    "langkah": "Edit postingan lalu simpan.",
+                    "harapan": "Ditolak; teks lama tetap.",
+                    "aktual": "HTTP 422; pesan “Isi postingan wajib diisi (1 sampai 1.000 karakter).”; teks tersimpan \"tetap\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-25",
+                    "keb": "FR-17, BR-08, NFR-06",
+                    "skenario": "Anggota lain mengedit atau menghapus postingan",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi bukan pembuat",
+                    "langkah": "Kirim permintaan edit dan hapus atas postingan orang lain.",
+                    "harapan": "Keduanya ditolak (HTTP 403); postingan tidak berubah.",
+                    "aktual": "Edit: HTTP 403; hapus: HTTP 403; teks tersimpan \"milik penulis\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-POS-26",
+                    "keb": "FR-17, FR-61",
+                    "skenario": "Pembuat menghapus postingannya",
+                    "teknik": "EP valid",
+                    "data": "Postingan dengan komentar, reaksi, dan tampilan",
+                    "langkah": "Pilih Hapus Postingan lalu konfirmasi.",
+                    "harapan": "Postingan beserta komentar, reaksi, dan catatan dilihat terhapus; detail tidak tersedia (HTTP 404).",
+                    "aktual": "HTTP 303 ke \/; pesan “Postingan dihapus.”; data turunan tersisa: 0; buka detail: HTTP 404",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "KOM",
+            "nama": "Detail Postingan dan Komentar (UC-12 sampai UC-16)",
+            "kasus": [
+                {
+                    "id": "BB-KOM-01",
+                    "keb": "FR-19",
+                    "skenario": "Membuka detail postingan",
+                    "teknik": "EP valid",
+                    "data": "Postingan tersedia",
+                    "langkah": "Pilih postingan pada Beranda.",
+                    "harapan": "Detail memuat isi lengkap, pembuat, waktu, dan daftar komentar.",
+                    "aktual": "HTTP 200; isi lengkap: ya; pembuat: ya; komentar: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-02",
+                    "keb": "FR-19",
+                    "skenario": "Membuka detail postingan yang tidak ada",
+                    "teknik": "EP tidak valid",
+                    "data": "ID postingan 999999",
+                    "langkah": "Buka \/postingan\/999999.",
+                    "harapan": "HTTP 404 \"Postingan tidak tersedia\".",
+                    "aktual": "HTTP 404; pesan “Postingan tidak tersedia: Postingan ini sudah dihapus atau diturunkan oleh admin.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-03",
+                    "keb": "FR-20, NFR-04",
+                    "skenario": "Komentar 0 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi = \"a\" × 0",
+                    "langkah": "Pada detail postingan, tulis komentar lalu kirim.",
+                    "harapan": "Ditolak: \"Komentar wajib diisi (1 sampai 500 karakter).\"",
+                    "aktual": "HTTP 422; pesan “Komentar wajib diisi (1 sampai 500 karakter).”; komentar baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-04",
+                    "keb": "FR-20, NFR-04",
+                    "skenario": "Komentar 1 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi = \"a\" × 1",
+                    "langkah": "Pada detail postingan, tulis komentar lalu kirim.",
+                    "harapan": "Komentar tersimpan.",
+                    "aktual": "HTTP 303 ke \/postingan\/70; komentar baru: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-05",
+                    "keb": "FR-20, NFR-04",
+                    "skenario": "Komentar 500 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi = \"a\" × 500",
+                    "langkah": "Pada detail postingan, tulis komentar lalu kirim.",
+                    "harapan": "Komentar tersimpan.",
+                    "aktual": "HTTP 303 ke \/postingan\/70; komentar baru: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-06",
+                    "keb": "FR-20, NFR-04",
+                    "skenario": "Komentar 501 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi = \"a\" × 501",
+                    "langkah": "Pada detail postingan, tulis komentar lalu kirim.",
+                    "harapan": "Ditolak: \"Komentar wajib diisi (1 sampai 500 karakter).\"",
+                    "aktual": "HTTP 422; pesan “Komentar wajib diisi (1 sampai 500 karakter).”; komentar baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-07",
+                    "keb": "FR-20, FR-21, NFR-07",
+                    "skenario": "Komentar anonim",
+                    "teknik": "EP valid",
+                    "data": "Anonim aktif",
+                    "langkah": "Kirim komentar anonim; pemilik postingan membuka detail.",
+                    "harapan": "Tampil \"Anonim\" tanpa nama maupun tautan profil penulis.",
+                    "aktual": "Label \"Anonim\" tampil: ya; identitas penulis bocor: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-08",
+                    "keb": "FR-21",
+                    "skenario": "Urutan komentar dan lencana Admin",
+                    "teknik": "EP valid",
+                    "data": "Komentar Anggota lalu komentar Admin",
+                    "langkah": "Buka detail postingan.",
+                    "harapan": "Komentar berurutan menurut waktu; komentar Admin berlencana \"Admin\".",
+                    "aktual": "Urutan waktu benar: ya; lencana Admin hanya pada komentar Admin: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-09",
+                    "keb": "FR-22",
+                    "skenario": "Penulis mengedit komentarnya",
+                    "teknik": "EP valid",
+                    "data": "Isi baru",
+                    "langkah": "Pilih Edit Komentar, simpan.",
+                    "harapan": "Isi berubah dan berpenanda \"diedit\".",
+                    "aktual": "HTTP 303 ke \/postingan\/74?lihat=16#k16; isi \"isi baru\"; penanda diedit: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-10",
+                    "keb": "FR-22",
+                    "skenario": "Edit komentar menjadi 501 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi = \"a\" × 501",
+                    "langkah": "Edit komentar lalu simpan.",
+                    "harapan": "Ditolak; isi lama tetap.",
+                    "aktual": "HTTP 422; pesan “Komentar wajib diisi (1 sampai 500 karakter).”; isi tersimpan \"tetap\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-11",
+                    "keb": "FR-22, BR-08, NFR-06",
+                    "skenario": "Pengguna lain mengedit atau menghapus komentar",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi pemilik postingan, komentar milik orang lain",
+                    "langkah": "Kirim permintaan edit dan hapus.",
+                    "harapan": "Ditolak (HTTP 403); komentar tidak berubah.",
+                    "aktual": "Edit: HTTP 403; hapus: HTTP 403; isi \"punya pembaca\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KOM-12",
+                    "keb": "FR-23, FR-30",
+                    "skenario": "Halaman Komentar Saya",
+                    "teknik": "EP valid",
+                    "data": "Satu komentar anonim dan satu balasan",
+                    "langkah": "Buka menu Komentar Saya.",
+                    "harapan": "Kedua komentar milik sendiri tampil; balasan berlabel \"Balasan pada postingan\".",
+                    "aktual": "Komentar anonim tampil: ya; balasan tampil: ya; label balasan: ya; komentar orang lain tidak ikut: ya",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "BLS",
+            "nama": "Balasan Komentar (UC-28)",
+            "kasus": [
+                {
+                    "id": "BB-BLS-01",
+                    "keb": "FR-48, NFR-04",
+                    "skenario": "Balasan 0 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi balasan = \"b\" × 0",
+                    "langkah": "Tekan Balas pada komentar, tulis, kirim.",
+                    "harapan": "Ditolak: \"Komentar wajib diisi (1 sampai 500 karakter).\"",
+                    "aktual": "HTTP 422; pesan “Komentar wajib diisi (1 sampai 500 karakter).”; balasan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-02",
+                    "keb": "FR-48, NFR-04",
+                    "skenario": "Balasan 1 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi balasan = \"b\" × 1",
+                    "langkah": "Tekan Balas pada komentar, tulis, kirim.",
+                    "harapan": "Balasan tersimpan di bawah komentar utama.",
+                    "aktual": "HTTP 303 ke \/postingan\/79?lihat=24#k24; balasan baru: 1; idInduk = komentar utama: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-03",
+                    "keb": "FR-48, NFR-04",
+                    "skenario": "Balasan 500 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi balasan = \"b\" × 500",
+                    "langkah": "Tekan Balas pada komentar, tulis, kirim.",
+                    "harapan": "Balasan tersimpan di bawah komentar utama.",
+                    "aktual": "HTTP 303 ke \/postingan\/80?lihat=26#k26; balasan baru: 1; idInduk = komentar utama: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-04",
+                    "keb": "FR-48, NFR-04",
+                    "skenario": "Balasan 501 karakter",
+                    "teknik": "BVA",
+                    "data": "Isi balasan = \"b\" × 501",
+                    "langkah": "Tekan Balas pada komentar, tulis, kirim.",
+                    "harapan": "Ditolak: \"Komentar wajib diisi (1 sampai 500 karakter).\"",
+                    "aktual": "HTTP 422; pesan “Komentar wajib diisi (1 sampai 500 karakter).”; balasan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-05",
+                    "keb": "FR-49, FR-50, BR-15",
+                    "skenario": "Membalas sebuah balasan bernama",
+                    "teknik": "EP valid",
+                    "data": "Balasan atas balasan, panjang 500 karakter",
+                    "langkah": "Tekan Balas pada balasan, kirim.",
+                    "harapan": "idInduk menunjuk komentar utama, idDibalas menunjuk balasan; penanda @nama tampil.",
+                    "aktual": "HTTP 303 ke \/postingan\/82?lihat=30#k30; relasi benar: ya; penanda @nama tampil: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-06",
+                    "keb": "FR-49, FR-50, BR-15",
+                    "skenario": "Membalas sebuah balasan anonim",
+                    "teknik": "EP valid",
+                    "data": "Balasan atas balasan, panjang 500 karakter",
+                    "langkah": "Tekan Balas pada balasan, kirim.",
+                    "harapan": "idInduk menunjuk komentar utama, idDibalas menunjuk balasan; penanda @Anonim tanpa membuka identitas.",
+                    "aktual": "HTTP 303 ke \/postingan\/83?lihat=33#k33; relasi benar: ya; penanda @Anonim tampil: ya; nama asli bocor: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-07",
+                    "keb": "FR-49",
+                    "skenario": "Membalas komentar milik postingan lain",
+                    "teknik": "EP tidak valid",
+                    "data": "idDibalas dari postingan berbeda",
+                    "langkah": "Kirim balasan dengan idDibalas yang tidak sesuai.",
+                    "harapan": "Ditolak server (HTTP 404).",
+                    "aktual": "HTTP 404; pesan “Tidak ditemukan: Komentar yang dibalas tidak ditemukan.”; balasan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-08",
+                    "keb": "FR-49",
+                    "skenario": "Membalas komentar yang tidak ada",
+                    "teknik": "EP tidak valid",
+                    "data": "idDibalas = 999999",
+                    "langkah": "Kirim balasan.",
+                    "harapan": "Ditolak (HTTP 404); tidak menjadi komentar biasa.",
+                    "aktual": "HTTP 404; pesan “Tidak ditemukan: Komentar yang dibalas tidak ditemukan.”; komentar baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-09",
+                    "keb": "FR-53, BR-17",
+                    "skenario": "Komentar utama dengan 2 balasan",
+                    "teknik": "BVA (2 balasan tampil)",
+                    "data": "2 balasan",
+                    "langkah": "Buka detail postingan.",
+                    "harapan": "Seluruh balasan tampil tanpa tautan.",
+                    "aktual": "Tidak ada tautan balasan lainnya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-10",
+                    "keb": "FR-53, BR-17",
+                    "skenario": "Komentar utama dengan 3 balasan",
+                    "teknik": "BVA (2 balasan tampil)",
+                    "data": "3 balasan",
+                    "langkah": "Buka detail postingan.",
+                    "harapan": "2 balasan tampil dan tautan \"Lihat 1 balasan lainnya\".",
+                    "aktual": "Tautan \"Lihat 1 balasan lainnya\" tampil",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-11",
+                    "keb": "FR-53, BR-17",
+                    "skenario": "Komentar utama dengan 5 balasan",
+                    "teknik": "BVA (2 balasan tampil)",
+                    "data": "5 balasan",
+                    "langkah": "Buka detail postingan.",
+                    "harapan": "2 balasan tampil dan tautan \"Lihat 3 balasan lainnya\".",
+                    "aktual": "Tautan \"Lihat 3 balasan lainnya\" tampil",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-12",
+                    "keb": "FR-51, BR-16",
+                    "skenario": "Menghapus komentar utama beserta balasannya",
+                    "teknik": "EP valid",
+                    "data": "Komentar utama dengan 2 balasan",
+                    "langkah": "Pilih Hapus Komentar, baca dialog, konfirmasi.",
+                    "harapan": "Dialog menyebut 2 balasan; komentar utama dan balasannya terhapus.",
+                    "aktual": "Dialog menyebut jumlah balasan: ya; komentar tersisa: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-BLS-13",
+                    "keb": "FR-51, BR-16",
+                    "skenario": "Menghapus balasan yang dibalas",
+                    "teknik": "EP valid",
+                    "data": "Balasan A dibalas balasan B",
+                    "langkah": "Pemilik A menghapus A.",
+                    "harapan": "B tetap ada; penanda ke A tidak tampil lagi.",
+                    "aktual": "Balasan B tetap ada: ya; idDibalas kosong: ya; penanda masih tampil: tidak",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "REA",
+            "nama": "Jumlah Dilihat dan Reaksi (UC-12, UC-29, UC-30)",
+            "kasus": [
+                {
+                    "id": "BB-REA-01",
+                    "keb": "FR-54, BR-18",
+                    "skenario": "Dilihat pertama dan kunjungan ulang",
+                    "teknik": "EP valid",
+                    "data": "Satu Anggota membuka detail dua kali, lalu Anggota kedua sekali",
+                    "langkah": "Buka detail postingan sesuai urutan.",
+                    "harapan": "Hitungan 1, tetap 1, lalu 2.",
+                    "aktual": "Hitungan: 1, 1, 2; angka pada halaman sesuai: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-02",
+                    "keb": "FR-55, FR-54",
+                    "skenario": "Pembuat membuka postingannya; pemuatan feed",
+                    "teknik": "EP tidak valid (tidak dihitung)",
+                    "data": "Pembuat membuka detail; Anggota lain hanya membuka Beranda",
+                    "langkah": "Buka sesuai skenario.",
+                    "harapan": "Hitungan tetap 0.",
+                    "aktual": "Hitungan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-03",
+                    "keb": "FR-57, FR-58",
+                    "skenario": "Memberi, mengganti, dan mencabut reaksi",
+                    "teknik": "EP valid",
+                    "data": "Suka, lalu Tawa, lalu Tawa lagi",
+                    "langkah": "Pilih emoji sesuai urutan.",
+                    "harapan": "Tersimpan Suka, berganti Tawa, lalu tercabut; selalu paling banyak satu reaksi.",
+                    "aktual": "Reaksi tersimpan berturut-turut: Suka, Tawa, - (- berarti tidak ada)",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-04",
+                    "keb": "FR-57, FR-60",
+                    "skenario": "Seluruh 12 jenis reaksi",
+                    "teknik": "EP valid",
+                    "data": "Suka, Cinta, Tawa, Terpesona, Kaget, Sedih, Marah, Mikir, Api, TepukTangan, Doa, Pesta",
+                    "langkah": "Pilih tiap jenis bergantian.",
+                    "harapan": "Setiap jenis diterima.",
+                    "aktual": "Jenis diterima: 12 dari 12",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-05",
+                    "keb": "FR-60, NFR-04",
+                    "skenario": "Reaksi dengan jenis di luar pilihan",
+                    "teknik": "EP tidak valid",
+                    "data": "jenis = \"Benci\"",
+                    "langkah": "Kirim permintaan reaksi.",
+                    "harapan": "Ditolak (HTTP 400); tidak tersimpan.",
+                    "aktual": "HTTP 400; pesan “Permintaan tidak dapat diproses: Reaksi tidak dikenal.”; reaksi tersimpan: -",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-06",
+                    "keb": "FR-60, NFR-04",
+                    "skenario": "Reaksi dengan jenis kosong",
+                    "teknik": "EP tidak valid",
+                    "data": "jenis = \"\"",
+                    "langkah": "Kirim permintaan reaksi.",
+                    "harapan": "Ditolak (HTTP 400); tidak tersimpan.",
+                    "aktual": "HTTP 400; pesan “Permintaan tidak dapat diproses: Reaksi tidak dikenal.”; reaksi tersimpan: -",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-07",
+                    "keb": "FR-58",
+                    "skenario": "Bereaksi pada postingan sendiri",
+                    "teknik": "EP valid",
+                    "data": "Pembuat memilih Suka",
+                    "langkah": "Pilih emoji pada postingan sendiri.",
+                    "harapan": "Diterima.",
+                    "aktual": "Reaksi tersimpan: Suka",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-REA-08",
+                    "keb": "FR-59, BR-20, NFR-27",
+                    "skenario": "Ringkasan reaksi dan kerahasiaan pemberi reaksi",
+                    "teknik": "EP valid",
+                    "data": "1 Suka dan 2 Tawa dari tiga Anggota",
+                    "langkah": "Anggota keempat membuka detail.",
+                    "harapan": "Tawa (2) tampil sebelum Suka (1); tidak ada identitas pemberi reaksi.",
+                    "aktual": "Urutan pada halaman: Suka (1) lalu Tawa (2); identitas pemberi reaksi bocor: tidak",
+                    "status": "Gagal"
+                }
+            ]
+        },
+        {
+            "kode": "LAP",
+            "nama": "Laporkan dan Tinjau Postingan (UC-17, UC-18)",
+            "kasus": [
+                {
+                    "id": "BB-LAP-01",
+                    "keb": "FR-24, FR-26",
+                    "skenario": "Melaporkan dengan alasan SARA",
+                    "teknik": "EP valid",
+                    "data": "Alasan = SARA, tanpa keterangan",
+                    "langkah": "Tekan Laporkan pada postingan orang lain, pilih alasan, kirim.",
+                    "harapan": "Laporan tersimpan berstatus \"Belum ditinjau\"; postingan tetap tayang.",
+                    "aktual": "HTTP 303 ke \/postingan\/100; pesan “Laporan diterima. Postingan tetap tayang sampai Admin memutuskan.”; laporan: 1; status BelumDitinjau; tetap tayang: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-02",
+                    "keb": "FR-24, FR-26",
+                    "skenario": "Melaporkan dengan alasan Hoaks",
+                    "teknik": "EP valid",
+                    "data": "Alasan = Hoaks, tanpa keterangan",
+                    "langkah": "Tekan Laporkan pada postingan orang lain, pilih alasan, kirim.",
+                    "harapan": "Laporan tersimpan berstatus \"Belum ditinjau\"; postingan tetap tayang.",
+                    "aktual": "HTTP 303 ke \/postingan\/101; pesan “Laporan diterima. Postingan tetap tayang sampai Admin memutuskan.”; laporan: 1; status BelumDitinjau; tetap tayang: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-03",
+                    "keb": "FR-24, FR-26",
+                    "skenario": "Melaporkan dengan alasan Spam",
+                    "teknik": "EP valid",
+                    "data": "Alasan = Spam, tanpa keterangan",
+                    "langkah": "Tekan Laporkan pada postingan orang lain, pilih alasan, kirim.",
+                    "harapan": "Laporan tersimpan berstatus \"Belum ditinjau\"; postingan tetap tayang.",
+                    "aktual": "HTTP 303 ke \/postingan\/102; pesan “Laporan diterima. Postingan tetap tayang sampai Admin memutuskan.”; laporan: 1; status BelumDitinjau; tetap tayang: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-04",
+                    "keb": "FR-24, FR-26",
+                    "skenario": "Melaporkan dengan alasan Pelecehan",
+                    "teknik": "EP valid",
+                    "data": "Alasan = Pelecehan, tanpa keterangan",
+                    "langkah": "Tekan Laporkan pada postingan orang lain, pilih alasan, kirim.",
+                    "harapan": "Laporan tersimpan berstatus \"Belum ditinjau\"; postingan tetap tayang.",
+                    "aktual": "HTTP 303 ke \/postingan\/103; pesan “Laporan diterima. Postingan tetap tayang sampai Admin memutuskan.”; laporan: 1; status BelumDitinjau; tetap tayang: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-05",
+                    "keb": "FR-24, FR-26",
+                    "skenario": "Melaporkan dengan alasan Lainnya",
+                    "teknik": "EP valid",
+                    "data": "Alasan = Lainnya, tanpa keterangan",
+                    "langkah": "Tekan Laporkan pada postingan orang lain, pilih alasan, kirim.",
+                    "harapan": "Laporan tersimpan berstatus \"Belum ditinjau\"; postingan tetap tayang.",
+                    "aktual": "HTTP 303 ke \/postingan\/104; pesan “Laporan diterima. Postingan tetap tayang sampai Admin memutuskan.”; laporan: 1; status BelumDitinjau; tetap tayang: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-06",
+                    "keb": "FR-24, NFR-04",
+                    "skenario": "Alasan laporan tidak dipilih",
+                    "teknik": "EP tidak valid",
+                    "data": "Alasan = \"\"",
+                    "langkah": "Kirim laporan.",
+                    "harapan": "Ditolak: \"Pilih alasan pelaporan.\"",
+                    "aktual": "HTTP 422; pesan “Pilih alasan pelaporan.”; laporan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-07",
+                    "keb": "FR-24, NFR-04",
+                    "skenario": "Alasan laporan di luar pilihan",
+                    "teknik": "EP tidak valid",
+                    "data": "Alasan = \"Bohong\"",
+                    "langkah": "Kirim laporan.",
+                    "harapan": "Ditolak: \"Pilih alasan pelaporan.\"",
+                    "aktual": "HTTP 422; pesan “Pilih alasan pelaporan.”; laporan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-08",
+                    "keb": "FR-24, NFR-04",
+                    "skenario": "Keterangan laporan 500 karakter",
+                    "teknik": "BVA",
+                    "data": "Keterangan = \"k\" × 500",
+                    "langkah": "Kirim laporan dengan keterangan.",
+                    "harapan": "Laporan tersimpan.",
+                    "aktual": "HTTP 303 ke \/postingan\/107; pesan “Laporan diterima. Postingan tetap tayang sampai Admin memutuskan.”; laporan: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-09",
+                    "keb": "FR-24, NFR-04",
+                    "skenario": "Keterangan laporan 501 karakter",
+                    "teknik": "BVA",
+                    "data": "Keterangan = \"k\" × 501",
+                    "langkah": "Kirim laporan dengan keterangan.",
+                    "harapan": "Ditolak: keterangan maksimal 500 karakter.",
+                    "aktual": "HTTP 422; pesan “Keterangan maksimal 500 karakter.”; laporan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-10",
+                    "keb": "FR-25, BR-09",
+                    "skenario": "Melaporkan postingan yang sama dua kali",
+                    "teknik": "EP tidak valid",
+                    "data": "Pelapor sama",
+                    "langkah": "Kirim laporan kedua.",
+                    "harapan": "Ditolak dengan pesan sudah pernah melaporkan; tetap satu laporan.",
+                    "aktual": "HTTP 303 ke \/postingan\/109; pesan “Anda sudah pernah melaporkan postingan ini.”; jumlah laporan: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-11",
+                    "keb": "FR-25, BR-09",
+                    "skenario": "Melaporkan postingan sendiri",
+                    "teknik": "EP tidak valid",
+                    "data": "Pelapor = pembuat",
+                    "langkah": "Kirim permintaan laporan atas postingan sendiri.",
+                    "harapan": "Ditolak (HTTP 403).",
+                    "aktual": "HTTP 403; pesan “Akses ditolak: Anda tidak dapat melaporkan postingan sendiri.”; laporan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-12",
+                    "keb": "FR-24",
+                    "skenario": "Admin mengirim laporan",
+                    "teknik": "EP (kelas peran)",
+                    "data": "Sesi Admin",
+                    "langkah": "Kirim permintaan laporan sebagai Admin.",
+                    "harapan": "Ditolak (HTTP 403): pelaporan dilakukan Anggota, Admin menindak lewat takedown.",
+                    "aktual": "HTTP 403; pesan “Akses ditolak: Pelaporan dilakukan oleh Anggota. Admin menindak lewat takedown.”; laporan: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-13",
+                    "keb": "FR-27, NFR-07",
+                    "skenario": "Daftar laporan masuk pada Panel Admin",
+                    "teknik": "EP valid",
+                    "data": "Postingan anonim dilaporkan 2 Anggota",
+                    "langkah": "Admin membuka tab Laporan.",
+                    "harapan": "Postingan tampil dengan alasan dan jumlah pelapor 2; nama pembuat anonim tidak ditampilkan pada daftar.",
+                    "aktual": "Postingan tampil: ya; alasan: ya; jumlah 2 pelapor: ya; nama pembuat tampil: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-LAP-14",
+                    "keb": "NFR-06",
+                    "skenario": "Anggota membuka Panel Admin dan daftar laporan",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi Anggota",
+                    "langkah": "Buka \/admin, \/admin\/laporan, \/admin\/laporan\/1, \/admin\/akun.",
+                    "harapan": "Semua ditolak (HTTP 403).",
+                    "aktual": "\/admin: 403; \/admin\/laporan: 403; \/admin\/laporan\/1: 403; \/admin\/akun: 403",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "TKD",
+            "nama": "Takedown dan Pembatalan (UC-18, UC-19, UC-31)",
+            "kasus": [
+                {
+                    "id": "BB-TKD-01",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 0 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"\"",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"; data tidak berubah.",
+                    "aktual": "HTTP 303 ke \/postingan\/113; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-02",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 4 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"rrrr\"",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"; data tidak berubah.",
+                    "aktual": "HTTP 303 ke \/postingan\/114; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-03",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 5 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"rrrrr\"",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Takedown diterapkan; alasan tersimpan tanpa spasi tepi.",
+                    "aktual": "HTTP 303 ke \/postingan\/115; pesan “Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.”; ditakedown: ya; panjang alasan tersimpan 5",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-04",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 255 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"r\" × 255",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Takedown diterapkan; alasan tersimpan tanpa spasi tepi.",
+                    "aktual": "HTTP 303 ke \/postingan\/116; pesan “Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.”; ditakedown: ya; panjang alasan tersimpan 255",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-05",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 256 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"r\" × 256",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"; data tidak berubah.",
+                    "aktual": "HTTP 303 ke \/postingan\/117; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-06",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 5 spasi",
+                    "teknik": "EP tidak valid",
+                    "data": "Alasan = \"     \"",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"; data tidak berubah.",
+                    "aktual": "HTTP 303 ke \/postingan\/118; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-07",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 4 huruf diapit spasi",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"  abcd  \"",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"; data tidak berubah.",
+                    "aktual": "HTTP 303 ke \/postingan\/119; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-08",
+                    "keb": "FR-29, FR-64",
+                    "skenario": "Alasan takedown 5 huruf diapit spasi",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"  abcde  \"",
+                    "langkah": "Admin membuka detail postingan, pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Takedown diterapkan; alasan tersimpan tanpa spasi tepi.",
+                    "aktual": "HTTP 303 ke \/postingan\/120; pesan “Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.”; ditakedown: ya; panjang alasan tersimpan 5",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-09",
+                    "keb": "FR-28, FR-64",
+                    "skenario": "Keputusan laporan dengan alasan 4 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"abcd\"",
+                    "langkah": "Pada Detail Laporan pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Ditolak; laporan tetap \"Belum ditinjau\" dan postingan tetap tayang.",
+                    "aktual": "HTTP 303 ke \/admin\/laporan\/121; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; status laporan BelumDitinjau; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-10",
+                    "keb": "FR-28, FR-42, FR-68, NFR-11",
+                    "skenario": "Keputusan laporan berupa takedown",
+                    "teknik": "EP valid",
+                    "data": "2 laporan pada satu postingan, alasan valid",
+                    "langkah": "Pada Detail Laporan pilih Takedown, isi alasan, konfirmasi.",
+                    "harapan": "Postingan di-takedown; kedua laporan \"Sudah diputuskan\" beserta Admin dan waktu; kedua pelapor diberi notifikasi tanpa identitas pembuat; tercatat pada log.",
+                    "aktual": "HTTP 303 ke \/admin\/laporan\/122; pesan “Postingan di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.”; laporan diputuskan: 2; notifikasi pelapor: 2; identitas pembuat pada notifikasi: tidak; catatan log: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-11",
+                    "keb": "FR-28",
+                    "skenario": "Tidak ada pilihan menolak laporan",
+                    "teknik": "EP tidak valid",
+                    "data": "Permintaan tolak laporan",
+                    "langkah": "Periksa Detail Laporan; kirim POST \/admin\/laporan\/{id}\/tolak.",
+                    "harapan": "Tombol tolak tidak ada; permintaan tidak dikenali (HTTP 404); laporan tetap \"Belum ditinjau\".",
+                    "aktual": "Tombol Tolak tampil: tidak; permintaan tolak: HTTP 404; status BelumDitinjau",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-12",
+                    "keb": "FR-28",
+                    "skenario": "Memutuskan laporan yang sudah diputuskan",
+                    "teknik": "EP tidak valid",
+                    "data": "Laporan berstatus Sudah diputuskan",
+                    "langkah": "Kirim takedown lewat laporan yang sama dua kali.",
+                    "harapan": "Permintaan kedua ditolak (HTTP 409).",
+                    "aktual": "HTTP 409; pesan “Permintaan tidak dapat diproses: Laporan ini sudah diputuskan.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-13",
+                    "keb": "FR-65, BR-22",
+                    "skenario": "Pembuat melihat postingannya yang di-takedown",
+                    "teknik": "EP (kelas pengamat: pembuat)",
+                    "data": "Sesi pembuat",
+                    "langkah": "Buka Beranda, detail, dan Profil.",
+                    "harapan": "Isi tampil disertai catatan takedown dan \"Alasan: ...\".",
+                    "aktual": "Isi, catatan, dan alasan tampil di Beranda: ya, detail: ya, Profil: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-14",
+                    "keb": "FR-29, FR-65, BR-22",
+                    "skenario": "Anggota lain terhadap postingan yang di-takedown",
+                    "teknik": "EP (kelas pengamat: Anggota lain)",
+                    "data": "Sesi Anggota lain",
+                    "langkah": "Buka Beranda, detail, dan Profil pembuat.",
+                    "harapan": "Tidak tampil di feed dan profil; detail HTTP 404; alasan tidak terlihat.",
+                    "aktual": "Tampil di feed atau profil: tidak; detail: HTTP 404",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-15",
+                    "keb": "FR-65",
+                    "skenario": "Admin melihat postingan yang di-takedown",
+                    "teknik": "EP (kelas pengamat: Admin)",
+                    "data": "Sesi Admin",
+                    "langkah": "Buka Beranda dan detail.",
+                    "harapan": "Tetap tampil beserta catatan dan alasan.",
+                    "aktual": "Tampil di feed Admin: ya; detail HTTP 200, alasan tampil: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-16",
+                    "keb": "FR-66",
+                    "skenario": "Konten yang di-takedown dibekukan",
+                    "teknik": "EP tidak valid",
+                    "data": "Edit dan hapus oleh pembuat; komentar, reaksi, laporan oleh Anggota lain",
+                    "langkah": "Kirim kelima permintaan ke postingan yang di-takedown.",
+                    "harapan": "Semua ditolak di server; tidak ada data berubah.",
+                    "aktual": "edit: HTTP 403; hapus: HTTP 403; komentar: HTTP 404; reaksi: HTTP 404; lapor: HTTP 404; data utuh: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-17",
+                    "keb": "FR-67, FR-68, FR-41",
+                    "skenario": "Membatalkan takedown postingan",
+                    "teknik": "EP valid",
+                    "data": "Postingan yang di-takedown",
+                    "langkah": "Admin memilih Batalkan Takedown lalu konfirmasi.",
+                    "harapan": "Tampil kembali bagi semua; alasan dikosongkan; tercatat BatalTakedown; pembuat diberi notifikasi.",
+                    "aktual": "HTTP 303 ke \/postingan\/129; pesan “Takedown dibatalkan. Postingan tampil kembali.”; detail bagi Anggota lain: HTTP 200; alasan kosong: ya; log: 1; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-18",
+                    "keb": "FR-29, FR-67",
+                    "skenario": "Takedown ganda",
+                    "teknik": "EP tidak valid",
+                    "data": "Postingan sudah di-takedown",
+                    "langkah": "Kirim permintaan sebagai Admin.",
+                    "harapan": "Ditolak (HTTP 409).",
+                    "aktual": "HTTP 409; pesan “Permintaan tidak dapat diproses: Postingan ini sudah di-takedown.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-19",
+                    "keb": "FR-29, FR-67",
+                    "skenario": "Batal takedown pada postingan yang tayang",
+                    "teknik": "EP tidak valid",
+                    "data": "Postingan tidak di-takedown",
+                    "langkah": "Kirim permintaan sebagai Admin.",
+                    "harapan": "Ditolak (HTTP 409).",
+                    "aktual": "HTTP 409; pesan “Permintaan tidak dapat diproses: Postingan ini tidak sedang di-takedown.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-20",
+                    "keb": "NFR-06, BR-21",
+                    "skenario": "Anggota mencoba takedown dan pembatalan",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi Anggota",
+                    "langkah": "Kirim permintaan takedown postingan, takedown komentar, dan pembatalan.",
+                    "harapan": "Semua ditolak (HTTP 403); data tidak berubah.",
+                    "aktual": "HTTP 403, 403, 403; data utuh: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-21",
+                    "keb": "FR-63, FR-64",
+                    "skenario": "Alasan takedown komentar 4 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"s\" × 4",
+                    "langkah": "Admin memilih titik tiga pada komentar, Takedown Komentar, isi alasan.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"",
+                    "aktual": "HTTP 303 ke \/postingan\/133?lihat=57#k57; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-22",
+                    "keb": "FR-63, FR-64",
+                    "skenario": "Alasan takedown komentar 5 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"s\" × 5",
+                    "langkah": "Admin memilih titik tiga pada komentar, Takedown Komentar, isi alasan.",
+                    "harapan": "Takedown diterapkan.",
+                    "aktual": "HTTP 303 ke \/postingan\/134?lihat=58#k58; pesan “Komentar di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.”; ditakedown: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-23",
+                    "keb": "FR-63, FR-64",
+                    "skenario": "Alasan takedown komentar 255 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"s\" × 255",
+                    "langkah": "Admin memilih titik tiga pada komentar, Takedown Komentar, isi alasan.",
+                    "harapan": "Takedown diterapkan.",
+                    "aktual": "HTTP 303 ke \/postingan\/135?lihat=59#k59; pesan “Komentar di-takedown. Lanjutkan penindakan terhadap pembuat bila perlu.”; ditakedown: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-24",
+                    "keb": "FR-63, FR-64",
+                    "skenario": "Alasan takedown komentar 256 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"s\" × 256",
+                    "langkah": "Admin memilih titik tiga pada komentar, Takedown Komentar, isi alasan.",
+                    "harapan": "Ditolak: \"Alasan takedown wajib diisi (5 sampai 255 karakter).\"",
+                    "aktual": "HTTP 303 ke \/postingan\/136?lihat=60#k60; pesan “Alasan takedown wajib diisi (5 sampai 255 karakter).”; ditakedown: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-25",
+                    "keb": "FR-63, FR-66",
+                    "skenario": "Pengguna lain melihat komentar yang di-takedown",
+                    "teknik": "EP (kelas pengamat: Anggota lain)",
+                    "data": "Komentar utama dengan satu balasan",
+                    "langkah": "Anggota lain membuka detail.",
+                    "harapan": "Hanya teks \"Komentar ini telah di-takedown oleh admin.\" tanpa nama, isi, alasan; balasan tetap tampil; tidak dihitung pada jumlah komentar.",
+                    "aktual": "Tanda takedown tampil: ya; nama\/isi\/alasan bocor: tidak; balasan tampil: ya; jumlah komentar: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-26",
+                    "keb": "FR-65",
+                    "skenario": "Penulis melihat komentarnya yang di-takedown",
+                    "teknik": "EP (kelas pengamat: pembuat)",
+                    "data": "Sesi penulis",
+                    "langkah": "Buka detail dan Komentar Saya.",
+                    "harapan": "Isi tetap tampil dengan catatan dan alasan.",
+                    "aktual": "Detail: ya; Komentar Saya: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-27",
+                    "keb": "FR-66",
+                    "skenario": "Membalas, mengedit, menghapus komentar yang di-takedown",
+                    "teknik": "EP tidak valid",
+                    "data": "Balas oleh Anggota lain; edit dan hapus oleh penulis",
+                    "langkah": "Kirim ketiga permintaan.",
+                    "harapan": "Semua ditolak (HTTP 403).",
+                    "aktual": "Balas: HTTP 403; edit: HTTP 403; hapus: HTTP 403",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-28",
+                    "keb": "FR-67",
+                    "skenario": "Membatalkan takedown komentar",
+                    "teknik": "EP valid",
+                    "data": "Komentar yang di-takedown",
+                    "langkah": "Admin memilih Batalkan Takedown.",
+                    "harapan": "Komentar tampil kembali bagi semua; alasan dikosongkan.",
+                    "aktual": "HTTP 303 ke \/postingan\/140?lihat=67#k67; pesan “Takedown dibatalkan. Komentar tampil kembali.”; tampil bagi Anggota lain: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-29",
+                    "keb": "FR-68, BR-23",
+                    "skenario": "Salinan teks komentar tetap ada setelah postingan dihapus pemiliknya",
+                    "teknik": "EP valid",
+                    "data": "Komentar di-takedown, lalu pemilik postingan menghapus postingan",
+                    "langkah": "Hapus postingan.",
+                    "harapan": "Komentar ikut terhapus; salinan teks tetap pada atribut bukti LogAkses.",
+                    "aktual": "Komentar terhapus: ya; bukti pada log: \"ISI-KOM-TKD\"",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-TKD-30",
+                    "keb": "NFR-11",
+                    "skenario": "Log Admin tidak dapat diubah atau dihapus oleh aplikasi",
+                    "teknik": "EP tidak valid",
+                    "data": "Perintah UPDATE dan DELETE dengan akun basis data aplikasi",
+                    "langkah": "Jalankan perintah terhadap tabel log_akses.",
+                    "harapan": "Keduanya ditolak basis data.",
+                    "aktual": "UPDATE: ditolak; DELETE: ditolak",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "IDN",
+            "nama": "Melihat Identitas Pembuat Anonim (UC-20)",
+            "kasus": [
+                {
+                    "id": "BB-IDN-01",
+                    "keb": "FR-30, FR-62, NFR-11, BR-06",
+                    "skenario": "Admin melihat pembuat Postingan anonim",
+                    "teknik": "EP valid",
+                    "data": "Postingan anonim",
+                    "langkah": "Pilih Lihat Pembuat.",
+                    "harapan": "Nama dan NIM pembuat tampil di Panel Admin; satu catatan log dibuat.",
+                    "aktual": "HTTP 303 ke \/admin\/identitas?jenis=Postingan&id=142; pesan “Khusus penindakan: Identitas hanya tampil di Panel Admin. Akses ini dicatat pada log dan tidak dapat diubah.”; identitas tampil: ya; catatan log: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-IDN-02",
+                    "keb": "FR-30, FR-62, NFR-11, BR-06",
+                    "skenario": "Admin melihat pembuat Komentar anonim",
+                    "teknik": "EP valid",
+                    "data": "Komentar anonim",
+                    "langkah": "Pilih Lihat Pembuat.",
+                    "harapan": "Nama dan NIM pembuat tampil di Panel Admin; satu catatan log dibuat.",
+                    "aktual": "HTTP 303 ke \/admin\/identitas?jenis=Komentar&id=71; pesan “Khusus penindakan: Identitas hanya tampil di Panel Admin. Akses ini dicatat pada log dan tidak dapat diubah.”; identitas tampil: ya; catatan log: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-IDN-03",
+                    "keb": "FR-30, NFR-11",
+                    "skenario": "Memuat ulang halaman identitas",
+                    "teknik": "EP tidak valid",
+                    "data": "Halaman identitas dimuat kedua kali tanpa menekan Lihat Pembuat",
+                    "langkah": "Muat ulang alamat halaman identitas.",
+                    "harapan": "Identitas tidak dimuat ulang; kembali ke postingan; log tidak bertambah.",
+                    "aktual": "HTTP 303 ke \/postingan\/144; pesan “Identitas tidak dimuat ulang otomatis. Tekan Lihat Pembuat lagi bila masih diperlukan.”; identitas tampil: tidak; total log: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-IDN-04",
+                    "keb": "NFR-06, NFR-07",
+                    "skenario": "Anggota mencoba melihat identitas",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi Anggota",
+                    "langkah": "Kirim POST \/admin\/identitas.",
+                    "harapan": "Ditolak (HTTP 403); tidak ada log.",
+                    "aktual": "HTTP 403; pesan “Akses ditolak: Halaman ini khusus Admin.”; catatan log: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-IDN-05",
+                    "keb": "FR-30, NFR-04",
+                    "skenario": "Permintaan identitas untuk konten tidak anonim",
+                    "teknik": "EP tidak valid",
+                    "data": "objekJenis = Postingan",
+                    "langkah": "Kirim POST \/admin\/identitas sebagai Admin.",
+                    "harapan": "Ditolak (HTTP 400).",
+                    "aktual": "HTTP 400; pesan “Permintaan tidak dapat diproses: Konten ini tidak anonim.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-IDN-06",
+                    "keb": "FR-30, NFR-04",
+                    "skenario": "Permintaan identitas untuk jenis objek tidak dikenal",
+                    "teknik": "EP tidak valid",
+                    "data": "objekJenis = Pengguna",
+                    "langkah": "Kirim POST \/admin\/identitas sebagai Admin.",
+                    "harapan": "Ditolak (HTTP 400).",
+                    "aktual": "HTTP 400; pesan “Permintaan tidak dapat diproses: Halaman tidak tersedia.”",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "SKS",
+            "nama": "Poin Pelanggaran dan Sanksi (UC-21, UC-22)",
+            "kasus": [
+                {
+                    "id": "BB-SKS-01",
+                    "keb": "FR-31, FR-33, FR-40, BR-11",
+                    "skenario": "Penambahan poin menjadi 1",
+                    "teknik": "BVA (Tabel 1)",
+                    "data": "Akun berpoin 0",
+                    "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
+                    "harapan": "Sanksi Peringatan; status Terverifikasi; tanpa email; notifikasi Sanksi dibuat.",
+                    "aktual": "HTTP 303 ke \/profil\/119; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1; sanksi Peringatan; status Terverifikasi; email: 0; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-02",
+                    "keb": "FR-31, FR-33, FR-40, BR-11",
+                    "skenario": "Penambahan poin menjadi 2",
+                    "teknik": "BVA (Tabel 1)",
+                    "data": "Akun berpoin 1",
+                    "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
+                    "harapan": "Sanksi PeringatanAkhir; status Terverifikasi; tanpa email; notifikasi Sanksi dibuat.",
+                    "aktual": "HTTP 303 ke \/profil\/120; pesan “Poin ditambahkan. Peringatan akhir dicatat.”; poin 2; sanksi PeringatanAkhir; status Terverifikasi; email: 0; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-03",
+                    "keb": "FR-31, FR-33, FR-40, BR-11",
+                    "skenario": "Penambahan poin menjadi 3",
+                    "teknik": "BVA (Tabel 1)",
+                    "data": "Akun berpoin 2",
+                    "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
+                    "harapan": "Sanksi Suspend 3 hari; status Suspend; email dikirim; notifikasi Sanksi dibuat.",
+                    "aktual": "HTTP 303 ke \/profil\/121; pesan “Poin ditambahkan. Akun disuspend 3 hari. Email pemberitahuan dikirim.”; poin 3; sanksi Suspend 3 hari; status Suspend; email: 1; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-04",
+                    "keb": "FR-31, FR-33, FR-40, BR-11",
+                    "skenario": "Penambahan poin menjadi 4",
+                    "teknik": "BVA (Tabel 1)",
+                    "data": "Akun berpoin 3",
+                    "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
+                    "harapan": "Sanksi Suspend 7 hari; status Suspend; email dikirim; notifikasi Sanksi dibuat.",
+                    "aktual": "HTTP 303 ke \/profil\/122; pesan “Poin ditambahkan. Akun disuspend 7 hari. Email pemberitahuan dikirim.”; poin 4; sanksi Suspend 7 hari; status Suspend; email: 1; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-05",
+                    "keb": "FR-31, FR-33, FR-40, BR-11",
+                    "skenario": "Penambahan poin menjadi 5",
+                    "teknik": "BVA (Tabel 1)",
+                    "data": "Akun berpoin 4",
+                    "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
+                    "harapan": "Sanksi NonaktifPermanen; status Nonaktif; email dikirim; notifikasi Sanksi dibuat.",
+                    "aktual": "HTTP 303 ke \/profil\/123; pesan “Poin ditambahkan. Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; poin 5; sanksi NonaktifPermanen; status Nonaktif; email: 1; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-06",
+                    "keb": "FR-31, FR-33, FR-40, BR-11",
+                    "skenario": "Penambahan poin menjadi 6",
+                    "teknik": "BVA (Tabel 1)",
+                    "data": "Akun berpoin 5 (sudah nonaktif)",
+                    "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
+                    "harapan": "Sanksi NonaktifPermanen; status Nonaktif; email dikirim; notifikasi Sanksi dibuat.",
+                    "aktual": "HTTP 303 ke \/profil\/124; pesan “Poin ditambahkan. Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; poin 6; sanksi NonaktifPermanen; status Nonaktif; email: 1; notifikasi: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-07",
+                    "keb": "FR-31, NFR-04",
+                    "skenario": "Alasan poin pelanggaran 0 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"p\" × 0",
+                    "langkah": "Tambah poin dengan alasan tersebut.",
+                    "harapan": "Ditolak: alasan wajib diisi (maksimal 500 karakter).",
+                    "aktual": "HTTP 303 ke \/profil\/125; pesan “Alasan wajib diisi (maksimal 500 karakter).”; poin 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-08",
+                    "keb": "FR-31, NFR-04",
+                    "skenario": "Alasan poin pelanggaran 1 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"p\" × 1",
+                    "langkah": "Tambah poin dengan alasan tersebut.",
+                    "harapan": "Poin bertambah.",
+                    "aktual": "HTTP 303 ke \/profil\/126; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-09",
+                    "keb": "FR-31, NFR-04",
+                    "skenario": "Alasan poin pelanggaran 500 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"p\" × 500",
+                    "langkah": "Tambah poin dengan alasan tersebut.",
+                    "harapan": "Poin bertambah.",
+                    "aktual": "HTTP 303 ke \/profil\/127; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-10",
+                    "keb": "FR-31, NFR-04",
+                    "skenario": "Alasan poin pelanggaran 501 karakter",
+                    "teknik": "BVA",
+                    "data": "Alasan = \"p\" × 501",
+                    "langkah": "Tambah poin dengan alasan tersebut.",
+                    "harapan": "Ditolak: alasan wajib diisi (maksimal 500 karakter).",
+                    "aktual": "HTTP 303 ke \/profil\/128; pesan “Alasan wajib diisi (maksimal 500 karakter).”; poin 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-11",
+                    "keb": "FR-32, FR-33",
+                    "skenario": "Suspend langsung 0 hari",
+                    "teknik": "BVA (1 sampai 365)",
+                    "data": "jenis = Suspend, hari = 0",
+                    "langkah": "Pada profil akun pilih Sanksi Langsung.",
+                    "harapan": "Ditolak: jumlah hari suspend 1 sampai 365.",
+                    "aktual": "HTTP 303 ke \/profil\/129; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi; email: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-12",
+                    "keb": "FR-32, FR-33",
+                    "skenario": "Suspend langsung 1 hari",
+                    "teknik": "BVA (1 sampai 365)",
+                    "data": "jenis = Suspend, hari = 1",
+                    "langkah": "Pada profil akun pilih Sanksi Langsung.",
+                    "harapan": "Akun disuspend 1 hari dan diberi email.",
+                    "aktual": "HTTP 303 ke \/profil\/130; pesan “Akun disuspend 1 hari. Email pemberitahuan dikirim.”; status Suspend; email: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-13",
+                    "keb": "FR-32, FR-33",
+                    "skenario": "Suspend langsung 365 hari",
+                    "teknik": "BVA (1 sampai 365)",
+                    "data": "jenis = Suspend, hari = 365",
+                    "langkah": "Pada profil akun pilih Sanksi Langsung.",
+                    "harapan": "Akun disuspend 365 hari dan diberi email.",
+                    "aktual": "HTTP 303 ke \/profil\/131; pesan “Akun disuspend 365 hari. Email pemberitahuan dikirim.”; status Suspend; email: 1",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-14",
+                    "keb": "FR-32, FR-33",
+                    "skenario": "Suspend langsung 366 hari",
+                    "teknik": "BVA (1 sampai 365)",
+                    "data": "jenis = Suspend, hari = 366",
+                    "langkah": "Pada profil akun pilih Sanksi Langsung.",
+                    "harapan": "Ditolak: jumlah hari suspend 1 sampai 365.",
+                    "aktual": "HTTP 303 ke \/profil\/132; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi; email: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-15",
+                    "keb": "FR-32, NFR-04",
+                    "skenario": "Jumlah hari suspend bukan bilangan bulat (7abc)",
+                    "teknik": "EP tidak valid",
+                    "data": "jenis = Suspend, hari = \"7abc\" (dikirim langsung ke server)",
+                    "langkah": "Kirim formulir Sanksi Langsung dengan nilai tersebut.",
+                    "harapan": "Ditolak karena format jumlah hari tidak valid; akun tidak disuspend.",
+                    "aktual": "HTTP 303 ke \/profil\/133; pesan “Akun disuspend 7 hari. Email pemberitahuan dikirim.”; status Suspend; jumlah hari tersimpan 7",
+                    "status": "Gagal"
+                },
+                {
+                    "id": "BB-SKS-16",
+                    "keb": "FR-32, NFR-04",
+                    "skenario": "Jumlah hari suspend bukan bilangan bulat (3.9)",
+                    "teknik": "EP tidak valid",
+                    "data": "jenis = Suspend, hari = \"3.9\" (dikirim langsung ke server)",
+                    "langkah": "Kirim formulir Sanksi Langsung dengan nilai tersebut.",
+                    "harapan": "Ditolak karena format jumlah hari tidak valid; akun tidak disuspend.",
+                    "aktual": "HTTP 303 ke \/profil\/134; pesan “Akun disuspend 3 hari. Email pemberitahuan dikirim.”; status Suspend; jumlah hari tersimpan 3",
+                    "status": "Gagal"
+                },
+                {
+                    "id": "BB-SKS-17",
+                    "keb": "FR-32, FR-33",
+                    "skenario": "Nonaktif permanen langsung",
+                    "teknik": "EP valid",
+                    "data": "jenis = NonaktifPermanen",
+                    "langkah": "Pilih Sanksi Langsung nonaktif permanen.",
+                    "harapan": "Status \"Nonaktif\"; email memuat alasan.",
+                    "aktual": "HTTP 303 ke \/profil\/135; pesan “Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; status Nonaktif; email memuat alasan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-18",
+                    "keb": "FR-32",
+                    "skenario": "Jenis sanksi langsung di luar pilihan",
+                    "teknik": "EP tidak valid",
+                    "data": "jenis = Peringatan",
+                    "langkah": "Kirim formulir dengan jenis tersebut.",
+                    "harapan": "Ditolak.",
+                    "aktual": "HTTP 303 ke \/profil\/136; pesan “Pilih suspend sementara atau nonaktif permanen.”; status Terverifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-19",
+                    "keb": "FR-32, BR-01",
+                    "skenario": "Sesi akun yang disuspend gugur lalu dipulihkan",
+                    "teknik": "EP valid",
+                    "data": "Akun aktif sedang login",
+                    "langkah": "Admin menyuspend; pengguna memuat Beranda; Admin memulihkan; pengguna login lagi.",
+                    "harapan": "Sesi lama ditolak; setelah dipulihkan dapat login.",
+                    "aktual": "Sesi lama: HTTP 303; HTTP 303 ke \/admin\/akun; pesan “Akun dipulihkan dan keputusan dicatat.”; login sesudah dipulihkan ke \/",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-20",
+                    "keb": "FR-32, BR-12",
+                    "skenario": "Sanksi terhadap akun Admin",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM 201911001",
+                    "langkah": "Kirim sanksi langsung.",
+                    "harapan": "Ditolak (HTTP 403).",
+                    "aktual": "HTTP 403; pesan “Akses ditolak: Akun Admin tidak dapat dikenai sanksi lewat aplikasi.”; status Terverifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-21",
+                    "keb": "FR-32, BR-12",
+                    "skenario": "Sanksi terhadap akun yang belum diverifikasi",
+                    "teknik": "EP tidak valid",
+                    "data": "NIM 202112888",
+                    "langkah": "Kirim sanksi langsung.",
+                    "harapan": "Ditolak (HTTP 403).",
+                    "aktual": "HTTP 403; pesan “Akses ditolak: Sanksi hanya untuk akun yang sudah diverifikasi.”; status MenungguVerifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SKS-22",
+                    "keb": "NFR-06",
+                    "skenario": "Anggota mencoba memberi sanksi",
+                    "teknik": "EP tidak valid",
+                    "data": "Sesi Anggota",
+                    "langkah": "Kirim POST tambah poin atas akun lain.",
+                    "harapan": "Ditolak (HTTP 403).",
+                    "aktual": "HTTP 403; pesan “Akses ditolak: Halaman ini khusus Admin.”; poin 0",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "PRF",
+            "nama": "Profil dan Foto Profil (UC-23, UC-24)",
+            "kasus": [
+                {
+                    "id": "BB-PRF-01",
+                    "keb": "FR-34, FR-35, FR-36",
+                    "skenario": "Pemilik melihat profilnya",
+                    "teknik": "EP (kelas pengamat: pemilik)",
+                    "data": "Akun berpoin 2 dengan postingan anonim dan bernama",
+                    "langkah": "Buka menu Profil.",
+                    "harapan": "Nama, NIM, lama bergabung, poin, dan kedua postingan tampil.",
+                    "aktual": "Nama: ya; NIM: ya; lama bergabung: ya; poin: ya; kedua postingan: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-02",
+                    "keb": "FR-35, FR-36, NFR-07",
+                    "skenario": "Anggota lain melihat profil pengguna",
+                    "teknik": "EP (kelas pengamat: Anggota lain)",
+                    "data": "Akun berpoin 2 dengan postingan anonim dan bernama",
+                    "langkah": "Buka profil pengguna tersebut.",
+                    "harapan": "Postingan anonim tidak tampil; poin tidak tampil.",
+                    "aktual": "Postingan bernama: ya; postingan anonim: tidak; poin tampil: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-03",
+                    "keb": "FR-35, FR-36, NFR-07",
+                    "skenario": "Admin melihat profil pengguna",
+                    "teknik": "EP (kelas pengamat: Admin)",
+                    "data": "Akun berpoin 2 dengan postingan anonim dan bernama",
+                    "langkah": "Buka profil pengguna tersebut.",
+                    "harapan": "Postingan anonim tidak tampil; poin tampil.",
+                    "aktual": "Postingan bernama: ya; postingan anonim: tidak; poin tampil: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-04",
+                    "keb": "FR-37, NFR-23",
+                    "skenario": "Ganti foto profil: PNG",
+                    "teknik": "EP valid",
+                    "data": "Berkas PNG",
+                    "langkah": "Pada Profil pilih Ganti Foto Profil, unggah, simpan.",
+                    "harapan": "Foto profil diperbarui.",
+                    "aktual": "HTTP 303 ke \/profil; pesan “Foto profil diperbarui.”; foto profil terisi: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-05",
+                    "keb": "FR-37, NFR-23",
+                    "skenario": "Ganti foto profil: JPG",
+                    "teknik": "EP valid",
+                    "data": "Berkas JPG",
+                    "langkah": "Pada Profil pilih Ganti Foto Profil, unggah, simpan.",
+                    "harapan": "Foto profil diperbarui.",
+                    "aktual": "HTTP 303 ke \/profil; pesan “Foto profil diperbarui.”; foto profil terisi: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-06",
+                    "keb": "FR-37, NFR-23",
+                    "skenario": "Ganti foto profil: GIF",
+                    "teknik": "EP tidak valid",
+                    "data": "Berkas GIF",
+                    "langkah": "Pada Profil pilih Ganti Foto Profil, unggah, simpan.",
+                    "harapan": "Ditolak; foto lama tetap dipakai.",
+                    "aktual": "HTTP 303 ke \/profil; pesan “Foto harus JPG atau PNG, maksimal 2 MB. Foto lama tetap dipakai.”; foto profil terisi: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-07",
+                    "keb": "FR-37, NFR-23",
+                    "skenario": "Ganti foto profil: bukan gambar",
+                    "teknik": "EP tidak valid",
+                    "data": "Berkas bukan gambar",
+                    "langkah": "Pada Profil pilih Ganti Foto Profil, unggah, simpan.",
+                    "harapan": "Ditolak; foto lama tetap dipakai.",
+                    "aktual": "HTTP 303 ke \/profil; pesan “Foto harus JPG atau PNG, maksimal 2 MB. Foto lama tetap dipakai.”; foto profil terisi: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-08",
+                    "keb": "FR-37, NFR-23",
+                    "skenario": "Ganti foto profil: tepat 2 MB",
+                    "teknik": "BVA",
+                    "data": "Berkas tepat 2 MB",
+                    "langkah": "Pada Profil pilih Ganti Foto Profil, unggah, simpan.",
+                    "harapan": "Foto profil diperbarui.",
+                    "aktual": "HTTP 303 ke \/profil; pesan “Foto profil diperbarui.”; foto profil terisi: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-PRF-09",
+                    "keb": "FR-37, NFR-23",
+                    "skenario": "Ganti foto profil: 2 MB lebih 1 byte",
+                    "teknik": "BVA",
+                    "data": "Berkas 2 MB lebih 1 byte",
+                    "langkah": "Pada Profil pilih Ganti Foto Profil, unggah, simpan.",
+                    "harapan": "Ditolak; foto lama tetap dipakai.",
+                    "aktual": "HTTP 303 ke \/profil; pesan “Foto harus JPG atau PNG, maksimal 2 MB. Foto lama tetap dipakai.”; foto profil terisi: tidak",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "NTF",
+            "nama": "Notifikasi (UC-25, UC-26, UC-27)",
+            "kasus": [
+                {
+                    "id": "BB-NTF-01",
+                    "keb": "FR-38, BR-13",
+                    "skenario": "Komentar pengguna lain dan komentar sendiri",
+                    "teknik": "EP valid dan tidak valid",
+                    "data": "Satu komentar orang lain, satu komentar pemilik postingan",
+                    "langkah": "Kirim kedua komentar.",
+                    "harapan": "Hanya komentar orang lain yang menghasilkan notifikasi KomentarBaru.",
+                    "aktual": "Setelah komentar sendiri: 0; setelah komentar orang lain: 1 (“Penguji Nomor 19 mengomentari postingan Anda: “orang lain””)",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-02",
+                    "keb": "FR-38, NFR-25, BR-14",
+                    "skenario": "Notifikasi komentar anonim, penerima Admin",
+                    "teknik": "EP valid",
+                    "data": "Komentar anonim pada postingan Admin",
+                    "langkah": "Admin membuka halaman Notifikasi.",
+                    "harapan": "Ditulis \"Anonim\" tanpa nama penulis, juga bagi Admin.",
+                    "aktual": "Pesan: “Anonim mengomentari postingan Anda: “RAHASIA-NOTIF””; nama penulis tampil: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-03",
+                    "keb": "FR-52",
+                    "skenario": "Penerima dan kalimat notifikasi balasan atas balasan",
+                    "teknik": "EP valid",
+                    "data": "Pemilik postingan P, pemilik komentar utama U, pemilik balasan B; C membalas balasan B",
+                    "langkah": "C mengirim balasan.",
+                    "harapan": "P: \"mengomentari postingan Anda\"; U: \"membalas di utas komentar Anda\"; B: \"membalas balasan Anda\"; C tidak diberi notifikasi.",
+                    "aktual": "P: Penguji Nomor 125 mengomentari postingan Anda: “balas balasan” | U: Penguji Nomor 125 membalas di utas komentar Anda: “balas balasan” | B: Penguji Nomor 125 membalas balasan Anda: “balas balasan” | C: 0 notifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-04",
+                    "keb": "FR-52, BR-13",
+                    "skenario": "Pemilik postingan sekaligus pemilik komentar utama",
+                    "teknik": "EP valid",
+                    "data": "P menulis komentar utama pada postingannya; C membalas",
+                    "langkah": "C mengirim balasan.",
+                    "harapan": "P hanya menerima satu notifikasi.",
+                    "aktual": "1 notifikasi: Penguji Nomor 19 membalas komentar Anda: “balas”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-05",
+                    "keb": "FR-43, FR-45",
+                    "skenario": "Angka belum dibaca dan membuka notifikasi",
+                    "teknik": "EP valid",
+                    "data": "Satu notifikasi belum dibaca",
+                    "langkah": "Buka Beranda, lalu pilih notifikasi.",
+                    "harapan": "Angka 1 tampil; setelah dipilih ditandai dibaca, membuka detail postingan, dan angka hilang.",
+                    "aktual": "Angka 1 tampil: ya; membuka ke \/postingan\/158?lihat=80#k80; angka masih tampil: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-06",
+                    "keb": "FR-45",
+                    "skenario": "Membuka notifikasi dari postingan yang sudah dihapus",
+                    "teknik": "EP tidak valid",
+                    "data": "Notifikasi KeputusanLaporan atas postingan yang kemudian dihapus",
+                    "langkah": "Pilih notifikasi tersebut.",
+                    "harapan": "Muncul pesan postingan tidak tersedia.",
+                    "aktual": "HTTP 303 ke \/notifikasi?tidak_tersedia=1; pesan “Postingan ini sudah tidak tersedia.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-07",
+                    "keb": "FR-45, BR-22",
+                    "skenario": "Pelapor membuka notifikasi atas postingan yang di-takedown",
+                    "teknik": "EP tidak valid",
+                    "data": "Notifikasi KeputusanLaporan",
+                    "langkah": "Pelapor memilih notifikasi.",
+                    "harapan": "Muncul pesan postingan tidak tersedia.",
+                    "aktual": "HTTP 303 ke \/notifikasi?tidak_tersedia=1; pesan “Postingan ini sudah tidak tersedia.”",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-08",
+                    "keb": "FR-46",
+                    "skenario": "Tandai semua dibaca",
+                    "teknik": "EP valid",
+                    "data": "3 notifikasi belum dibaca",
+                    "langkah": "Tekan Tandai semua dibaca.",
+                    "harapan": "Seluruh notifikasi milik pengguna menjadi dibaca.",
+                    "aktual": "Belum dibaca: 3 menjadi 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-09",
+                    "keb": "FR-44, BR-13",
+                    "skenario": "Halaman Notifikasi dengan 50 notifikasi",
+                    "teknik": "BVA (maksimal 50)",
+                    "data": "50 notifikasi",
+                    "langkah": "Buka halaman Notifikasi.",
+                    "harapan": "Tampil 50 notifikasi terbaru.",
+                    "aktual": "Tampil 50 notifikasi; terbaru di atas: ya; notifikasi pertama masih tampil: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-10",
+                    "keb": "FR-44, BR-13",
+                    "skenario": "Halaman Notifikasi dengan 51 notifikasi",
+                    "teknik": "BVA (maksimal 50)",
+                    "data": "51 notifikasi",
+                    "langkah": "Buka halaman Notifikasi.",
+                    "harapan": "Tampil 50 notifikasi terbaru.",
+                    "aktual": "Tampil 50 notifikasi; terbaru di atas: ya; notifikasi pertama masih tampil: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-11",
+                    "keb": "NFR-25",
+                    "skenario": "Membuka notifikasi milik orang lain",
+                    "teknik": "EP tidak valid",
+                    "data": "ID notifikasi milik pengguna lain",
+                    "langkah": "Kirim permintaan buka.",
+                    "harapan": "Ditolak (HTTP 404); tetap belum dibaca.",
+                    "aktual": "HTTP 404; pesan “Tidak ditemukan: Notifikasi tidak ditemukan.”; dibaca: tidak",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-12",
+                    "keb": "FR-38, FR-52",
+                    "skenario": "Notifikasi ikut terhapus saat komentar dihapus",
+                    "teknik": "EP valid",
+                    "data": "Komentar yang menimbulkan notifikasi",
+                    "langkah": "Penulis menghapus komentarnya.",
+                    "harapan": "Notifikasi terkait terhapus.",
+                    "aktual": "Notifikasi: 1 menjadi 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-13",
+                    "keb": "FR-41, FR-68",
+                    "skenario": "Notifikasi takedown bagi pembuat",
+                    "teknik": "EP valid",
+                    "data": "Takedown postingan dengan alasan",
+                    "langkah": "Admin men-takedown postingan.",
+                    "harapan": "Pembuat menerima notifikasi jenis Takedown yang memuat alasan.",
+                    "aktual": "1 notifikasi: Postingan Anda di-takedown oleh Admin: “kena”. Alasan: ALASAN-NOTIF",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-NTF-14",
+                    "keb": "BR-20, BR-13",
+                    "skenario": "Dilihat dan reaksi tidak menghasilkan notifikasi",
+                    "teknik": "EP tidak valid (tanpa notifikasi)",
+                    "data": "Anggota lain melihat dan bereaksi",
+                    "langkah": "Buka detail lalu beri reaksi.",
+                    "harapan": "Pemilik tidak menerima notifikasi.",
+                    "aktual": "Notifikasi pemilik: 0",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "SMT",
+            "nama": "Pengiriman Email SMTP (FR-47)",
+            "kasus": [
+                {
+                    "id": "BB-SMT-01",
+                    "keb": "FR-47",
+                    "skenario": "SMTP belum dikonfigurasi",
+                    "teknik": "EP (kelas konfigurasi kosong)",
+                    "data": "Berkas pengaturan SMTP tidak ada",
+                    "langkah": "Minta reset kata sandi.",
+                    "harapan": "Email disimulasikan sebagai berkas; aksi tetap berjalan.",
+                    "aktual": "HTTP 200; pesan “Permintaan diterima: Jika NIM terdaftar, kata sandi sementara telah dikirim ke email terdaftar. Gunakan untuk masuk, lalu Anda diminta menggantinya.”; berkas email dibuat: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SMT-02",
+                    "keb": "FR-47, FR-04",
+                    "skenario": "SMTP terkonfigurasi dan dapat dijangkau",
+                    "teknik": "EP valid",
+                    "data": "Server SMTP tiruan lokal",
+                    "langkah": "Admin menyetujui akun.",
+                    "harapan": "Email dikirim lewat SMTP ke alamat pendaftar.",
+                    "aktual": "HTTP 303 ke \/admin\/verifikasi; pesan “Akun disetujui. Email dikirim dan foto KTM dihapus.”; server SMTP menerima email untuk pendaftar: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SMT-03",
+                    "keb": "FR-47, NFR-26",
+                    "skenario": "Server SMTP tidak dapat dijangkau",
+                    "teknik": "EP tidak valid",
+                    "data": "Port SMTP tertutup",
+                    "langkah": "Admin menyetujui akun.",
+                    "harapan": "Keputusan tetap tersimpan; Admin diberi tahu email gagal.",
+                    "aktual": "HTTP 303 ke \/admin\/verifikasi; pesan “Akun disetujui dan foto KTM dihapus, tetapi email gagal dikirim. Periksa pengaturan SMTP.”; status Terverifikasi",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-SMT-04",
+                    "keb": "NFR-24",
+                    "skenario": "Berkas konfigurasi tidak dapat diakses dari web",
+                    "teknik": "EP tidak valid",
+                    "data": "Alamat \/config\/smtp.php dan \/..\/config\/lokal.php",
+                    "langkah": "Buka alamat tersebut tanpa login dan dengan login.",
+                    "harapan": "Isi berkas tidak pernah terkirim.",
+                    "aktual": "HTTP 404, 404, 404, 404; isi konfigurasi terkirim: tidak",
+                    "status": "Lulus"
+                }
+            ]
+        },
+        {
+            "kode": "KMN",
+            "nama": "Keamanan Lintas Fitur (NFR-06, NFR-18, NFR-22)",
+            "kasus": [
+                {
+                    "id": "BB-KMN-01",
+                    "keb": "NFR-18",
+                    "skenario": "Permintaan POST tanpa token CSRF",
+                    "teknik": "EP tidak valid",
+                    "data": "Buat postingan tanpa token",
+                    "langkah": "Kirim POST \/postingan secara langsung.",
+                    "harapan": "Ditolak (HTTP 419); tidak ada postingan baru.",
+                    "aktual": "HTTP 419; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KMN-02",
+                    "keb": "NFR-18",
+                    "skenario": "Permintaan POST token salah CSRF",
+                    "teknik": "EP tidak valid",
+                    "data": "Buat postingan token salah",
+                    "langkah": "Kirim POST \/postingan secara langsung.",
+                    "harapan": "Ditolak (HTTP 419); tidak ada postingan baru.",
+                    "aktual": "HTTP 419; postingan baru: 0",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KMN-03",
+                    "keb": "NFR-18",
+                    "skenario": "Aksi perubahan data lewat GET",
+                    "teknik": "EP tidak valid",
+                    "data": "GET \/postingan\/{id}\/hapus oleh pembuat",
+                    "langkah": "Buka alamat hapus sebagai tautan.",
+                    "harapan": "Tidak dilayani (HTTP 404); postingan tetap ada.",
+                    "aktual": "HTTP 404; postingan masih ada: ya",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KMN-04",
+                    "keb": "NFR-06, BR-01",
+                    "skenario": "Tamu membuka halaman yang memerlukan login",
+                    "teknik": "EP tidak valid",
+                    "data": "Tanpa sesi: \/, \/notifikasi, \/profil, \/komentar-saya, \/admin",
+                    "langkah": "Buka tiap alamat.",
+                    "harapan": "Semua dialihkan ke halaman Masuk.",
+                    "aktual": "\/: 303 ke \/masuk; \/notifikasi: 303 ke \/masuk; \/profil: 303 ke \/masuk; \/komentar-saya: 303 ke \/masuk; \/admin: 303 ke \/masuk",
+                    "status": "Lulus"
+                },
+                {
+                    "id": "BB-KMN-05",
+                    "keb": "NFR-22",
+                    "skenario": "Header keamanan",
+                    "teknik": "EP valid",
+                    "data": "Halaman Masuk dan Beranda",
+                    "langkah": "Periksa header respons.",
+                    "harapan": "Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, dan Referrer-Policy terkirim.",
+                    "aktual": "Keempat header ada pada kedua halaman (HSTS tidak diuji karena lingkungan HTTP lokal)",
+                    "status": "Lulus"
+                }
+            ]
+        }
+    ]
+}

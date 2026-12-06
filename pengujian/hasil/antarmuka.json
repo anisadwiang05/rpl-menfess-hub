@@ -1,0 +1,130 @@
+{
+  "waktu": "2026-12-06",
+  "alat": "Peramban terpasang (Chromium) pada lebar 1280 piksel dan 360 piksel",
+  "kelompok": {
+    "kode": "ANT",
+    "nama": "Antarmuka (diuji langsung di peramban)",
+    "kasus": [
+      {
+        "id": "BB-ANT-01",
+        "keb": "FR-07",
+        "uc": "UC-05",
+        "skenario": "Membatalkan dialog konfirmasi keluar",
+        "teknik": "EP valid",
+        "data": "Sesi Anggota (202112345)",
+        "langkah": "Buka menu akun, pilih Keluar, tekan Batal pada dialog.",
+        "harapan": "Dialog \"Keluar dari akun?\" tampil; setelah Batal, sesi tetap aktif.",
+        "aktual": "Dialog \"Keluar dari akun?\" tampil; setelah Batal dialog tertutup, tetap di Beranda, dan masih masuk.",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-02",
+        "keb": "FR-07, NFR-19",
+        "uc": "UC-05",
+        "skenario": "Mengonfirmasi keluar lalu menekan Kembali",
+        "teknik": "EP valid",
+        "data": "Sesi Anggota (202112345)",
+        "langkah": "Buka menu akun, pilih Keluar, konfirmasi, lalu tekan tombol Kembali pada peramban.",
+        "harapan": "Sesi berakhir; halaman lama tidak dapat dipakai lagi.",
+        "aktual": "Diarahkan ke /masuk dengan pesan \"Anda sudah keluar.\"; setelah Kembali, peramban berakhir di halaman Masuk.",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-03",
+        "keb": "NFR-13, FR-13",
+        "uc": "UC-09",
+        "skenario": "Membuat postingan dari Beranda dalam tiga langkah",
+        "teknik": "EP valid",
+        "data": "Teks \"ANT uji tiga langkah\"",
+        "langkah": "(1) Tekan Buat Postingan; (2) isi teks; (3) tekan Kirim.",
+        "harapan": "Postingan tayang dalam maksimal tiga langkah.",
+        "aktual": "Tiga langkah; postingan tampil paling atas dengan pesan \"Postingan sudah tayang.\"",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-04",
+        "keb": "FR-59, FR-60",
+        "uc": "UC-29",
+        "skenario": "Mengganti reaksi tanpa berpindah halaman",
+        "teknik": "EP valid",
+        "data": "Postingan dengan reaksi Suka milik pengguna dan 2 reaksi Sedih",
+        "langkah": "Pada Beranda, tekan keping reaksi Sedih.",
+        "harapan": "Reaksi diganti, ringkasan diperbarui, halaman tidak dimuat ulang.",
+        "aktual": "Ringkasan menjadi \"Sedih, 3 reaksi\"; alamat tetap /, posisi gulir dan penanda JavaScript halaman tidak hilang.",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-05",
+        "keb": "FR-53, BR-17",
+        "uc": "UC-12",
+        "skenario": "Balasan lebih dari dua dilipat",
+        "teknik": "BVA (2 balasan tampil)",
+        "data": "Komentar utama dengan 5 balasan",
+        "langkah": "Buka detail postingan.",
+        "harapan": "2 balasan tampil dan tautan \"Lihat 3 balasan lainnya\".",
+        "aktual": "2 dari 5 balasan tampil dengan tautan \"Lihat 3 balasan lainnya\".",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-06",
+        "keb": "FR-53",
+        "uc": "UC-12",
+        "skenario": "Memperluas balasan tersembunyi",
+        "teknik": "EP valid",
+        "data": "Komentar utama dengan 5 balasan",
+        "langkah": "Tekan \"Lihat 3 balasan lainnya\".",
+        "harapan": "Seluruh balasan tampil dan tautan menjadi \"Sembunyikan\".",
+        "aktual": "5 dari 5 balasan tampil, tautan menjadi \"Sembunyikan\", halaman tidak dimuat ulang.",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-07",
+        "keb": "FR-53",
+        "uc": "UC-12",
+        "skenario": "Melipat kembali balasan",
+        "teknik": "EP valid",
+        "data": "Daftar balasan sedang diperluas",
+        "langkah": "Tekan \"Sembunyikan\".",
+        "harapan": "Daftar kembali menampilkan 2 balasan.",
+        "aktual": "2 balasan tampil dan tautan kembali menjadi \"Lihat 3 balasan lainnya\".",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-08",
+        "keb": "FR-51, BR-16",
+        "uc": "UC-15",
+        "skenario": "Dialog hapus komentar utama menyebut jumlah balasan",
+        "teknik": "EP valid",
+        "data": "Komentar utama milik 202114003 dengan 5 balasan",
+        "langkah": "Buka menu aksi komentar, pilih Hapus Komentar, lalu tekan Batal.",
+        "harapan": "Dialog menyebut jumlah balasan; setelah Batal tidak ada yang terhapus.",
+        "aktual": "Dialog berbunyi \"Komentar beserta 5 balasannya akan dihapus dan tidak dapat dikembalikan.\"; setelah Batal ke-5 balasan tetap ada.",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-09",
+        "keb": "NFR-12, FR-12",
+        "uc": "-",
+        "skenario": "Tampilan pada lebar 360 piksel",
+        "teknik": "BVA (lebar minimum 360 piksel)",
+        "data": "13 halaman: Masuk, Daftar, Lupa Sandi, Beranda, detail postingan, Profil, Notifikasi, Komentar Saya, Panel Admin (Ringkasan, Verifikasi, Laporan, Detail Laporan, Akun)",
+        "langkah": "Atur lebar tampilan 360 piksel, buka tiap halaman, ukur lebar dokumen.",
+        "harapan": "Tidak perlu menggeser halaman ke samping.",
+        "aktual": "Lebar dokumen 360 piksel pada ke-13 halaman; sidebar berubah menjadi bilah bawah.",
+        "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-10",
+        "keb": "FR-30",
+        "uc": "UC-20",
+        "skenario": "Tombol Kembali setelah melihat identitas pembuat",
+        "teknik": "EP valid",
+        "data": "Sesi Admin; postingan anonim",
+        "langkah": "Dari Beranda buka postingan, tekan Lihat Pembuat, lalu tekan Kembali dua kali.",
+        "harapan": "Kembali ke detail postingan lalu Beranda tanpa galat peramban.",
+        "aktual": "Kembali pertama ke /postingan/3, kembali kedua ke Beranda; tidak muncul ERR_CACHE_MISS.",
+        "status": "Lulus"
+      }
+    ]
+  }
+}
