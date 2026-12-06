@@ -1,7 +1,7 @@
 {
-    "waktu": "2026-12-06 07:13",
+    "waktu": "2026-12-06 07:36",
     "php": "8.5.12",
-    "commit": "e5b9ca5",
+    "commit": "2445957",
     "total": 44,
     "lulus": 44,
     "fungsi": {
@@ -451,7 +451,7 @@
                 ],
                 [
                     19,
-                    "        $nim = mb_substr(masukan('nim'), 0, 20);"
+                    "        $nim = masukan('nim'); \/\/ tidak dipotong: NIM yang lebih panjang tidak boleh cocok"
                 ],
                 [
                     20,
@@ -709,7 +709,7 @@
                     "skenario": "Akun disuspend",
                     "data": "Akun Suspend, sandi benar",
                     "harapan": "Pesan \"Akun ditangguhkan sampai ...\"; tidak ada sesi.",
-                    "aktual": "Respons 200; pesan “Akun ditangguhkan sampai 7 Des 2026, 07.13”; sesi login dibuat: tidak",
+                    "aktual": "Respons 200; pesan “Akun ditangguhkan sampai 7 Des 2026, 07.36”; sesi login dibuat: tidak",
                     "jejak": "Sesuai (penanda baris simpul 4, 6, 7, 8, 11, 12, 20, 21)",
                     "status": "Lulus"
                 },
@@ -1178,7 +1178,7 @@
                     "skenario": "Foto sah",
                     "data": "teks valid, foto = PNG (diunggah lewat HTTP)",
                     "harapan": "Lolos; postingan tersimpan beserta foto.",
-                    "aktual": "HTTP 303; postingan tersimpan, foto f190c7a9265157e811abd4da3f8fefb7.png",
+                    "aktual": "HTTP 303; postingan tersimpan, foto e0a1f433ec7ee0244087d63c054f16bc.png",
                     "jejak": "Diverifikasi lewat HTTP (unggahan nyata)",
                     "status": "Lulus"
                 },

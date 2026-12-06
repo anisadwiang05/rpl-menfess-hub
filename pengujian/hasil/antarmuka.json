@@ -124,7 +124,20 @@
         "harapan": "Kembali ke detail postingan lalu Beranda tanpa galat peramban.",
         "aktual": "Kembali pertama ke /postingan/3, kembali kedua ke Beranda; tidak muncul ERR_CACHE_MISS.",
         "status": "Lulus"
+      },
+      {
+        "id": "BB-ANT-11",
+        "keb": "FR-59, FR-60",
+        "uc": "UC-29",
+        "skenario": "Urutan ringkasan reaksi diperbarui tanpa berpindah halaman",
+        "teknik": "EP valid",
+        "data": "Postingan dengan 2 reaksi Marah (salah satunya milik pengguna) dan 1 reaksi Suka",
+        "langkah": "Pada Beranda, tekan keping Marah untuk mencabut, lalu tekan lagi.",
+        "harapan": "Jenis terbanyak selalu di urutan pertama; bila sama, mengikuti urutan pemilih; halaman tidak dimuat ulang.",
+        "aktual": "Awal: Marah (2), Suka (1). Setelah dicabut: Suka (1), Marah (1). Setelah dipilih lagi: Marah (2), Suka (1). Alamat tetap / dan halaman tidak dimuat ulang.",
+        "status": "Lulus"
       }
     ]
-  }
+  },
+  "catatan": "BB-ANT-01 sampai BB-ANT-10 diuji pada commit e5b9ca5; BB-ANT-11 diuji setelah perbaikan (commit 2445957)."
 }

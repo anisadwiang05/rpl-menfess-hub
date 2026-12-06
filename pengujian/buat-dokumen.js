@@ -71,7 +71,7 @@ function sampul(judul, sub) {
     tengah(sub, { size: 28 }),
     tengah('MenfessHub: Aplikasi Web Feed Kampus', { size: 28 }, 600),
     tengah('Universitas Indraprasta PGRI (UNINDRA)', { size: 24 }),
-    tengah('Versi 1.0, 6 Desember 2026', { size: 22 }, 600),
+    tengah('Versi 1.1, 6 Desember 2026', { size: 22 }, 600),
     tengah('Rujukan: SRS MenfessHub versi 1.8 dan Skenario Use Case versi 1.8', { size: 20 }),
     halamanBaru(),
   ];
@@ -170,7 +170,7 @@ const EP = [
 ];
 const BVA = [
   ['NIM saat mendaftar (angka)', '6 sampai 20 (aturan aplikasi)', '5, 6, 20, 21', 'REG-05..08'],
-  ['NIM saat login', 'Harus sama persis', 'NIM 20 angka ditambah 1 karakter', 'LOG-17'],
+  ['NIM saat login dan reset kata sandi', 'Harus sama persis', 'NIM 20 angka ditambah 1 karakter', 'LOG-17, RST-11'],
   ['Nama lengkap', '1 sampai 100 (aturan aplikasi)', '0, 100, 101', 'REG-09..11'],
   ['Kata sandi saat mendaftar', '8 sampai 72', '7, 8, 72, 73', 'REG-14..17'],
   ['Kata sandi baru', 'Minimal 8', '7, 8', 'RST-06..07'],
@@ -198,13 +198,14 @@ const BVA = [
   ['Lebar tampilan', 'Minimal 360 piksel', '360', 'ANT-09'],
 ];
 
+// Cacat yang ditemukan pada pengujian pertama (commit e5b9ca5) beserta perbaikannya.
 const temuan = [
-  ['T-01', 'BB-REA-08', 'FR-59', 'Ringkasan reaksi tidak diurutkan dari jumlah terbanyak. Data 1 Suka dan 2 Tawa tampil sebagai Suka lalu Tawa karena tampilan (src/views/bagian/reaksi.php) mengikuti urutan jenis reaksi.', 'Sedang', 'Urutkan ringkasan berdasarkan jumlah (menurun) sebelum ditampilkan, juga pada pembaruan tanpa berpindah halaman.'],
-  ['T-02', 'BB-SKS-15, BB-SKS-16', 'FR-32, NFR-04', 'Jumlah hari suspend "7abc" diterima sebagai 7 hari dan "3.9" sebagai 3 hari karena nilai hanya dikonversi dengan (int). Hanya dapat terjadi lewat permintaan yang dibuat sendiri oleh Admin.', 'Rendah', 'Tolak nilai yang bukan bilangan bulat murni sebelum dikonversi.'],
-  ['T-03', 'BB-LOG-17', 'FR-06', 'Login dengan NIM 21 karakter berhasil untuk akun ber-NIM 20 angka karena masukan NIM dipotong menjadi 20 karakter. Kata sandi yang benar tetap diperlukan.', 'Rendah', 'Jangan memotong NIM; tolak masukan yang lebih dari 20 karakter.'],
+  ['T-01', 'BB-REA-08', 'FR-59', 'Ringkasan reaksi tidak diurutkan dari jumlah terbanyak: 1 Suka dan 2 Tawa tampil sebagai Suka lalu Tawa.', 'Sedang', 'Ringkasan diurutkan berdasarkan jumlah secara menurun; bila sama, mengikuti urutan pemilih (src/views/bagian/reaksi.php).'],
+  ['T-02', 'BB-SKS-15, BB-SKS-16', 'FR-32, NFR-04', 'Jumlah hari suspend "7abc" diterima sebagai 7 hari dan "3.9" sebagai 3 hari (hanya lewat permintaan yang dibuat sendiri oleh Admin).', 'Rendah', 'Hanya bilangan bulat yang diterima; nilai lain ditolak oleh validasi 1 sampai 365 (src/Controller/AdminController.php).'],
+  ['T-03', 'BB-LOG-17, BB-RST-11', 'FR-06, FR-08', 'Login dengan NIM 21 karakter berhasil untuk akun ber-NIM 20 angka karena masukan dipotong. Pemotongan yang sama membuat permintaan reset memicu sandi sementara untuk akun tersebut.', 'Rendah', 'NIM tidak lagi dipotong pada login dan reset kata sandi (src/Controller/AuthController.php).'],
 ];
-const dilaporkan = temuan.flatMap((t) => t[1].split(', ')).sort().join();
-if (dilaporkan !== gagal.map((c) => c.id).sort().join()) throw new Error('Daftar temuan tidak sama dengan kasus gagal: ' + gagal.map((c) => c.id));
+for (const t of temuan) for (const id of t[1].split(', ')) if (semua.get(id)?.status !== 'Lulus') throw new Error('Kasus temuan belum lulus: ' + id);
+if (gagal.length) throw new Error('Masih ada kasus gagal, perbarui bagian temuan: ' + gagal.map((c) => c.id));
 
 /** Matriks keterlacakan: kode kebutuhan -> ID test case. */
 function matriks(awalan, banyak) {
@@ -233,16 +234,16 @@ const isiBB = [
     ['Server', `PHP ${bb.php} (server bawaan) dan MySQL ${bb.mysql} pada komputer lokal`],
     ['Basis data', 'Basis data uji terpisah (menfesshub_uji) dengan akun contoh; basis data utama tidak disentuh'],
     ['Email', 'Tidak ada email sungguhan yang dikirim; isi email dibaca dari berkas tampungan atau server SMTP tiruan lokal'],
-    ['Cara uji', `${bb.total} kasus dijalankan oleh skrip pengujian/blackbox.php terhadap aplikasi yang berjalan; ${ant.kelompok.kasus.length} kasus antarmuka (BB-ANT) diuji langsung di peramban: ${ant.alat}`],
+    ['Cara uji', `${bb.total} kasus dijalankan oleh skrip pengujian/blackbox.php terhadap aplikasi yang berjalan; ${ant.kelompok.kasus.length} kasus antarmuka (BB-ANT) diuji langsung di peramban: ${ant.alat}. ${ant.catatan}`],
   ], 18),
   h2('1.2 Kriteria Status'),
   p('Lulus: hasil aktual yang teramati dari respons, tampilan, atau isi basis data sesuai dengan hasil yang diharapkan. Gagal: hasil aktual berbeda dari hasil yang diharapkan. Hasil aktual ditulis apa adanya.'),
   h1('2. Rekapitulasi Hasil', { pageBreakBefore: true }),
   p(`Dari ${total} test case, ${lulus} Lulus dan ${gagal.length} Gagal (tingkat kelulusan ${persen}%).`),
   tabel([1100, 9138, 1500, 1500, 1600], ['Kode', 'Modul', 'Jumlah', 'Lulus', 'Gagal'], rekap, 17),
-  h1('3. Temuan', { pageBreakBefore: true }),
-  p(`Terdapat ${temuan.length} cacat dari ${gagal.length} test case yang Gagal. Perbaikan belum diterapkan; kolom saran merupakan usulan.`),
-  tabel([700, 1700, 1300, 5538, 1100, 4500], ['No.', 'Test Case', 'Kebutuhan', 'Uraian', 'Dampak', 'Saran Perbaikan'], temuan, 17),
+  h1('3. Temuan dan Perbaikan', { pageBreakBefore: true }),
+  p('Pengujian pertama pada commit e5b9ca5 menjalankan 249 test case: 245 Lulus dan 4 Gagal (BB-REA-08, BB-SKS-15, BB-SKS-16, BB-LOG-17). Tiga cacat penyebabnya diperbaiki pada commit 2445957, lalu seluruh test case otomatis dijalankan ulang. Satu test case ditambahkan untuk reset kata sandi (BB-RST-11; gagal sebelum perbaikan) dan satu untuk pembaruan urutan reaksi di peramban (BB-ANT-11). Rekapitulasi dan tabel test case memuat hasil uji ulang.'),
+  tabel([700, 1700, 1300, 4838, 900, 4300, 1100], ['No.', 'Test Case', 'Kebutuhan', 'Cacat yang Ditemukan', 'Dampak', 'Perbaikan', 'Uji Ulang'], temuan.map((t) => [...t, status('Lulus')]), 17),
   h2('3.1 Catatan Pengamatan (Bukan Kegagalan)'),
   butir('Unggahan 11 MB (BB-POS-18) ditolak dengan HTTP 419 berjudul "Formulir kedaluwarsa". Pesannya menyebut batas 2 MB, tetapi judulnya dapat membingungkan pengguna.'),
   butir('Aturan berikut diterapkan aplikasi tetapi belum tertulis di SRS: NIM 6 sampai 20 angka, kata sandi maksimal 72 karakter, nama maksimal 100 karakter, email maksimal 150 karakter, batas login 5 kali per NIM dan 20 kali per alamat IP dalam 15 menit, serta batas reset 3 kali per NIM.'),
@@ -300,7 +301,7 @@ const isiWB = [
   ], 17),
   jeda(),
   p(`Dari ${wb.total} test case jalur, ${wb.lulus} Lulus dan ${wbGagal} Gagal. Seluruh fungsi memiliki V(G) tidak lebih dari 12. Menurut klasifikasi McCabe, nilai 1 sampai 10 tergolong sederhana dan 11 sampai 20 tergolong cukup kompleks; hanya WB-01 (validasi login) yang masuk golongan kedua.`),
-  p('Pengujian white box memeriksa struktur enam fungsi ini. Cacat yang ditemukan pengujian black box tidak seluruhnya berada pada fungsi tersebut. Pemotongan NIM (temuan T-03) berada pada WB-01, tetapi merupakan pemrosesan masukan tanpa percabangan sehingga tidak terungkap oleh pengujian jalur.'),
+  p('Pengujian white box memeriksa struktur enam fungsi ini. Cacat yang ditemukan pengujian black box tidak seluruhnya berada pada fungsi tersebut. Pemotongan NIM (temuan T-03 pada dokumen black box) berada pada WB-01, tetapi merupakan pemrosesan masukan tanpa percabangan sehingga tidak terungkap oleh pengujian jalur. Setelah perbaikan, seluruh jalur dijalankan ulang; flow graph dan nilai V(G) tidak berubah.'),
 ];
 
 /** Penanda yang diperiksa dipilah menjadi yang harus tereksekusi (ada pada jalur) dan yang tidak. */

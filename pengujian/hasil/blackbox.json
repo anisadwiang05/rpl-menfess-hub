@@ -1,12 +1,11 @@
 {
-    "waktu": "2026-12-06 07:10",
+    "waktu": "2026-12-06 07:36",
     "php": "8.5.12",
     "mysql": "26.10.0",
-    "commit": "e5b9ca5",
-    "total": 239,
+    "commit": "2445957",
+    "total": 240,
     "rekap": {
-        "Lulus": 235,
-        "Gagal": 4
+        "Lulus": 240
     },
     "kelompok": [
         {
@@ -274,7 +273,7 @@
                     "data": "Pendaftaran valid",
                     "langkah": "Daftar, lalu periksa basis data dan folder penyimpanan.",
                     "harapan": "Kata sandi tersimpan sebagai hash; KTM tersimpan di luar folder publik dengan nama acak.",
-                    "aktual": "Hash berawalan $argon2id$; nama berkas KTM e9af110c932285343f8f189a0273f0e2.png; berada di folder penyimpanan di luar public: ya",
+                    "aktual": "Hash berawalan $argon2id$; nama berkas KTM f91bda5e312f5be77e663ccfc6df398b.png; berada di folder penyimpanan di luar public: ya",
                     "status": "Lulus"
                 },
                 {
@@ -528,7 +527,7 @@
                     "data": "NIM 202011455, kata sandi benar",
                     "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
                     "harapan": "Tidak masuk; pesan memuat \"Akun ditangguhkan sampai\".",
-                    "aktual": "HTTP 200; pesan “Akun ditangguhkan sampai 9 Des 2026, 07.09: Alasan: Melanggar ketentuan komunitas (poin pelanggaran 3). Anda dapat masuk lagi setelah masa suspend berakhir.”; akses Beranda sesudahnya: HTTP 303",
+                    "aktual": "HTTP 200; pesan “Akun ditangguhkan sampai 9 Des 2026, 07.35: Alasan: Melanggar ketentuan komunitas (poin pelanggaran 3). Anda dapat masuk lagi setelah masa suspend berakhir.”; akses Beranda sesudahnya: HTTP 303",
                     "status": "Lulus"
                 },
                 {
@@ -605,8 +604,8 @@
                     "data": "Akun ber-NIM 20 angka; login dengan 20 angka tersebut + \"9\" dan sandi benar",
                     "langkah": "Buka halaman Masuk, isi NIM dan kata sandi, tekan Masuk.",
                     "harapan": "Ditolak dengan pesan \"NIM atau kata sandi salah\" karena NIM tidak sama.",
-                    "aktual": "NIM 21 karakter dengan sandi benar: HTTP 303 ke \/",
-                    "status": "Gagal"
+                    "aktual": "NIM 21 karakter dengan sandi benar: HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
+                    "status": "Lulus"
                 },
                 {
                     "id": "BB-LOG-18",
@@ -767,6 +766,17 @@
                     "harapan": "Tidak dapat masuk.",
                     "aktual": "HTTP 200; pesan “NIM atau kata sandi salah: Periksa kembali NIM dan kata sandi Anda.”",
                     "status": "Lulus"
+                },
+                {
+                    "id": "BB-RST-11",
+                    "keb": "FR-08",
+                    "skenario": "Permintaan reset dengan NIM lebih panjang satu karakter daripada NIM 20 angka yang terdaftar",
+                    "teknik": "BVA",
+                    "data": "Akun ber-NIM 20 angka; minta reset dengan 20 angka tersebut + \"9\"",
+                    "langkah": "Buka Lupa Kata Sandi, isi NIM, kirim.",
+                    "harapan": "Pesan netral; tidak ada email dan tidak ada sandi sementara untuk akun 20 angka tersebut.",
+                    "aktual": "HTTP 200; pesan “Permintaan diterima: Jika NIM terdaftar, kata sandi sementara telah dikirim ke email terdaftar. Gunakan untuk masuk, lalu Anda diminta menggantinya.”; email baru: 0; sandi sementara dibuat: tidak",
+                    "status": "Lulus"
                 }
             ]
         },
@@ -870,7 +880,7 @@
                     "data": "21 postingan pada basis data",
                     "langkah": "Buka Beranda dan hitung kartu pada muatan pertama.",
                     "harapan": "20 kartu tampil dan tersedia muatan berikutnya yang memuat 1 kartu.",
-                    "aktual": "Muatan pertama 20 kartu (11 ms di komputer lokal); tautan muat lanjut: ya; kartu muatan kedua: 1",
+                    "aktual": "Muatan pertama 20 kartu (12 ms di komputer lokal); tautan muat lanjut: ya; kartu muatan kedua: 1",
                     "status": "Lulus"
                 }
             ]
@@ -1543,8 +1553,8 @@
                     "data": "1 Suka dan 2 Tawa dari tiga Anggota",
                     "langkah": "Anggota keempat membuka detail.",
                     "harapan": "Tawa (2) tampil sebelum Suka (1); tidak ada identitas pemberi reaksi.",
-                    "aktual": "Urutan pada halaman: Suka (1) lalu Tawa (2); identitas pemberi reaksi bocor: tidak",
-                    "status": "Gagal"
+                    "aktual": "Urutan pada halaman: Tawa (2) lalu Suka (1); identitas pemberi reaksi bocor: tidak",
+                    "status": "Lulus"
                 }
             ]
         },
@@ -2128,7 +2138,7 @@
                     "data": "Akun berpoin 0",
                     "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
                     "harapan": "Sanksi Peringatan; status Terverifikasi; tanpa email; notifikasi Sanksi dibuat.",
-                    "aktual": "HTTP 303 ke \/profil\/119; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1; sanksi Peringatan; status Terverifikasi; email: 0; notifikasi: 1",
+                    "aktual": "HTTP 303 ke \/profil\/120; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1; sanksi Peringatan; status Terverifikasi; email: 0; notifikasi: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2139,7 +2149,7 @@
                     "data": "Akun berpoin 1",
                     "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
                     "harapan": "Sanksi PeringatanAkhir; status Terverifikasi; tanpa email; notifikasi Sanksi dibuat.",
-                    "aktual": "HTTP 303 ke \/profil\/120; pesan “Poin ditambahkan. Peringatan akhir dicatat.”; poin 2; sanksi PeringatanAkhir; status Terverifikasi; email: 0; notifikasi: 1",
+                    "aktual": "HTTP 303 ke \/profil\/121; pesan “Poin ditambahkan. Peringatan akhir dicatat.”; poin 2; sanksi PeringatanAkhir; status Terverifikasi; email: 0; notifikasi: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2150,7 +2160,7 @@
                     "data": "Akun berpoin 2",
                     "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
                     "harapan": "Sanksi Suspend 3 hari; status Suspend; email dikirim; notifikasi Sanksi dibuat.",
-                    "aktual": "HTTP 303 ke \/profil\/121; pesan “Poin ditambahkan. Akun disuspend 3 hari. Email pemberitahuan dikirim.”; poin 3; sanksi Suspend 3 hari; status Suspend; email: 1; notifikasi: 1",
+                    "aktual": "HTTP 303 ke \/profil\/122; pesan “Poin ditambahkan. Akun disuspend 3 hari. Email pemberitahuan dikirim.”; poin 3; sanksi Suspend 3 hari; status Suspend; email: 1; notifikasi: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2161,7 +2171,7 @@
                     "data": "Akun berpoin 3",
                     "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
                     "harapan": "Sanksi Suspend 7 hari; status Suspend; email dikirim; notifikasi Sanksi dibuat.",
-                    "aktual": "HTTP 303 ke \/profil\/122; pesan “Poin ditambahkan. Akun disuspend 7 hari. Email pemberitahuan dikirim.”; poin 4; sanksi Suspend 7 hari; status Suspend; email: 1; notifikasi: 1",
+                    "aktual": "HTTP 303 ke \/profil\/123; pesan “Poin ditambahkan. Akun disuspend 7 hari. Email pemberitahuan dikirim.”; poin 4; sanksi Suspend 7 hari; status Suspend; email: 1; notifikasi: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2172,7 +2182,7 @@
                     "data": "Akun berpoin 4",
                     "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
                     "harapan": "Sanksi NonaktifPermanen; status Nonaktif; email dikirim; notifikasi Sanksi dibuat.",
-                    "aktual": "HTTP 303 ke \/profil\/123; pesan “Poin ditambahkan. Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; poin 5; sanksi NonaktifPermanen; status Nonaktif; email: 1; notifikasi: 1",
+                    "aktual": "HTTP 303 ke \/profil\/124; pesan “Poin ditambahkan. Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; poin 5; sanksi NonaktifPermanen; status Nonaktif; email: 1; notifikasi: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2183,7 +2193,7 @@
                     "data": "Akun berpoin 5 (sudah nonaktif)",
                     "langkah": "Pada profil akun pilih Tambah Poin Pelanggaran, isi alasan.",
                     "harapan": "Sanksi NonaktifPermanen; status Nonaktif; email dikirim; notifikasi Sanksi dibuat.",
-                    "aktual": "HTTP 303 ke \/profil\/124; pesan “Poin ditambahkan. Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; poin 6; sanksi NonaktifPermanen; status Nonaktif; email: 1; notifikasi: 1",
+                    "aktual": "HTTP 303 ke \/profil\/125; pesan “Poin ditambahkan. Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; poin 6; sanksi NonaktifPermanen; status Nonaktif; email: 1; notifikasi: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2194,7 +2204,7 @@
                     "data": "Alasan = \"p\" × 0",
                     "langkah": "Tambah poin dengan alasan tersebut.",
                     "harapan": "Ditolak: alasan wajib diisi (maksimal 500 karakter).",
-                    "aktual": "HTTP 303 ke \/profil\/125; pesan “Alasan wajib diisi (maksimal 500 karakter).”; poin 0",
+                    "aktual": "HTTP 303 ke \/profil\/126; pesan “Alasan wajib diisi (maksimal 500 karakter).”; poin 0",
                     "status": "Lulus"
                 },
                 {
@@ -2205,7 +2215,7 @@
                     "data": "Alasan = \"p\" × 1",
                     "langkah": "Tambah poin dengan alasan tersebut.",
                     "harapan": "Poin bertambah.",
-                    "aktual": "HTTP 303 ke \/profil\/126; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1",
+                    "aktual": "HTTP 303 ke \/profil\/127; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1",
                     "status": "Lulus"
                 },
                 {
@@ -2216,7 +2226,7 @@
                     "data": "Alasan = \"p\" × 500",
                     "langkah": "Tambah poin dengan alasan tersebut.",
                     "harapan": "Poin bertambah.",
-                    "aktual": "HTTP 303 ke \/profil\/127; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1",
+                    "aktual": "HTTP 303 ke \/profil\/128; pesan “Poin ditambahkan. Peringatan dicatat.”; poin 1",
                     "status": "Lulus"
                 },
                 {
@@ -2227,7 +2237,7 @@
                     "data": "Alasan = \"p\" × 501",
                     "langkah": "Tambah poin dengan alasan tersebut.",
                     "harapan": "Ditolak: alasan wajib diisi (maksimal 500 karakter).",
-                    "aktual": "HTTP 303 ke \/profil\/128; pesan “Alasan wajib diisi (maksimal 500 karakter).”; poin 0",
+                    "aktual": "HTTP 303 ke \/profil\/129; pesan “Alasan wajib diisi (maksimal 500 karakter).”; poin 0",
                     "status": "Lulus"
                 },
                 {
@@ -2238,7 +2248,7 @@
                     "data": "jenis = Suspend, hari = 0",
                     "langkah": "Pada profil akun pilih Sanksi Langsung.",
                     "harapan": "Ditolak: jumlah hari suspend 1 sampai 365.",
-                    "aktual": "HTTP 303 ke \/profil\/129; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi; email: 0",
+                    "aktual": "HTTP 303 ke \/profil\/130; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi; email: 0",
                     "status": "Lulus"
                 },
                 {
@@ -2249,7 +2259,7 @@
                     "data": "jenis = Suspend, hari = 1",
                     "langkah": "Pada profil akun pilih Sanksi Langsung.",
                     "harapan": "Akun disuspend 1 hari dan diberi email.",
-                    "aktual": "HTTP 303 ke \/profil\/130; pesan “Akun disuspend 1 hari. Email pemberitahuan dikirim.”; status Suspend; email: 1",
+                    "aktual": "HTTP 303 ke \/profil\/131; pesan “Akun disuspend 1 hari. Email pemberitahuan dikirim.”; status Suspend; email: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2260,7 +2270,7 @@
                     "data": "jenis = Suspend, hari = 365",
                     "langkah": "Pada profil akun pilih Sanksi Langsung.",
                     "harapan": "Akun disuspend 365 hari dan diberi email.",
-                    "aktual": "HTTP 303 ke \/profil\/131; pesan “Akun disuspend 365 hari. Email pemberitahuan dikirim.”; status Suspend; email: 1",
+                    "aktual": "HTTP 303 ke \/profil\/132; pesan “Akun disuspend 365 hari. Email pemberitahuan dikirim.”; status Suspend; email: 1",
                     "status": "Lulus"
                 },
                 {
@@ -2271,7 +2281,7 @@
                     "data": "jenis = Suspend, hari = 366",
                     "langkah": "Pada profil akun pilih Sanksi Langsung.",
                     "harapan": "Ditolak: jumlah hari suspend 1 sampai 365.",
-                    "aktual": "HTTP 303 ke \/profil\/132; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi; email: 0",
+                    "aktual": "HTTP 303 ke \/profil\/133; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi; email: 0",
                     "status": "Lulus"
                 },
                 {
@@ -2282,8 +2292,8 @@
                     "data": "jenis = Suspend, hari = \"7abc\" (dikirim langsung ke server)",
                     "langkah": "Kirim formulir Sanksi Langsung dengan nilai tersebut.",
                     "harapan": "Ditolak karena format jumlah hari tidak valid; akun tidak disuspend.",
-                    "aktual": "HTTP 303 ke \/profil\/133; pesan “Akun disuspend 7 hari. Email pemberitahuan dikirim.”; status Suspend; jumlah hari tersimpan 7",
-                    "status": "Gagal"
+                    "aktual": "HTTP 303 ke \/profil\/134; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi",
+                    "status": "Lulus"
                 },
                 {
                     "id": "BB-SKS-16",
@@ -2293,8 +2303,8 @@
                     "data": "jenis = Suspend, hari = \"3.9\" (dikirim langsung ke server)",
                     "langkah": "Kirim formulir Sanksi Langsung dengan nilai tersebut.",
                     "harapan": "Ditolak karena format jumlah hari tidak valid; akun tidak disuspend.",
-                    "aktual": "HTTP 303 ke \/profil\/134; pesan “Akun disuspend 3 hari. Email pemberitahuan dikirim.”; status Suspend; jumlah hari tersimpan 3",
-                    "status": "Gagal"
+                    "aktual": "HTTP 303 ke \/profil\/135; pesan “Jumlah hari suspend 1 sampai 365.”; status Terverifikasi",
+                    "status": "Lulus"
                 },
                 {
                     "id": "BB-SKS-17",
@@ -2304,7 +2314,7 @@
                     "data": "jenis = NonaktifPermanen",
                     "langkah": "Pilih Sanksi Langsung nonaktif permanen.",
                     "harapan": "Status \"Nonaktif\"; email memuat alasan.",
-                    "aktual": "HTTP 303 ke \/profil\/135; pesan “Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; status Nonaktif; email memuat alasan: ya",
+                    "aktual": "HTTP 303 ke \/profil\/136; pesan “Akun dinonaktifkan permanen. Email pemberitahuan dikirim.”; status Nonaktif; email memuat alasan: ya",
                     "status": "Lulus"
                 },
                 {
@@ -2315,7 +2325,7 @@
                     "data": "jenis = Peringatan",
                     "langkah": "Kirim formulir dengan jenis tersebut.",
                     "harapan": "Ditolak.",
-                    "aktual": "HTTP 303 ke \/profil\/136; pesan “Pilih suspend sementara atau nonaktif permanen.”; status Terverifikasi",
+                    "aktual": "HTTP 303 ke \/profil\/137; pesan “Pilih suspend sementara atau nonaktif permanen.”; status Terverifikasi",
                     "status": "Lulus"
                 },
                 {
@@ -2481,7 +2491,7 @@
                     "data": "Satu komentar orang lain, satu komentar pemilik postingan",
                     "langkah": "Kirim kedua komentar.",
                     "harapan": "Hanya komentar orang lain yang menghasilkan notifikasi KomentarBaru.",
-                    "aktual": "Setelah komentar sendiri: 0; setelah komentar orang lain: 1 (“Penguji Nomor 19 mengomentari postingan Anda: “orang lain””)",
+                    "aktual": "Setelah komentar sendiri: 0; setelah komentar orang lain: 1 (“Penguji Nomor 20 mengomentari postingan Anda: “orang lain””)",
                     "status": "Lulus"
                 },
                 {
@@ -2503,7 +2513,7 @@
                     "data": "Pemilik postingan P, pemilik komentar utama U, pemilik balasan B; C membalas balasan B",
                     "langkah": "C mengirim balasan.",
                     "harapan": "P: \"mengomentari postingan Anda\"; U: \"membalas di utas komentar Anda\"; B: \"membalas balasan Anda\"; C tidak diberi notifikasi.",
-                    "aktual": "P: Penguji Nomor 125 mengomentari postingan Anda: “balas balasan” | U: Penguji Nomor 125 membalas di utas komentar Anda: “balas balasan” | B: Penguji Nomor 125 membalas balasan Anda: “balas balasan” | C: 0 notifikasi",
+                    "aktual": "P: Penguji Nomor 126 mengomentari postingan Anda: “balas balasan” | U: Penguji Nomor 126 membalas di utas komentar Anda: “balas balasan” | B: Penguji Nomor 126 membalas balasan Anda: “balas balasan” | C: 0 notifikasi",
                     "status": "Lulus"
                 },
                 {
@@ -2514,7 +2524,7 @@
                     "data": "P menulis komentar utama pada postingannya; C membalas",
                     "langkah": "C mengirim balasan.",
                     "harapan": "P hanya menerima satu notifikasi.",
-                    "aktual": "1 notifikasi: Penguji Nomor 19 membalas komentar Anda: “balas”",
+                    "aktual": "1 notifikasi: Penguji Nomor 20 membalas komentar Anda: “balas”",
                     "status": "Lulus"
                 },
                 {
